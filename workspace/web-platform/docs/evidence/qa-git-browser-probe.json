@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "failed_git_visible_as_error": true,
+  "false_success_message": false,
+  "scope": "real browser/API, disposable QA-only repository; no remote operations"
+}

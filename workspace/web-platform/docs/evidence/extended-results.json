@@ -1,0 +1,289 @@
+[
+  {
+    "name": "M6/M8: real test profiles, run comparison and measured CPU/RSS history",
+    "status": "PASS",
+    "details": {
+      "profiles": [
+        "unit",
+        "unit",
+        "integration",
+        "static"
+      ],
+      "job_ids": [
+        "70192a4b-3ff4-4ff9-8892-791275a4d225",
+        "72d704c6-2e7c-420c-afaa-a72259b50e97",
+        "173162b9-3b28-41ed-b076-671e2a5d8529",
+        "afca0f5a-5894-4ed6-b8f0-bba47afa49da"
+      ],
+      "comparison": {
+        "left": {
+          "id": "70192a4b-3ff4-4ff9-8892-791275a4d225",
+          "profile": "unit",
+          "status": "succeeded",
+          "exit_code": 0,
+          "duration_seconds": 2.045,
+          "command": [
+            "python3",
+            "-c",
+            "import time; m=bytearray(15*1024*1024); end=time.monotonic()+2\nwhile time.monotonic()<end: sum(range(10000))\nprint(\"REAL_UNIT_PROFILE_PASS\")"
+          ],
+          "output": "REAL_UNIT_PROFILE_PASS\n",
+          "created_at": "2026-12-12T17:56:19.605585+00:00"
+        },
+        "right": {
+          "id": "72d704c6-2e7c-420c-afaa-a72259b50e97",
+          "profile": "unit",
+          "status": "succeeded",
+          "exit_code": 0,
+          "duration_seconds": 2.041,
+          "command": [
+            "python3",
+            "-c",
+            "import time; m=bytearray(15*1024*1024); end=time.monotonic()+2\nwhile time.monotonic()<end: sum(range(10000))\nprint(\"REAL_UNIT_PROFILE_PASS\")"
+          ],
+          "output": "REAL_UNIT_PROFILE_PASS\n",
+          "created_at": "2026-12-12T17:56:21.873338+00:00"
+        },
+        "changed": {
+          "status": false,
+          "exit_code": false,
+          "command": false,
+          "output": false
+        },
+        "duration_delta_seconds": -0.0040000000000000036,
+        "output_diff": ""
+      },
+      "resources": {
+        "current": [],
+        "history": [
+          {
+            "id": 25,
+            "app_id": "9250a0f7-05d6-43cc-b2e8-d2127d9163d4",
+            "kind": "job",
+            "process_id": 123429,
+            "job_id": "70192a4b-3ff4-4ff9-8892-791275a4d225",
+            "rss_bytes": 7839744,
+            "child_count": 1,
+            "cpu_seconds": 0.0,
+            "cpu_percent": null,
+            "created_at": "2026-12-12T17:56:19.715322+00:00"
+          },
+          {
+            "id": 26,
+            "app_id": "9250a0f7-05d6-43cc-b2e8-d2127d9163d4",
+            "kind": "job",
+            "process_id": 123429,
+            "job_id": "70192a4b-3ff4-4ff9-8892-791275a4d225",
+            "rss_bytes": 28610560,
+            "child_count": 1,
+            "cpu_seconds": 0.5,
+            "cpu_percent": 97.762,
+            "created_at": "2026-12-12T17:56:20.226775+00:00"
+          },
+          {
+            "id": 27,
+            "app_id": "9250a0f7-05d6-43cc-b2e8-d2127d9163d4",
+            "kind": "job",
+            "process_id": 123429,
+            "job_id": "70192a4b-3ff4-4ff9-8892-791275a4d225",
+            "rss_bytes": 28610560,
+            "child_count": 1,
+            "cpu_seconds": 1.02,
+            "cpu_percent": 101.787,
+            "created_at": "2026-12-12T17:56:20.737643+00:00"
+          },
+          {
+            "id": 28,
+            "app_id": "9250a0f7-05d6-43cc-b2e8-d2127d9163d4",
+            "kind": "job",
+            "process_id": 123429,
+            "job_id": "70192a4b-3ff4-4ff9-8892-791275a4d225",
+            "rss_bytes": 28610560,
+            "child_count": 1,
+            "cpu_seconds": 1.53,
+            "cpu_percent": 99.112,
+            "created_at": "2026-12-12T17:56:21.252218+00:00"
+          },
+          {
+            "id": 29,
+            "app_id": "9250a0f7-05d6-43cc-b2e8-d2127d9163d4",
+            "kind": "job",
+            "process_id": 123516,
+            "job_id": "72d704c6-2e7c-420c-afaa-a72259b50e97",
+            "rss_bytes": 2293760,
+            "child_count": 0,
+            "cpu_seconds": 0.0,
+            "cpu_percent": null,
+            "created_at": "2026-12-12T17:56:21.986982+00:00"
+          },
+          {
+            "id": 30,
+            "app_id": "9250a0f7-05d6-43cc-b2e8-d2127d9163d4",
+            "kind": "job",
+            "process_id": 123516,
+            "job_id": "72d704c6-2e7c-420c-afaa-a72259b50e97",
+            "rss_bytes": 28635136,
+            "child_count": 1,
+            "cpu_seconds": 0.5,
+            "cpu_percent": null,
+            "created_at": "2026-12-12T17:56:22.497727+00:00"
+          },
+          {
+            "id": 31,
+            "app_id": "9250a0f7-05d6-43cc-b2e8-d2127d9163d4",
+            "kind": "job",
+            "process_id": 123516,
+            "job_id": "72d704c6-2e7c-420c-afaa-a72259b50e97",
+            "rss_bytes": 28635136,
+            "child_count": 1,
+            "cpu_seconds": 1.01,
+            "cpu_percent": 99.811,
+            "created_at": "2026-12-12T17:56:23.008702+00:00"
+          },
+          {
+            "id": 32,
+            "app_id": "9250a0f7-05d6-43cc-b2e8-d2127d9163d4",
+            "kind": "job",
+            "process_id": 123516,
+            "job_id": "72d704c6-2e7c-420c-afaa-a72259b50e97",
+            "rss_bytes": 28635136,
+            "child_count": 1,
+            "cpu_seconds": 1.52,
+            "cpu_percent": 100.359,
+            "created_at": "2026-12-12T17:56:23.516864+00:00"
+          },
+          {
+            "id": 33,
+            "app_id": "9250a0f7-05d6-43cc-b2e8-d2127d9163d4",
+            "kind": "job",
+            "process_id": 123528,
+            "job_id": "173162b9-3b28-41ed-b076-671e2a5d8529",
+            "rss_bytes": 2293760,
+            "child_count": 0,
+            "cpu_seconds": 0.0,
+            "cpu_percent": null,
+            "created_at": "2026-12-12T17:56:24.261444+00:00"
+          },
+          {
+            "id": 34,
+            "app_id": "9250a0f7-05d6-43cc-b2e8-d2127d9163d4",
+            "kind": "job",
+            "process_id": 123540,
+            "job_id": "afca0f5a-5894-4ed6-b8f0-bba47afa49da",
+            "rss_bytes": 2289664,
+            "child_count": 0,
+            "cpu_seconds": 0.0,
+            "cpu_percent": null,
+            "created_at": "2026-12-12T17:56:24.413768+00:00"
+          }
+        ],
+        "peak_rss_bytes": 28635136
+      },
+      "cost": null
+    }
+  },
+  {
+    "name": "M8: explicit project-only role settings and return to inherited model",
+    "status": "PASS",
+    "details": {
+      "confirmed_model_source": "project_override",
+      "project_isolation": true,
+      "clearing_restores_inheritance": true,
+      "fallback_was_not_invoked": true
+    }
+  },
+  {
+    "name": "M1/M5/M6: real branches, explicit unavailable PRs and decoded environment images",
+    "status": "PASS",
+    "details": {
+      "local_branches": [
+        {
+          "name": "master",
+          "commit": "8090d40",
+          "upstream": null,
+          "current": true,
+          "remote": false
+        }
+      ],
+      "no_fake_prs": {
+        "available": false,
+        "items": [],
+        "error": "Project has no origin remote"
+      },
+      "decoded_separate_images": [
+        {
+          "environment": "development",
+          "pixel": [
+            255,
+            0,
+            0
+          ]
+        },
+        {
+          "environment": "production",
+          "pixel": [
+            0,
+            0,
+            255
+          ]
+        }
+      ],
+      "corrupt_image_status": 415
+    }
+  },
+  {
+    "name": "M7: simultaneous development/deployment, independent ports and stop control",
+    "status": "PASS",
+    "details": {
+      "dev_port": 49109,
+      "deployment_url": "http://127.0.0.1:52829",
+      "preview_stop_preserved_deployment": true,
+      "deployment_stop_preserved_preview": true,
+      "stopped_deployment": {
+        "id": "1297fe56-d5c4-4db8-854b-dcc9b8c6b646",
+        "app_id": "83e6cee8-2680-4a86-8514-7aa3a9d4111c",
+        "environment": "local",
+        "version": "64370b34",
+        "status": "stopped",
+        "created_at": "2026-12-12T17:37:11.317905+00:00",
+        "source_job_id": "2d42811e-15b8-4cdb-ae66-2ad868199d33",
+        "verification_jobs": {
+          "test": "3784afe0-1fff-4fb0-82f7-fefa375f0359",
+          "build": "2d42811e-15b8-4cdb-ae66-2ad868199d33",
+          "review": "09aebe9d-0749-4a79-bbe3-23a24c29be00"
+        },
+        "previous_id": "dd02f87b-ec88-480d-b453-c69b4224f047",
+        "url": "http://127.0.0.1:52829",
+        "healthy": false,
+        "error": null,
+        "artifact_path": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/verification/deployments/83e6cee8-2680-4a86-8514-7aa3a9d4111c/64370b34",
+        "last_known_healthy": true,
+        "runtime_status": "stopped",
+        "pid": null,
+        "health_checked_at": "2026-12-12T17:56:25.456344+00:00",
+        "rollback_at": "2026-12-12T17:56:25.128067+00:00"
+      }
+    }
+  },
+  {
+    "name": "M3/M8: actual multi-phase Codex orchestration, real tests and phase usage totals",
+    "status": "PASS",
+    "details": {
+      "app_id": "c07ead46-d521-4753-a76b-0ec79ca840ef",
+      "job_id": "e0acc67c-967d-4f9d-9896-01657985fd71",
+      "phase_roles": [
+        "product_planner",
+        "backend_developer",
+        null,
+        "qa_reviewer"
+      ],
+      "aggregate_usage": {
+        "input_tokens": 253327,
+        "output_tokens": 4252,
+        "cached_input_tokens": 176768
+      },
+      "actual_independent_assertion_exit": 0,
+      "verification_status": "NEEDS_REVIEW"
+    }
+  }
+]

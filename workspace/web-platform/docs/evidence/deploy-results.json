@@ -1,0 +1,94 @@
+{
+  "status": "PASS",
+  "scope": "isolated local fixture; approval flow exercised by authorized test harness, no production approval",
+  "independent_development_preserved": true,
+  "results": [
+    {
+      "version": "ONE",
+      "deployment": {
+        "id": "8ae88e7c-4165-4600-93c1-9f0ed2bb86d6",
+        "app_id": "83e6cee8-2680-4a86-8514-7aa3a9d4111c",
+        "environment": "local",
+        "version": "058c81a7",
+        "status": "active",
+        "created_at": "2026-12-12T18:16:31.349001+00:00",
+        "source_job_id": "bc25dca1-922b-4b62-b948-b3529ea316dc",
+        "verification_jobs": {
+          "test": "0b02d6b2-17df-4411-b7b6-c45e16126708",
+          "build": "bc25dca1-922b-4b62-b948-b3529ea316dc",
+          "review": "413f0f84-c12d-4e08-a2fb-fd237d0f00a1"
+        },
+        "previous_id": null,
+        "url": "http://127.0.0.1:36967",
+        "healthy": true,
+        "error": null,
+        "artifact_path": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/verification/deployments/83e6cee8-2680-4a86-8514-7aa3a9d4111c/058c81a7",
+        "last_known_healthy": true,
+        "pid": 148038,
+        "runtime_status": "running",
+        "health_checked_at": "2026-12-12T18:16:31.579758+00:00"
+      },
+      "test_job": "0b02d6b2-17df-4411-b7b6-c45e16126708",
+      "build_job": "bc25dca1-922b-4b62-b948-b3529ea316dc",
+      "review_job": "413f0f84-c12d-4e08-a2fb-fd237d0f00a1",
+      "single_use_replay": 403
+    },
+    {
+      "version": "TWO",
+      "deployment": {
+        "id": "9cc754b9-0c0a-45c6-84b1-be71758206d6",
+        "app_id": "83e6cee8-2680-4a86-8514-7aa3a9d4111c",
+        "environment": "local",
+        "version": "9f854892",
+        "status": "active",
+        "created_at": "2026-12-12T18:17:21.836384+00:00",
+        "source_job_id": "afcdc4b3-dbf0-4dfa-9ec7-b69bdf1051d5",
+        "verification_jobs": {
+          "test": "df18007a-2413-49f3-905d-8c515ab3e30a",
+          "build": "afcdc4b3-dbf0-4dfa-9ec7-b69bdf1051d5",
+          "review": "be896c2c-be03-4d5d-bfab-71d6d6e74bfe"
+        },
+        "previous_id": "8ae88e7c-4165-4600-93c1-9f0ed2bb86d6",
+        "url": "http://127.0.0.1:60993",
+        "healthy": true,
+        "error": null,
+        "artifact_path": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/verification/deployments/83e6cee8-2680-4a86-8514-7aa3a9d4111c/9f854892",
+        "last_known_healthy": true,
+        "pid": 149095,
+        "runtime_status": "running",
+        "health_checked_at": "2026-12-12T18:17:22.072684+00:00"
+      },
+      "test_job": "df18007a-2413-49f3-905d-8c515ab3e30a",
+      "build_job": "afcdc4b3-dbf0-4dfa-9ec7-b69bdf1051d5",
+      "review_job": "be896c2c-be03-4d5d-bfab-71d6d6e74bfe",
+      "single_use_replay": 403
+    },
+    {
+      "rollback": {
+        "id": "8ae88e7c-4165-4600-93c1-9f0ed2bb86d6",
+        "app_id": "83e6cee8-2680-4a86-8514-7aa3a9d4111c",
+        "environment": "local",
+        "version": "058c81a7",
+        "status": "active",
+        "created_at": "2026-12-12T18:16:31.349001+00:00",
+        "source_job_id": "bc25dca1-922b-4b62-b948-b3529ea316dc",
+        "verification_jobs": {
+          "test": "0b02d6b2-17df-4411-b7b6-c45e16126708",
+          "build": "bc25dca1-922b-4b62-b948-b3529ea316dc",
+          "review": "413f0f84-c12d-4e08-a2fb-fd237d0f00a1"
+        },
+        "previous_id": null,
+        "url": "http://127.0.0.1:37005",
+        "healthy": true,
+        "error": null,
+        "artifact_path": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/verification/deployments/83e6cee8-2680-4a86-8514-7aa3a9d4111c/058c81a7",
+        "last_known_healthy": true,
+        "pid": 149124,
+        "runtime_status": "running",
+        "health_checked_at": "2026-12-12T18:17:22.385358+00:00",
+        "rollback_at": "2026-12-12T18:17:22.395403+00:00"
+      },
+      "restored_body": "FIXTURE_VERSION_ONE"
+    }
+  ]
+}

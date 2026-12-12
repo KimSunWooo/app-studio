@@ -1,0 +1,78 @@
+{
+  "owned_branch_succeeded": true,
+  "foreign_branch_created": false,
+  "owned_commit_succeeded": true,
+  "benign_global_author_preserved": true,
+  "unsafe_helpers_executed": false,
+  "changed_identity_action_http_status": 409,
+  "unsupported_metadata_cases": {
+    "foreign-pointer": {
+      "available": false,
+      "blocked": true,
+      "has_reason": true,
+      "empty_siblings": true
+    },
+    "metadata-symlink": {
+      "available": false,
+      "blocked": true,
+      "has_reason": true,
+      "empty_siblings": true
+    },
+    "metadata-hardlink": {
+      "available": false,
+      "blocked": true,
+      "has_reason": true,
+      "empty_siblings": true
+    },
+    "metadata-fifo": {
+      "available": false,
+      "blocked": true,
+      "has_reason": true,
+      "empty_siblings": true
+    },
+    "alternates": {
+      "available": false,
+      "blocked": true,
+      "has_reason": true,
+      "empty_siblings": true
+    },
+    "commondir": {
+      "available": false,
+      "blocked": true,
+      "has_reason": true,
+      "empty_siblings": true
+    },
+    "standard-filter": {
+      "available": false,
+      "blocked": true,
+      "has_reason": true,
+      "empty_siblings": true
+    },
+    "local-include": {
+      "available": false,
+      "blocked": true,
+      "has_reason": true,
+      "empty_siblings": true
+    },
+    "linked-worktree": {
+      "available": false,
+      "blocked": true,
+      "has_reason": true,
+      "empty_siblings": true
+    },
+    "shared-main-worktree": {
+      "available": false,
+      "blocked": true,
+      "has_reason": true,
+      "empty_siblings": true
+    },
+    "separate-worktree": {
+      "available": false,
+      "blocked": true,
+      "has_reason": true,
+      "empty_siblings": true
+    }
+  },
+  "scope": "actual QA-owned local Git only; controlled HOME/env; no real global configuration, existing repository, model or remote touched",
+  "status": "PASS"
+}

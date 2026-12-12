@@ -1,0 +1,9 @@
+{
+  "registered_children_separately": true,
+  "child_a_has_own_git": false,
+  "child_a_git_exposes_sibling_change": true,
+  "child_a_git_mutation_http_status": 200,
+  "child_a_git_mutation_status": "succeeded",
+  "parent_git_branch_created_from_child_workspace": true,
+  "scope": "QA-owned parent Git repository and child directories only; no actual repository/model/remote touched"
+}

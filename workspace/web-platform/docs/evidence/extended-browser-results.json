@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Browser saved actual test profile and submitted that configured profile",
+    "Browser compared two real same-project test runs",
+    "Browser inspected before/after scoped model settings, explicitly saved and restored inheritance",
+    "Browser stored gallery image environment independently of model overrides",
+    "Browser renders actual resource history, per-agent ledger and unknown-cost/GPU state"
+  ],
+  "page_errors": []
+}

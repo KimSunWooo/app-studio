@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "job_id": "f4a73f67-3798-4457-b64b-e1f378cf0d9c",
+  "app_id": "ee34ee34-381a-4a61-b742-22ce9453712c",
+  "image_tag": "app-studio-verification:1797098920",
+  "image_id": "sha256:98d612fc4aae498fba881c4e03c05d950d5a8ac953c40c07f271fa687093cf3e",
+  "actual_docker_profile": true,
+  "scope": "FROM scratch + COPY only; no pull, RUN, container start or production deployment",
+  "limit": "trusted local Docker profile; shared daemon CPU/RAM not attributed to the CLI child"
+}

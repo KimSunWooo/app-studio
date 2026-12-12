@@ -1,0 +1,2 @@
+# 최초 실행 프롬프트
+AGENTS.md를 읽고 총괄 PM으로 행동한다. scripts/studio.py doctor 실행 후 workspace의 대상 프로젝트를 확인한다. 기존 작업과 전역 Codex 설정을 변경하지 않는다. 실제 서브에이전트 호출 기능과 웹 조사 접근 가능 여부를 작은 읽기 전용 작업으로 검증한다. market_research를 호출해 한국 Google Play와 Apple App Store를 조사하고, 검증 가능한 출처를 바탕으로 1인 개발 수익형 후보 5개를 비교한다. 이후 business_analyst에게 수익성 및 비용 분석을 맡긴다. 각 결과를 docs/market.md와 docs/business.md에 저장한다. 검증 실패나 자료 부족을 명확히 표시한다. PM은 최종 후보와 추천 근거, 검증 실험, 개발 예상 범위, 비용 가정을 STATE.md에 정리하고 decision 단계에서 중단한다. 내가 아이템 및 개발을 승인하기 전 구현을 시작하지 않는다. 최대 2개 에이전트만 병렬 실행한다. 웹 검색 불가 시 데이터를 지어내지 말고 필요한 자료를 제시한다.

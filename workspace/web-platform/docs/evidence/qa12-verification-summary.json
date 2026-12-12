@@ -1,0 +1,45 @@
+{
+  "scope": "User-approved QA-12 correction and same-guard configuration parsing feedback",
+  "source": {
+    "backend/git_boundary.py": "23fcf420ebd702c9ac306f4976fccccb1a3f71f532a721eb1e0e0adfa5c3eea6",
+    "backend/projects.py": "8a210dd9e542c20e16826a50451ffda84e389d03eda4b67973c1a6cc45c4c1ca",
+    "backend/main.py": "65dbcbf4a84ed4500f928d79fdc3dd5e313b537d4f6cf286380736b5f5184a84",
+    "backend/runner.py": "cbdb6f0ac5a80f822051511c7fd71a19aab6bfb6c6243d2a1158dcb83758f891",
+    "frontend/components/tools.tsx": "6a3c748e96f2af3771ffc0e1bca19f3549f8c9a9a480dcbd2b8aa3b73d288c74",
+    "frontend/components/git-read.tsx": "a2788393ada36edb3c5dbea31144a03a0dfb249fa41f6984cdeb6837caa52fea",
+    "frontend/components/common.tsx": "9cef77ebcfa7e2562ec182b7baff9526120b445a42f8bd2d3168443be0463cff",
+    "tests/test_git_boundary.py": "573c7942a4fef17a9be8d587acee390db2160bfbb3818bc5a2fb76ddb31d2f5a"
+  },
+  "evidence": {
+    "qa-git-root-probe.json": "ffd930f7895f7026c5dc9445989f1ffc327ca080faffce8301d8c0cba76e2014",
+    "qa-git-helper-probe.json": "c346b16c5884c8d2b57e0e55172c7e78f86821eb1952afc3aaa28e99229a7c4d",
+    "qa-git-boundary-probe.json": "7155432fa01e629b6c5b90ea01f5242e19861e5ab762422c2538c69564f8d35a",
+    "git-boundary-live-results.json": "bf7f0d4bbf97d58d4b7f2bf2fa0bd63f237fb31f8371514149f488bd456e463e",
+    "git-boundary-browser-results.json": "cf6e9e01033c78ad8dcfe245d3420f69e61d9ebf945727b206af3df60e168019"
+  },
+  "developer_regression": {
+    "command": "timeout 120s .venv/bin/python -m pytest tests verification/test_legacy_cli.py -q",
+    "status": "PASS",
+    "exit_code": 0,
+    "tests": 70,
+    "seconds": 18.37
+  },
+  "pm_regression": {
+    "command": "timeout 120s .venv/bin/python -m pytest tests verification/test_legacy_cli.py -q && .venv/bin/python -m compileall -q backend",
+    "status": "PASS",
+    "exit_code": 0,
+    "tests": 70,
+    "seconds": 18.77,
+    "warnings": [
+      "Existing Starlette/httpx deprecation warning; no skip"
+    ]
+  },
+  "independent_execution_artifacts": "Completed independent Git probes preserved; see evidence hashes. Do not infer a successful final response from these artifacts.",
+  "independent_final_response": {
+    "status": "BLOCKED",
+    "attempts": 2,
+    "reason": "QA agent turn failed at provider content security filter; no final completed agent response",
+    "fallback": "PM aggregated completed artifacts and ran separate regressions/live API/browser checks; no new provider or permission changes"
+  },
+  "release": "Full requested platform acceptance remains incomplete; no production release approval"
+}

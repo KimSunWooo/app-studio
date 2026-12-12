@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Directory-only child displays boundary reason without Git/PR controls or sibling metadata",
+    "Contained files and real editor remain available for non-Git child",
+    "Owned repository retains actual browser approval and successful Git branch creation"
+  ],
+  "page_errors": []
+}

@@ -1,0 +1,58 @@
+{
+  "results": [
+    {
+      "name": "A/D: actual local Git registrations and evidence-based roadmap",
+      "status": "PASS",
+      "details": {
+        "app_ids": [
+          "30e2e730-7703-4f86-a0cb-c8bb5ab85bdb",
+          "4b0ccc30-215c-4113-83b6-50b31767f82d"
+        ],
+        "roadmap_progress": 50,
+        "source_moved": false
+      },
+      "duration_seconds": 0.11
+    },
+    {
+      "name": "M4/M9: real edit, stale ETag and cross-project path rejection",
+      "status": "PASS",
+      "details": {
+        "stale_save": "409",
+        "traversal_secret_git_symlink": "403"
+      },
+      "duration_seconds": 0.01
+    },
+    {
+      "name": "M3/M6: real isolated test/build subprocesses and project-scoped jobs",
+      "status": "FAIL",
+      "details": "POST /apps/30e2e730-7703-4f86-a0cb-c8bb5ab85bdb/jobs: HTTP 202, {\"id\":\"4a5c59a6-093c-4215-aec2-7e98ca4a16d3\",\"app_id\":\"30e2e730-7703-4f86-a0cb-c8bb5ab85bdb\",\"kind\":\"test\",\"agent\":null,\"prompt\":\"\",\"status\":\"queued\",\"created_at\":\"2026-12-12T17:13:18.005979+00:00\",\"started_at\":null,\"finished_at\":null,\"exit_code\":null,\"output\":\"\",\"session_id\":null,\"changed_files\":[],\"usage\":{},\"error\":null,\"phases\":[]}",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/sw/DevSpace/app-studio/workspace/web-platform/verification/live_check.py\", line 41, in record\n    details = action()\n              ^^^^^^^^\n  File \"/home/sw/DevSpace/app-studio/workspace/web-platform/verification/live_check.py\", line 113, in test_build\n    current = wait_job(app_id, call('POST', f'/apps/{app_id}/jobs', {'kind': kind}, expected=201))\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sw/DevSpace/app-studio/workspace/web-platform/verification/live_check.py\", line 35, in call\n    assert response.status_code == expected, f'{method} {path}: HTTP {response.status_code}, {response.text[:700]}'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: POST /apps/30e2e730-7703-4f86-a0cb-c8bb5ab85bdb/jobs: HTTP 202, {\"id\":\"4a5c59a6-093c-4215-aec2-7e98ca4a16d3\",\"app_id\":\"30e2e730-7703-4f86-a0cb-c8bb5ab85bdb\",\"kind\":\"test\",\"agent\":null,\"prompt\":\"\",\"status\":\"queued\",\"created_at\":\"2026-12-12T17:13:18.005979+00:00\",\"started_at\":null,\"finished_at\":null,\"exit_code\":null,\"output\":\"\",\"session_id\":null,\"changed_files\":[],\"usage\":{},\"error\":null,\"phases\":[]}\n",
+      "duration_seconds": 0.01
+    },
+    {
+      "name": "C/D: actual managed previews, port collision, capture and restart",
+      "status": "FAIL",
+      "details": "POST /apps/30e2e730-7703-4f86-a0cb-c8bb5ab85bdb/thumbnail: HTTP 422, {\"detail\":\"Thumbnail capture failed; last successful image is preserved. Check Playwright browser installation/sandbox.\"}",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/sw/DevSpace/app-studio/workspace/web-platform/verification/live_check.py\", line 41, in record\n    details = action()\n              ^^^^^^^^\n  File \"/home/sw/DevSpace/app-studio/workspace/web-platform/verification/live_check.py\", line 135, in preview\n    image = call('POST', f'/apps/{a}/thumbnail', {'environment': 'development'})\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sw/DevSpace/app-studio/workspace/web-platform/verification/live_check.py\", line 35, in call\n    assert response.status_code == expected, f'{method} {path}: HTTP {response.status_code}, {response.text[:700]}'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: POST /apps/30e2e730-7703-4f86-a0cb-c8bb5ab85bdb/thumbnail: HTTP 422, {\"detail\":\"Thumbnail capture failed; last successful image is preserved. Check Playwright browser installation/sandbox.\"}\n",
+      "duration_seconds": 0.8
+    },
+    {
+      "name": "M4: authenticated actual PTY execution and disconnect cleanup",
+      "status": "PASS",
+      "details": {
+        "actual_pty": true,
+        "output_marker": "PTY_LIVE_OK"
+      },
+      "duration_seconds": 0.05
+    },
+    {
+      "name": "B: actual Codex edit/review",
+      "status": "NOT TESTED",
+      "details": "Run with --ai to invoke the installed model once."
+    }
+  ],
+  "app_ids": [
+    "30e2e730-7703-4f86-a0cb-c8bb5ab85bdb",
+    "4b0ccc30-215c-4113-83b6-50b31767f82d"
+  ]
+}

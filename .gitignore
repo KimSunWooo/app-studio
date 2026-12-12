@@ -1,0 +1,13 @@
+**/node_modules/
+**/.expo/
+**/dist/
+**/build/
+**/.env
+**/.env.*
+!**/.env.example
+**/*.keystore
+**/*.jks
+**/*.p12
+**/*.mobileprovision
+**/credentials.json
+**/__pycache__/

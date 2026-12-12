@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "scope": "public remote read/clone only; no push/PR/comment/account mutation",
+  "app_id": "9e862f63-2862-459e-92dc-1aec363a4de0",
+  "remote": "https://github.com/octocat/Hello-World.git",
+  "heads": [
+    {
+      "name": "master",
+      "commit": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+      "remote": true,
+      "current": false,
+      "upstream": null
+    },
+    {
+      "name": "octocat-patch-1",
+      "commit": "b1b3f9723831141a31a1a7252a213e216ea76e56",
+      "remote": true,
+      "current": false,
+      "upstream": null
+    },
+    {
+      "name": "test",
+      "commit": "b3cbd5bbd7e81436d2eee04537ea2b4c0cad4cdf",
+      "remote": true,
+      "current": false,
+      "upstream": null
+    }
+  ],
+  "branch": "master",
+  "commit": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+  "cli_auth": {
+    "available": true,
+    "authenticated": true,
+    "detail": "Authenticated"
+  },
+  "pull_requests": {
+    "status": "PASS",
+    "available": true,
+    "observed_count": 30,
+    "error": null
+  }
+}

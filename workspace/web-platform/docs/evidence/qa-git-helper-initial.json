@@ -1,0 +1,10 @@
+{
+  "registration_http_status": 201,
+  "permissions_granted": false,
+  "marker_before_registration": false,
+  "helper_executed_during_readonly_registration": true,
+  "helper_executed_after_git_read": true,
+  "git_available": true,
+  "git_reason": null,
+  "scope": "valid dotted Git filter subsection; disposable marker outside QA registered root only; no external repository or remote"
+}

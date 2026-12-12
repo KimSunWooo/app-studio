@@ -1,0 +1,13 @@
+{
+  "registered_children_separately": true,
+  "child_a_has_own_git": false,
+  "approval_http_status": 422,
+  "child_a_git_exposes_sibling_change": false,
+  "child_a_git_mutation_http_status": 422,
+  "child_a_git_mutation_status": null,
+  "parent_git_branch_created_from_child_workspace": false,
+  "contained_file_remains_available": true,
+  "git_available": false,
+  "git_reason": "This project has no independent Git worktree; ancestor discovery is blocked",
+  "scope": "QA-owned parent Git repository and child directories only; no actual repository/model/remote touched"
+}

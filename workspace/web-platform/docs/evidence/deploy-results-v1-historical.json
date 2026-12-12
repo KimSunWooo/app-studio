@@ -1,0 +1,82 @@
+{
+  "status": "PASS",
+  "scope": "isolated local fixture; approval flow exercised by authorized test harness, no production approval",
+  "results": [
+    {
+      "version": "ONE",
+      "deployment": {
+        "id": "dd02f87b-ec88-480d-b453-c69b4224f047",
+        "app_id": "83e6cee8-2680-4a86-8514-7aa3a9d4111c",
+        "environment": "local",
+        "version": "d9ad2522",
+        "status": "active",
+        "created_at": "2026-12-12T17:36:29.416783+00:00",
+        "source_job_id": "9c44d6c8-b623-4c85-bf02-0d921696437e",
+        "verification_jobs": {
+          "test": "08d1e507-7c4d-4d2a-befd-c7ee8d582df2",
+          "build": "9c44d6c8-b623-4c85-bf02-0d921696437e",
+          "review": "d25f674a-aba3-4eb7-a98c-77ac71c29729"
+        },
+        "previous_id": "003922b9-4592-4daf-b4f4-5c5247b5ca8f",
+        "url": "http://127.0.0.1:46233",
+        "healthy": true,
+        "error": null,
+        "artifact_path": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/verification/deployments/83e6cee8-2680-4a86-8514-7aa3a9d4111c/d9ad2522"
+      },
+      "test_job": "08d1e507-7c4d-4d2a-befd-c7ee8d582df2",
+      "build_job": "9c44d6c8-b623-4c85-bf02-0d921696437e",
+      "review_job": "d25f674a-aba3-4eb7-a98c-77ac71c29729",
+      "single_use_replay": 403
+    },
+    {
+      "version": "TWO",
+      "deployment": {
+        "id": "1297fe56-d5c4-4db8-854b-dcc9b8c6b646",
+        "app_id": "83e6cee8-2680-4a86-8514-7aa3a9d4111c",
+        "environment": "local",
+        "version": "64370b34",
+        "status": "active",
+        "created_at": "2026-12-12T17:37:11.317905+00:00",
+        "source_job_id": "2d42811e-15b8-4cdb-ae66-2ad868199d33",
+        "verification_jobs": {
+          "test": "3784afe0-1fff-4fb0-82f7-fefa375f0359",
+          "build": "2d42811e-15b8-4cdb-ae66-2ad868199d33",
+          "review": "09aebe9d-0749-4a79-bbe3-23a24c29be00"
+        },
+        "previous_id": "dd02f87b-ec88-480d-b453-c69b4224f047",
+        "url": "http://127.0.0.1:44797",
+        "healthy": true,
+        "error": null,
+        "artifact_path": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/verification/deployments/83e6cee8-2680-4a86-8514-7aa3a9d4111c/64370b34"
+      },
+      "test_job": "3784afe0-1fff-4fb0-82f7-fefa375f0359",
+      "build_job": "2d42811e-15b8-4cdb-ae66-2ad868199d33",
+      "review_job": "09aebe9d-0749-4a79-bbe3-23a24c29be00",
+      "single_use_replay": 403
+    },
+    {
+      "rollback": {
+        "id": "dd02f87b-ec88-480d-b453-c69b4224f047",
+        "app_id": "83e6cee8-2680-4a86-8514-7aa3a9d4111c",
+        "environment": "local",
+        "version": "d9ad2522",
+        "status": "active",
+        "created_at": "2026-12-12T17:36:29.416783+00:00",
+        "source_job_id": "9c44d6c8-b623-4c85-bf02-0d921696437e",
+        "verification_jobs": {
+          "test": "08d1e507-7c4d-4d2a-befd-c7ee8d582df2",
+          "build": "9c44d6c8-b623-4c85-bf02-0d921696437e",
+          "review": "d25f674a-aba3-4eb7-a98c-77ac71c29729"
+        },
+        "previous_id": "003922b9-4592-4daf-b4f4-5c5247b5ca8f",
+        "url": "http://127.0.0.1:37257",
+        "healthy": true,
+        "error": null,
+        "artifact_path": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/verification/deployments/83e6cee8-2680-4a86-8514-7aa3a9d4111c/d9ad2522",
+        "last_known_healthy": true,
+        "rollback_at": "2026-12-12T17:37:11.846673+00:00"
+      },
+      "restored_body": "FIXTURE_VERSION_ONE"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "source_job_completeness": [
+    false,
+    true
+  ],
+  "project_usage_complete": false,
+  "per_agent_usage_complete": false,
+  "reported_phases": 1,
+  "total_phases": 2,
+  "observed_input_total": 10,
+  "scope": "synthetic persisted usage boundary only; no real model execution or billing"
+}

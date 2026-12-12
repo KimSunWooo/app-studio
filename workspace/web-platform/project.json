@@ -1,0 +1,65 @@
+{
+  "slug": "web-platform",
+  "stage": "research",
+  "history": [
+    {
+      "stage": "research",
+      "time": "2026-12-12T16:56:24.599007+00:00"
+    }
+  ],
+  "name": "App Studio Web Platform",
+  "purpose": "Existing CLI control plane with persistent local web development workspaces",
+  "web_milestone": "WEB-M9 approved Git-boundary correction verified; source commit ready",
+  "authorization": {
+    "source": "2026-12-13 user implementation request sections 3,8,10,14",
+    "scope": "local web frontend/backend implementation and isolated verification; no production changes, push, account changes or paid API",
+    "design_basis": "User specified dashboard, workspace, security and technology requirements; planner and UX refine within that scope",
+    "qa12_additional_fix": {
+      "approved": true,
+      "source": "User replied 승인 to the specific request for one additional QA-12 correction and independent review",
+      "scope": "Git repository root/common-directory/environment boundary correction plus verification; no external project or remote writes"
+    }
+  },
+  "web_status": "commit_ready_with_documented_scope_and_qa_reporting_limit",
+  "legacy_stage_applicable": false,
+  "verification": {
+    "core_scenarios": "A–E PASS within isolated fixture scope",
+    "independent_qa": "Completed targeted independent Git artifacts preserved; final agent response blocked by provider filter; PM consolidation explicitly separated",
+    "full_scope": "Incomplete remaining features; no production release acceptance",
+    "report": "docs/integration.md",
+    "final_report": "docs/FINAL-REPORT.md",
+    "regression": "Developer and separate PM runs: 70 tests PASS, exit 0",
+    "git_boundary": "Completed independent probe artifacts plus final actual API/browser PASS",
+    "commit_readiness": "Source/runtime/secret candidate checks PASS; origin empty, author configured; no Git staging/commit/push performed"
+  },
+  "blockers": [
+    {
+      "id": "QA-FINAL-REPORT",
+      "kind": "provider_tool",
+      "status": "BLOCKED",
+      "summary": "Independent agent final reporting turn was interrupted by provider security-content filter; completed execution artifacts and PM checks preserved"
+    }
+  ],
+  "resolved_findings": [
+    {
+      "id": "QA-12",
+      "scope": "Ancestor/shared Git boundary",
+      "observed_status": "PASS_REPRODUCTION_BLOCKED",
+      "evidence": [
+        "docs/evidence/qa-git-root-probe.json",
+        "docs/evidence/qa-git-boundary-probe.json",
+        "docs/evidence/git-boundary-live-results.json",
+        "docs/evidence/git-boundary-browser-results.json"
+      ]
+    },
+    {
+      "id": "GIT-CONFIG-GUARD",
+      "scope": "Same authorized correction: native Git configuration grammar and read-only helper policy",
+      "observed_status": "PASS_REPRODUCTION_BLOCKED",
+      "evidence": [
+        "docs/evidence/qa-git-helper-probe.json",
+        "docs/evidence/qa12-verification-summary.json"
+      ]
+    }
+  ]
+}

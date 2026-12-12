@@ -1,0 +1,64 @@
+{
+  "id": "f4a73f67-3798-4457-b64b-e1f378cf0d9c",
+  "app_id": "ee34ee34-381a-4a61-b742-22ce9453712c",
+  "kind": "build",
+  "agent": null,
+  "prompt": "",
+  "status": "succeeded",
+  "created_at": "2026-12-12T18:08:40.406845+00:00",
+  "started_at": "2026-12-12T18:08:40.411399+00:00",
+  "finished_at": "2026-12-12T18:08:40.723141+00:00",
+  "exit_code": 0,
+  "output": "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 133B done\n#1 DONE 0.0s\n\n#2 [internal] load .dockerignore\n#2 transferring context: 2B done\n#2 DONE 0.0s\n\n#3 [internal] load build context\n#3 transferring context: 146B done\n#3 DONE 0.0s\n\n#4 [1/1] COPY index.html /index.html\n#4 DONE 0.0s\n\n#5 exporting to image\n#5 exporting layers 0.0s done\n#5 exporting manifest sha256:c41db7c8f9a0f8fc9d053d19bf7a3836b6bf409593bd569ad01ab7ab7dce65ca done\n#5 exporting config sha256:67f33697103eb9fb8f8574a5532b3b71bb174b6c56c11f9aa8fe8379f730602b done\n#5 exporting attestation manifest sha256:bd953181ee1279c9d168b65c4532f64dce9d2670f69ece4e1684eea91b9badf2 done\n#5 exporting manifest list sha256:98d612fc4aae498fba881c4e03c05d950d5a8ac953c40c07f271fa687093cf3e done\n#5 naming to docker.io/library/app-studio-verification:1797098920 done\n#5 unpacking to docker.io/library/app-studio-verification:1797098920 0.0s done\n#5 DONE 0.1s\n",
+  "session_id": null,
+  "changed_files": [],
+  "usage": {},
+  "error": null,
+  "phases": [
+    {
+      "name": "build",
+      "profile": "docker",
+      "agent": null,
+      "status": "succeeded",
+      "started_at": "2026-12-12T18:08:40.420813+00:00",
+      "exit_code": 0,
+      "ai": false,
+      "finished_at": "2026-12-12T18:08:40.722535+00:00"
+    }
+  ],
+  "profile": "docker",
+  "command": [
+    "docker",
+    "--host",
+    "unix:///var/run/docker.sock",
+    "build",
+    "--network=none",
+    "--pull=false",
+    "--no-cache",
+    "-t",
+    "app-studio-verification:1797098920",
+    "."
+  ],
+  "retry_of": null,
+  "retry_root": null,
+  "retry_attempt": 0,
+  "use_fallback": false,
+  "usage_complete": false,
+  "usage_source": "unavailable",
+  "execution_fingerprint": "9b31f74cc03aa956d2e788677552b44aa2570501c2a4dd4e38b9c2f73eaec4df",
+  "source_fingerprint_start": "8b2eacdd624efa2d704165321e5b2c1617b184fcf9a3340b4a8cd7bec0990835",
+  "duration_seconds": 0.312,
+  "source_fingerprint": "8b2eacdd624efa2d704165321e5b2c1617b184fcf9a3340b4a8cd7bec0990835",
+  "artifact_fingerprint": null,
+  "change_snapshot_truncated": false,
+  "observed_dirty_files": [
+    "Dockerfile",
+    "index.html"
+  ],
+  "changes_before": [
+    "Dockerfile",
+    "index.html"
+  ],
+  "observed_git_diff": "fatal: bad revision 'HEAD'\n",
+  "diff": ""
+}

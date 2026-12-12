@@ -1,0 +1,7 @@
+{
+  "nested_source_change_detected": true,
+  "source_rename_content_change_detected": true,
+  "artifact_rename_content_change_detected": true,
+  "all_hashes_available": true,
+  "scope": "only QA temporary files; no model, secret, remote command or external project"
+}

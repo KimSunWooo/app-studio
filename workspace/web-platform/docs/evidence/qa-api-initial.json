@@ -1,0 +1,8 @@
+{
+  "qa_role_via_ai_sandbox": "read-only",
+  "credential_sentinel_leaked_to_git_api": true,
+  "failed_git_http_status": 200,
+  "failed_git_exit_code": 1,
+  "failed_git_status": "failed",
+  "scope": "synthetic credential and disposable repository; no actual secret or remote contact"
+}

@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Actual browser login and authenticated gallery",
+    "Gallery actual project search and no-result state",
+    "Scenario A: browser local registration, real analysis, workspace, source unchanged",
+    "Gallery card click navigates actual project; light/dark rendering",
+    "Local bundled Monaco renders; no editor CDN",
+    "Actual browser file edit/save through authenticated ETag API",
+    "Actual UI test job submitted and survives page reload: fa6c3a16-245c-4f4a-81b9-231b3cf7eaba",
+    "Actual UI managed server, iframe, capture, stop",
+    "All project workspace routes render actual API data without page errors",
+    "760px responsive gallery has no horizontal overflow"
+  ],
+  "page_errors": []
+}

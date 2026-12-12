@@ -1,0 +1,8 @@
+{
+  "source_changed_during_pending_approved_action": false,
+  "job_status_before_git": "queued",
+  "git_http_status": 200,
+  "git_operation_status": "succeeded",
+  "branch_created": true,
+  "scope": "controlled hash scheduling delay only; real fixture Git branch and configured test command; no model/remote interaction"
+}

@@ -1,0 +1,11 @@
+.venv/
+data/
+.next/
+node_modules/
+__pycache__/
+.pytest_cache/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.env.local
+frontend/public/monaco/

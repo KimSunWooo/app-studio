@@ -1,0 +1,27 @@
+{
+  "app_ids": [
+    "83e6cee8-2680-4a86-8514-7aa3a9d4111c",
+    "c3df348a-f55e-4c57-afb7-7b6e4215702e",
+    "e4166cc0-cdf2-4ac9-b3b9-286747e75b1c",
+    "b705463e-2193-4fbb-8b2a-1db5cef9df32",
+    "9df5dfb0-3c95-41da-8ba1-948092a15311",
+    "9250a0f7-05d6-43cc-b2e8-d2127d9163d4",
+    "4b0ccc30-215c-4113-83b6-50b31767f82d",
+    "30e2e730-7703-4f86-a0cb-c8bb5ab85bdb"
+  ],
+  "job_id": "e1835526-4919-4f0e-926b-a0fbdf3d8bc1",
+  "app_id": "9250a0f7-05d6-43cc-b2e8-d2127d9163d4",
+  "old_command": [
+    "python3",
+    "test_calc.py"
+  ],
+  "preview": {
+    "status": "running",
+    "port": 37227,
+    "url": "http://127.0.0.1:37227",
+    "pid": 106872,
+    "healthy": true,
+    "output": "Serving HTTP on 127.0.0.1 port 37227 (http://127.0.0.1:37227/) ...\n127.0.0.1 - - [13/Dec/2026 02:40:33] \"GET / HTTP/1.1\" 200 -\n",
+    "exit_code": null
+  }
+}

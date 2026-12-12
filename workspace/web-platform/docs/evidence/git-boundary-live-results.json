@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "scope": "actual localhost API and QA-owned Git repositories only; no model/remote/existing source mutation",
+  "child_observations": [
+    {
+      "registration_status": 201,
+      "contained_file_read": 200,
+      "git_read_http": 200,
+      "git_action_http": 422,
+      "parent_branch_unchanged": true
+    },
+    {
+      "registration_status": 201,
+      "contained_file_read": 200,
+      "git_read_http": 200,
+      "git_action_http": 422,
+      "parent_branch_unchanged": true
+    }
+  ],
+  "child_app_ids": [
+    "ca7731ec-2585-47f2-b1ca-f6f97b8688e8",
+    "8ee1fba3-6bbe-41da-8412-f4d05bbdcc25"
+  ],
+  "independent_app_id": "e2d1f8f1-7304-4076-8c18-dca56dbca557",
+  "independent_git_read": true,
+  "independent_approved_branch": true,
+  "parent_unchanged": true,
+  "environment_redirect_rejected": 422
+}

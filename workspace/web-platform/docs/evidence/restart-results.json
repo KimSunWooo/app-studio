@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "scope": "actual graceful managed-server restart; not forced power-loss recovery",
+  "registry_count": 8,
+  "job_status": "interrupted",
+  "preview_status": "stopped",
+  "deployment_states": [
+    "superseded",
+    "interrupted",
+    "superseded"
+  ],
+  "ai_session_preserved": true,
+  "events_preserved": true
+}

@@ -1,0 +1,5 @@
+{
+  "status": "HUNG",
+  "timeout_seconds": 1,
+  "probe": "source_fingerprint opens FIFO indefinitely; disposable child killed by subprocess timeout"
+}

@@ -1,0 +1,50 @@
+{
+  "id": "f01a1b40-b1ea-488c-a0b6-7f8480337afb",
+  "app_id": "83e6cee8-2680-4a86-8514-7aa3a9d4111c",
+  "kind": "ai",
+  "agent": "backend_developer",
+  "prompt": "This is an explicitly approved isolated App Studio integration fixture. Add multiply(a,b) to calc.py returning a*b; preserve add. Run python3 test_calc.py and python3 -c \"from calc import multiply; assert multiply(6,7)==42\". Modify only calc.py. Do not delegate, deploy, contact network, or change any configuration. Report actual commands and results.",
+  "status": "succeeded",
+  "created_at": "2026-12-12T17:16:18.279976+00:00",
+  "started_at": "2026-12-12T17:16:18.305771+00:00",
+  "finished_at": "2026-12-12T17:16:38.784940+00:00",
+  "exit_code": 0,
+  "output": "WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n{\"type\":\"thread.started\",\"thread_id\":\"01a26b41-6864-7ff3-83f3-518b59625fd5\"}\n{\"type\":\"turn.started\"}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"agent_message\",\"text\":\"`calc.py`를 확인한 뒤 `add`를 유지하면서 `multiply`만 추가하고, 지정된 두 명령을 실행하겠습니다.\\n\",\"phase\":\"commentary\"}}\n{\"type\":\"item.started\",\"item\":{\"id\":\"item_1\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'pwd && rg --files -g AGENTS.md -g calc.py -g test_calc.py && git status --short && cat calc.py && cat test_calc.py'\",\"aggregated_output\":\"\",\"exit_code\":null,\"status\":\"in_progress\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_1\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'pwd && rg --files -g AGENTS.md -g calc.py -g test_calc.py && git status --short && cat calc.py && cat test_calc.py'\",\"aggregated_output\":\"/home/sw/DevSpace/app-studio/workspace/web-platform/data/verification/fixtures/1797095775/project-a\\ntest_calc.py\\ncalc.py\\n M README.md\\n?? __pycache__/\\n?? dist/\\n?? escape-link\\ndef add(a, b):\\n    return a + b\\nfrom calc import add\\nassert add(2, 3) == 5\\nprint(\\\"TEST_EVIDENCE_PASS\\\")\\n\",\"exit_code\":0,\"status\":\"completed\"}}\n{\"type\":\"item.started\",\"item\":{\"id\":\"item_2\",\"type\":\"file_change\",\"changes\":[{\"path\":\"/home/sw/DevSpace/app-studio/workspace/web-platform/data/verification/fixtures/1797095775/project-a/calc.py\",\"kind\":\"update\"}],\"status\":\"in_progress\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_2\",\"type\":\"file_change\",\"changes\":[{\"path\":\"/home/sw/DevSpace/app-studio/workspace/web-platform/data/verification/fixtures/1797095775/project-a/calc.py\",\"kind\":\"update\"}],\"status\":\"completed\"}}\n{\"type\":\"item.started\",\"item\":{\"id\":\"item_3\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'PYTHONDONTWRITEBYTECODE=1 python3 -c \\\"from calc import multiply; assert multiply(6,7)==42\\\"'\",\"aggregated_output\":\"\",\"exit_code\":null,\"status\":\"in_progress\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_3\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'PYTHONDONTWRITEBYTECODE=1 python3 -c \\\"from calc import multiply; assert multiply(6,7)==42\\\"'\",\"aggregated_output\":\"\",\"exit_code\":0,\"status\":\"completed\"}}\n{\"type\":\"item.started\",\"item\":{\"id\":\"item_4\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'PYTHONDONTWRITEBYTECODE=1 python3 test_calc.py'\",\"aggregated_output\":\"\",\"exit_code\":null,\"status\":\"in_progress\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_4\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'PYTHONDONTWRITEBYTECODE=1 python3 test_calc.py'\",\"aggregated_output\":\"TEST_EVIDENCE_PASS\\n\",\"exit_code\":0,\"status\":\"completed\"}}\n{\"type\":\"item.started\",\"item\":{\"id\":\"item_5\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'git diff -- calc.py && git status --short'\",\"aggregated_output\":\"\",\"exit_code\":null,\"status\":\"in_progress\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_5\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'git diff -- calc.py && git status --short'\",\"aggregated_output\":\"diff --git a/calc.py b/calc.py\\nindex 4693ad3..3581473 100644\\n--- a/calc.py\\n+++ b/calc.py\\n@@ -1,2 +1,6 @@\\n def add(a, b):\\n     return a + b\\n+\\n+\\n+def multiply(a, b):\\n+    return a * b\\n M README.md\\n M calc.py\\n?? __pycache__/\\n?? dist/\\n?? escape-link\\n\",\"exit_code\":0,\"status\":\"completed\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_6\",\"type\":\"agent_message\",\"text\":\"`calc.py`에 `multiply(a, b)`를 추가해 `a * b`를 반환하도록 했습니다. 기존 `add`는 유지했으며, 수정한 파일은 `calc.py`뿐입니다.\\n\\n실행 결과:\\n\\n- `PYTHONDONTWRITEBYTECODE=1 python3 test_calc.py` — 종료 코드 0, `TEST_EVIDENCE_PASS`\\n- `PYTHONDONTWRITEBYTECODE=1 python3 -c \\\"from calc import multiply; assert multiply(6,7)==42\\\"` — 종료 코드 0, 출력 없음\\n\\n바이트코드 파일 변경을 방지하도록 환경변수를 적용했습니다. 기존 작업 파일은 건드리지 않았습니다.\",\"phase\":\"final_answer\"}}\n{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":60835,\"cached_input_tokens\":30208,\"cache_write_input_tokens\":0,\"output_tokens\":563,\"reasoning_output_tokens\":83}}\n",
+  "session_id": "01a26b41-6864-7ff3-83f3-518b59625fd5",
+  "changed_files": [
+    "README.md",
+    "calc.py",
+    "__pycache__/",
+    "dist/",
+    "escape-link"
+  ],
+  "usage": {
+    "input_tokens": 60835,
+    "cached_input_tokens": 30208,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 563,
+    "reasoning_output_tokens": 83
+  },
+  "error": null,
+  "phases": [
+    {
+      "name": "ai",
+      "agent": "backend_developer",
+      "status": "succeeded",
+      "started_at": "2026-12-12T17:16:18.309340+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-12-12T17:16:38.781288+00:00"
+    }
+  ],
+  "source_fingerprint_start": "e3dc0d25e3aaa53cf119822aed901f5ade7f38a4ea4153f9f0be7cf0345e5776",
+  "execution_fingerprint": "ca26a47521bc7f32644a0c7fa1c5068bb89c7d8ec9775f7ff17c8cdfd8c44352",
+  "duration_seconds": 20.479,
+  "source_fingerprint": "26a898d4bfd06e41c110f4b985689284ea730e33dbc2231545b01d1d71301430",
+  "changes_before": [
+    "README.md",
+    "__pycache__/",
+    "dist/",
+    "escape-link"
+  ],
+  "diff": "diff --git a/README.md b/README.md\nindex eb68f15..290f5c1 100644\n--- a/README.md\n+++ b/README.md\n@@ -1,2 +1,4 @@\n # Live verification project A\n Real isolated fixture; not an operating service.\n+\n+Edited through real file API.\ndiff --git a/calc.py b/calc.py\nindex 4693ad3..3581473 100644\n--- a/calc.py\n+++ b/calc.py\n@@ -1,2 +1,6 @@\n def add(a, b):\n     return a + b\n+\n+\n+def multiply(a, b):\n+    return a * b\n"
+}

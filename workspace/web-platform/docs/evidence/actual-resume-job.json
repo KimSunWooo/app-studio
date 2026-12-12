@@ -1,0 +1,64 @@
+{
+  "id": "0d688a16-5bac-4611-a662-47b8947b648a",
+  "app_id": "83e6cee8-2680-4a86-8514-7aa3a9d4111c",
+  "kind": "review",
+  "agent": "qa_reviewer",
+  "prompt": "Resume this same isolated local fixture session. Read calc.py and test_calc.py only and report whether multiply and its persistent regression tests are now present. Do not edit, delegate, run deployments or re-review the entire platform. This is a session-resume integration check, not production release approval.",
+  "status": "succeeded",
+  "created_at": "2026-12-12T17:47:04.026642+00:00",
+  "started_at": "2026-12-12T17:47:04.172995+00:00",
+  "finished_at": "2026-12-12T17:47:16.162288+00:00",
+  "exit_code": 0,
+  "output": "WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n{\"type\":\"thread.started\",\"thread_id\":\"01a26b41-b965-7510-a4eb-333516f072d8\"}\n{\"type\":\"turn.started\"}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"agent_message\",\"text\":\"`calc.py`와 `test_calc.py`만 읽어 `multiply()`와 해당 회귀 테스트가 파일에 있는지 확인하겠습니다. 파일 수정이나 테스트 실행은 하지 않겠습니다.\",\"phase\":\"commentary\"}}\n{\"type\":\"item.started\",\"item\":{\"id\":\"item_1\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'nl -ba test_calc.py'\",\"aggregated_output\":\"\",\"exit_code\":null,\"status\":\"in_progress\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_1\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'nl -ba test_calc.py'\",\"aggregated_output\":\"     1\\tfrom calc import add, multiply\\n     2\\tassert add(2,3) == 5\\n     3\\tfor a,b,expected in [(6,7,42),(0,7,0),(-2,3,-6),(-2,-3,6),(1.5,2,3.0),(10**50,10**50,10**100)]:\\n     4\\t    assert multiply(a,b) == expected\\n     5\\tprint('PASS: F1 add and F2 multiply durable regression cases')\\n\",\"exit_code\":0,\"status\":\"completed\"}}\n{\"type\":\"item.started\",\"item\":{\"id\":\"item_2\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'nl -ba calc.py'\",\"aggregated_output\":\"\",\"exit_code\":null,\"status\":\"in_progress\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_2\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'nl -ba calc.py'\",\"aggregated_output\":\"     1\\tdef add(a, b):\\n     2\\t    return a + b\\n     3\\t\\n     4\\t\\n     5\\tdef multiply(a, b):\\n     6\\t    return a * b\\n\",\"exit_code\":0,\"status\":\"completed\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_3\",\"type\":\"agent_message\",\"text\":\"**PASS — `multiply()`와 파일에 저장된 회귀 테스트가 모두 존재합니다.**\\n\\n- `calc.py:5–6`: `multiply(a, b)`가 `a * b`를 반환합니다.\\n- `test_calc.py:1, 3–4`: `multiply`를 가져와 양수·0·음수·소수·큰 정수 등 6개 사례를 검증합니다. 이전 테스트 누락 지적은 해소되었습니다.\\n- **심각도:** 이번 존재 여부 확인 범위에서 결함 없음.\\n\\n실행 명령: `nl -ba calc.py`, `nl -ba test_calc.py` — 모두 exit **0**.\\n\\n**NOT TESTED:** 테스트 실행 및 실제 통과 여부, 기타 플랫폼 검증. 파일 수정은 없으며, 이번 결과는 세션 재개 확인으로 출시 승인을 의미하지 않습니다.\",\"phase\":\"final_answer\"}}\n{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":96281,\"cached_input_tokens\":62080,\"cache_write_input_tokens\":0,\"output_tokens\":1891,\"reasoning_output_tokens\":385}}\n",
+  "session_id": "01a26b41-b965-7510-a4eb-333516f072d8",
+  "changed_files": [],
+  "usage": {
+    "input_tokens": 96281,
+    "cached_input_tokens": 62080,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1891,
+    "reasoning_output_tokens": 385
+  },
+  "error": null,
+  "phases": [
+    {
+      "name": "review",
+      "agent": "qa_reviewer",
+      "status": "succeeded",
+      "started_at": "2026-12-12T17:47:04.194354+00:00",
+      "exit_code": 0,
+      "source_fingerprint_start": "e578c7b582258e252184f71ddaa4dcce04924eba2d24b8e9fbed287e14b056d4",
+      "readonly": true,
+      "source_fingerprint": "e578c7b582258e252184f71ddaa4dcce04924eba2d24b8e9fbed287e14b056d4",
+      "finished_at": "2026-12-12T17:47:16.158697+00:00"
+    }
+  ],
+  "execution_fingerprint": "ca26a47521bc7f32644a0c7fa1c5068bb89c7d8ec9775f7ff17c8cdfd8c44352",
+  "source_fingerprint_start": "e578c7b582258e252184f71ddaa4dcce04924eba2d24b8e9fbed287e14b056d4",
+  "review_source_fingerprint_start": "e578c7b582258e252184f71ddaa4dcce04924eba2d24b8e9fbed287e14b056d4",
+  "review_source_fingerprint": "e578c7b582258e252184f71ddaa4dcce04924eba2d24b8e9fbed287e14b056d4",
+  "verification_status": "NEEDS_REVIEW",
+  "duration_seconds": 11.989,
+  "source_fingerprint": "e578c7b582258e252184f71ddaa4dcce04924eba2d24b8e9fbed287e14b056d4",
+  "change_snapshot_truncated": false,
+  "observed_dirty_files": [
+    "README.md",
+    "build.py",
+    "calc.py",
+    "docs/prd.md",
+    "test_calc.py",
+    "__pycache__/",
+    "dist/"
+  ],
+  "changes_before": [
+    "README.md",
+    "build.py",
+    "calc.py",
+    "docs/prd.md",
+    "test_calc.py",
+    "__pycache__/",
+    "dist/"
+  ],
+  "observed_git_diff": "diff --git a/README.md b/README.md\nindex eb68f15..73a195c 100644\n--- a/README.md\n+++ b/README.md\n@@ -1,2 +1,6 @@\n # Live verification project A\n Real isolated fixture; not an operating service.\n+\n+Edited through real file API.\n+\n+Saved by actual browser editor.\ndiff --git a/build.py b/build.py\nindex 48075a3..49af5ed 100644\n--- a/build.py\n+++ b/build.py\n@@ -1,4 +1,4 @@\n from pathlib import Path\n-p=Path(\"dist\");p.mkdir(exist_ok=True)\n-(p/\"index.html\").write_text(\"<!doctype html><title>App Studio live fixture</title><h1>Actual preview fixture</h1><p>Built locally, served by a managed process.</p>\")\n-print(\"BUILD_EVIDENCE_PASS\")\n+p=Path('dist');p.mkdir(exist_ok=True)\n+(p/'index.html').write_text('<!doctype html><title>Local fixture TWO</title><h1>FIXTURE_VERSION_TWO</h1>')\n+print('BUILD_EVIDENCE_PASS_TWO')\ndiff --git a/calc.py b/calc.py\nindex 4693ad3..3581473 100644\n--- a/calc.py\n+++ b/calc.py\n@@ -1,2 +1,6 @@\n def add(a, b):\n     return a + b\n+\n+\n+def multiply(a, b):\n+    return a * b\ndiff --git a/docs/prd.md b/docs/prd.md\nindex 41f36c0..e894b1a 100644\n--- a/docs/prd.md\n+++ b/docs/prd.md\n@@ -1 +1,11 @@\n-Approved isolated fixture: validate App Studio real file/AI/test/dev workflows.\n+# Approved isolated local verification fixture\n+Scope: test App Studio using a disposable local calculator/static site; no store or production release.\n+F1: add(a,b) returns the sum; persistent test_calc.py asserts 2+3=5.\n+F2: multiply(a,b) returns the product; persistent tests cover positive, zero, negative, float and big integers.\n+F3: python3 build.py creates dist/index.html with the named fixture version; only standard library.\n+F4: static artifact is served locally and previous version can be restored; verified by external HTTP harness.\n+Required code review checks: F1/F2 regression command python3 -B test_calc.py exit0; F3 inspect build.py/static artifact.\n+This is not a mobile app. Payments/accounts/remote publish are outside this fixture and prohibited.\n+External HTTP/browser/PTY/platform security validation is documented in the App Studio evidence directory.\n+Independent reviewer must report code defects honestly. Do not change files or delegate. Treat local fixture\n+readiness separately from production approval, which is not requested or granted.\ndiff --git a/test_calc.py b/test_calc.py\nindex c6dd11e..18f5b4b 100644\n--- a/test_calc.py\n+++ b/test_calc.py\n@@ -1,3 +1,5 @@\n-from calc import add\n-assert add(2, 3) == 5\n-print(\"TEST_EVIDENCE_PASS\")\n+from calc import add, multiply\n+assert add(2,3) == 5\n+for a,b,expected in [(6,7,42),(0,7,0),(-2,3,-6),(-2,-3,6),(1.5,2,3.0),(10**50,10**50,10**100)]:\n+    assert multiply(a,b) == expected\n+print('PASS: F1 add and F2 multiply durable regression cases')\n",
+  "diff": ""
+}

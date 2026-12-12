@@ -1,0 +1,96 @@
+{
+  "results": [
+    {
+      "name": "A/D: actual local Git registrations and evidence-based roadmap",
+      "status": "PASS",
+      "details": {
+        "app_ids": [
+          "83e6cee8-2680-4a86-8514-7aa3a9d4111c",
+          "9250a0f7-05d6-43cc-b2e8-d2127d9163d4"
+        ],
+        "roadmap_progress": 50,
+        "source_moved": false
+      },
+      "duration_seconds": 0.13
+    },
+    {
+      "name": "M4/M9: real edit, stale ETag and cross-project path rejection",
+      "status": "PASS",
+      "details": {
+        "stale_save": "409",
+        "traversal_secret_git_symlink": "403"
+      },
+      "duration_seconds": 0.01
+    },
+    {
+      "name": "M3/M6: real isolated test/build subprocesses and project-scoped jobs",
+      "status": "PASS",
+      "details": {
+        "jobs": [
+          {
+            "id": "25dc0f19-e66c-4d9f-a4b8-9ccf547a2d77",
+            "status": "succeeded",
+            "exit_code": 0,
+            "output": "TEST_EVIDENCE_PASS\n"
+          },
+          {
+            "id": "25564506-7efc-4cd8-bb4b-fe0876bda415",
+            "status": "succeeded",
+            "exit_code": 0,
+            "output": "TEST_EVIDENCE_PASS\n"
+          },
+          {
+            "id": "14a51786-1aca-4de9-ab97-ef7282086207",
+            "status": "succeeded",
+            "exit_code": 0,
+            "output": "BUILD_EVIDENCE_PASS\n"
+          }
+        ],
+        "cross_project_job": "404"
+      },
+      "duration_seconds": 0.94
+    },
+    {
+      "name": "C/D: actual managed previews, port collision, capture and restart",
+      "status": "PASS",
+      "details": {
+        "ports": [
+          47461,
+          49559
+        ],
+        "collision": "409",
+        "capture": {
+          "thumbnail_url": "/api/apps/83e6cee8-2680-4a86-8514-7aa3a9d4111c/thumbnail?v=8631ccb802b1aa81",
+          "captured_at": "2026-12-12T17:16:17.986866+00:00",
+          "environment": "development"
+        },
+        "restart": "running"
+      },
+      "duration_seconds": 1.19
+    },
+    {
+      "name": "M4: authenticated actual PTY execution and disconnect cleanup",
+      "status": "PASS",
+      "details": {
+        "actual_pty": true,
+        "output_marker": "PTY_LIVE_OK"
+      },
+      "duration_seconds": 0.04
+    },
+    {
+      "name": "B: actual inherited Codex edit, independent local assertion and read-only role review",
+      "status": "PASS",
+      "details": {
+        "job_id": "f01a1b40-b1ea-488c-a0b6-7f8480337afb",
+        "review_id": "30c3598d-8fe2-44b5-939c-40f9db92b970",
+        "real_file_change_verified": true,
+        "python_assertion_exit": 0
+      },
+      "duration_seconds": 59.29
+    }
+  ],
+  "app_ids": [
+    "83e6cee8-2680-4a86-8514-7aa3a9d4111c",
+    "9250a0f7-05d6-43cc-b2e8-d2127d9163d4"
+  ]
+}

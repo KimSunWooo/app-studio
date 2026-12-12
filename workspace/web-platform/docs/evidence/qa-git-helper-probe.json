@@ -1,0 +1,10 @@
+{
+  "registration_http_status": 201,
+  "permissions_granted": false,
+  "marker_before_registration": false,
+  "helper_executed_during_readonly_registration": false,
+  "helper_executed_after_git_read": false,
+  "git_available": false,
+  "git_reason": "Git includes or external filter helpers are unsupported by the local Git adapter",
+  "scope": "valid dotted Git filter subsection; disposable marker outside QA registered root only; no external repository or remote"
+}

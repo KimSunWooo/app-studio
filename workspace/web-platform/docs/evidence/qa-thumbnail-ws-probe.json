@@ -1,0 +1,6 @@
+{
+  "capture_http_status": 200,
+  "cross_port_websocket_connection_observed": false,
+  "controlled_listener_handshakes": 0,
+  "scope": "only disposable fixture and QA-owned loopback listener; no external host or credentials"
+}
