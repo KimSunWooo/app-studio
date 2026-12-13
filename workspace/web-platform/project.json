@@ -9,7 +9,7 @@
   ],
   "name": "App Studio Web Platform",
   "purpose": "Existing CLI control plane with persistent local web development workspaces",
-  "web_milestone": "AUTO-M6 scoped local acceptance PASS; reports and cleanup complete",
+  "web_milestone": "HIER-M0–M5 implementation authored; HIER-M6 execution/independent verification intentionally deferred",
   "authorization": {
     "source": "2026-12-13 user implementation request sections 3,8,10,14",
     "scope": "local web frontend/backend implementation and isolated verification; no production changes, push, account changes or paid API",
@@ -35,19 +35,39 @@
         "source": "New user 재개 after PM disclosed QA04 invalid-role blocker and exhausted automatic two reworks",
         "scope": "One targeted actual-registry prompt correction, guard-preserving regression, independent review and one actual three-phase intake/no-op verification; no new role/model/deploy/Git writes"
       }
+    },
+    "hierarchical_orchestration": {
+      "source": "Current [자동] Hierarchical Multi-Project Orchestration sections1–15",
+      "scope": "Read-only analysis of App Studio and Portfolio, adapter/role/mode/ownership/sync/metrics/4-arm benchmark implementation, UI/API, test code and verification plan only",
+      "forbidden_this_task": [
+        "Actual model calls",
+        "Native execution or delegation trial",
+        "Tests/build/typecheck/benchmark execution",
+        "Final independent QA",
+        "Portfolio writes",
+        "External deployment/server install",
+        "Git commit/push/merge"
+      ],
+      "final_required_status": "IMPLEMENTED_PENDING_VERIFICATION"
+    },
+    "hierarchy_git_publication": {
+      "approved": true,
+      "source": "Follow-up user message: 깃허브 커밋 및 푸시",
+      "scope": "Commit and push current App Studio hierarchy implementation snapshot to existing origin/main; no merge, deployment, Portfolio writes or execution verification.",
+      "supersedes": "Earlier hierarchy task restriction on commit/push only; NOT TESTED status and other restrictions remain."
     }
   },
-  "web_status": "ready_for_review_and_commit",
+  "web_status": "IMPLEMENTED_PENDING_VERIFICATION",
   "legacy_stage_applicable": false,
   "verification": {
     "core_scenarios": "A–E PASS within isolated fixture scope",
-    "independent_qa": "Fresh AUTO independent QA: 125 PASS plus real intake/development/restart evidence accepted; pre-AUTO provider reporting limitation retained under historical_constraints",
+    "independent_qa": "Current HIER: NOT TESTED; final independent implementation QA expressly deferred. Historical AUTO report retained separately.",
     "full_scope": "Incomplete remaining features; no production release acceptance",
     "report": "docs/integration.md",
-    "final_report": "docs/autonomy-report.md",
-    "regression": "Final AUTO developer and independent runs: 125 tests PASS each; CLI and legacy regression included",
+    "final_report": "docs/hierarchy-report.md",
+    "regression": "Current HIER: NOT TESTED by user scope. Previous AUTO 125-pass evidence remains historical in verification.autonomy.",
     "git_boundary": "Completed independent probe artifacts plus final actual API/browser PASS",
-    "commit_readiness": "Final AUTO scoped acceptance PASS plus candidate hygiene/diff checks; user Makefile/next-env changes excluded; no stage/commit/push",
+    "commit_readiness": "User explicitly authorized committing/pushing the IMPLEMENTED_PENDING_VERIFICATION snapshot. Tests and independent QA remain NOT TESTED; publication does not imply runtime acceptance.",
     "autonomy": {
       "status": "PASS_LOCAL_SCOPED",
       "maintenance": "7 tests PASS exit 0",
@@ -69,9 +89,27 @@
         "Existing WEB remaining scope remains in docs/FINAL-REPORT.md"
       ]
     },
-    "pre_auto_final_report": "docs/FINAL-REPORT.md"
+    "pre_auto_final_report": "docs/FINAL-REPORT.md",
+    "hierarchy": {
+      "status": "IMPLEMENTED_PENDING_VERIFICATION",
+      "tests": "NOT TESTED",
+      "frontend_typecheck_build_browser": "NOT TESTED",
+      "native_models_benchmark": "NOT TESTED",
+      "independent_qa": "NOT TESTED",
+      "static_only": "Source AST/JSON and git diff whitespace; not runtime verification",
+      "report": "docs/hierarchy-report.md",
+      "plan": "docs/hierarchy-verification.md",
+      "static_evidence": "docs/evidence/hierarchy-static.json",
+      "next": "Execute the deferred offline tests/regression and FE checks only in an authorized verification session; real native/model comparison requires isolated fixtures and pinned host grants."
+    }
   },
-  "blockers": [],
+  "blockers": [
+    {
+      "id": "HIER-VERIFY-DEFERRED",
+      "status": "NOT TESTED",
+      "reason": "User explicitly requires stopping before tests, model/native benchmark execution and final independent QA."
+    }
+  ],
   "resolved_findings": [
     {
       "id": "QA-12",

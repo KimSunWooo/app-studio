@@ -210,13 +210,16 @@ def agents(project_root=None, overrides=None):
                 if not isinstance(name, str) or not isinstance(data.get('developer_instructions', ''), str):
                     continue
                 result[name] = dict(name=name, description=data.get('description', ''), instructions=data.get('developer_instructions', ''),
-                                    model=data.get('model'), reasoning=data.get('model_reasoning_effort'), fallback=data.get('fallback_model'), source=source)
+                                    model=data.get('model'), reasoning=data.get('model_reasoning_effort'), fallback=data.get('fallback_model'), source=source,
+                                    config_path=str(file), declared_readonly=data.get('sandbox_mode') == 'read-only',
+                                    standard_roles=data.get('standard_roles') if isinstance(data.get('standard_roles'), list) else [])
             except Exception:
                 continue
     for role in result.values():
         role['declared_model'] = role['model']
         role['declared_reasoning'] = role['reasoning']
         role['declared_fallback'] = role['fallback']
+        # Project-native policy is never overridden through Studio model settings.
         selected = (overrides or {}).get(role['name'], {})
         role['model'] = selected.get('model') or role['model']
         role['reasoning'] = selected.get('reasoning') or role['reasoning']

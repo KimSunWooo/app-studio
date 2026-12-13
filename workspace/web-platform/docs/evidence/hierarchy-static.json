@@ -1,0 +1,467 @@
+{
+  "status": "IMPLEMENTED_PENDING_VERIFICATION",
+  "kind": "STATIC_SOURCE_ONLY",
+  "observed_at": "2026-12-13T06:21:42.734240+00:00",
+  "studio_head": "a70414cef2d1723424ef79edceca6847a00dd334",
+  "source_syntax": {
+    "method": "stdlib ast.parse on text only; no import/compile/execution",
+    "exit_code": 0,
+    "files": [
+      "workspace/web-platform/backend/adapters.py",
+      "workspace/web-platform/backend/autonomy.py",
+      "workspace/web-platform/backend/comparisons.py",
+      "workspace/web-platform/backend/execution.py",
+      "workspace/web-platform/backend/hierarchy.py",
+      "workspace/web-platform/backend/main.py",
+      "workspace/web-platform/backend/projects.py",
+      "workspace/web-platform/backend/runner.py",
+      "workspace/web-platform/backend/store.py",
+      "workspace/web-platform/backend/usage_ledger.py",
+      "workspace/web-platform/frontend/verification/hierarchy_ui.py",
+      "workspace/web-platform/tests/fixtures/hierarchy/native-profile/main.py",
+      "workspace/web-platform/tests/fixtures/hierarchy/native-profile/scripts/orchestration/permissions.py",
+      "workspace/web-platform/tests/fixtures/hierarchy/native-profile/scripts/orchestration/portfolio.py",
+      "workspace/web-platform/tests/fixtures/hierarchy/native-profile/scripts/orchestration/telemetry.py",
+      "workspace/web-platform/tests/test_comparisons.py",
+      "workspace/web-platform/tests/test_hierarchy.py",
+      "workspace/web-platform/tests/test_usage_ledger.py",
+      "workspace/web-platform/verification/fixtures/hierarchy-comparison/currency.py",
+      "workspace/web-platform/verification/fixtures/hierarchy-comparison/test_currency.py",
+      "workspace/web-platform/verification/hierarchy_benchmark.py"
+    ]
+  },
+  "json_toml": {
+    "method": "data parsing only",
+    "exit_code": 0,
+    "files": [
+      "workspace/web-platform/project.json",
+      "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/agents/architect.toml",
+      "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/agents/backend-reviewer.toml",
+      "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/agents/developer.toml",
+      "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/agents/inspector.toml",
+      "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/agents/plan.toml",
+      "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/agents/publisher.toml",
+      "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/agents/reviewer.toml",
+      "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/config.toml",
+      "workspace/web-platform/tests/fixtures/hierarchy/native-profile/scripts/orchestration/policy.json"
+    ]
+  },
+  "whitespace": {
+    "command": "git diff --check",
+    "exit_code": 0,
+    "output": "",
+    "all_candidate_trailing_whitespace": []
+  },
+  "authored_test_functions": {
+    "test_comparisons.py": 11,
+    "test_hierarchy.py": 29,
+    "test_usage_ledger.py": 14
+  },
+  "tests": "NOT_TESTED",
+  "integration": "NOT_TESTED",
+  "frontend_typecheck_build_browser": "NOT_TESTED",
+  "native_model_benchmark": "NOT_TESTED",
+  "final_independent_qa": "NOT_TESTED",
+  "product_verification_model_calls_executed": false,
+  "servers_or_test_processes_started": false,
+  "portfolio": {
+    "head": "1b163d8e774c92cbd39a1bc7fba66efe8543c81b",
+    "status_at_read": [
+      " M .codex/config.toml",
+      " M backend/src/main/java/com/project/backend_api/ax/model/ApprovalJournal.java",
+      " M backend/src/main/java/com/project/backend_api/ax/model/LiveApproval.java",
+      " M backend/src/main/java/com/project/backend_api/ax/model/LiveModelRun.java",
+      " M backend/src/main/java/com/project/backend_api/ax/model/LiveSalesEvaluation.java",
+      " M backend/src/main/java/com/project/backend_api/ax/model/ResponsesHttp.java",
+      " M backend/src/main/java/com/project/backend_api/ax/model/SalesModelProtocol.java",
+      " M backend/src/test/java/com/project/backend_api/ax/model/AxLiveModelMySqlTest.java",
+      " M backend/src/test/java/com/project/backend_api/ax/model/AxLiveResponsesContractTest.java",
+      " M docs/ai/ARCHITECTURE.md",
+      " M docs/ai/CURRENT_STATE.md",
+      " M docs/ai/DECISIONS.md",
+      " M docs/ai/DEVELOPMENT_HISTORY.md",
+      " M docs/ai/PROJECT_CONTEXT.md",
+      " M docs/ai/ROADMAP.md",
+      " M docs/ai/TROUBLESHOOTING.md",
+      " M docs/ai/VERIFICATION.md",
+      " M docs/ai/autonomous-ax/M2_LIVE_IMPLEMENTATION.md",
+      " M docs/ai/autonomous-ax/M2_LIVE_REVIEW.md",
+      "?? backend/src/main/java/com/project/backend_api/ax/model/LiveContinuation.java",
+      "?? backend/src/main/java/com/project/backend_api/ax/model/LiveContinuationEvidence.java",
+      "?? backend/src/test/java/com/project/backend_api/ax/AxContinuationEvaluation.java",
+      "?? backend/src/test/java/com/project/backend_api/ax/AxContinuationLiveEvaluationTest.java",
+      "?? backend/src/test/java/com/project/backend_api/ax/AxContinuationManifest.java",
+      "?? backend/src/test/java/com/project/backend_api/ax/AxContinuationManifestTest.java",
+      "?? backend/src/test/java/com/project/backend_api/ax/AxContinuationMySqlTest.java",
+      "?? backend/src/test/java/com/project/backend_api/ax/model/AxLiveContinuationMySqlTest.java",
+      "?? backend/src/test/java/com/project/backend_api/ax/model/AxLiveContinuationTest.java",
+      "?? backend/src/test/java/com/project/backend_api/ax/model/AxMetadataRecoveryEvidence.java",
+      "?? backend/src/test/resources/ax/m2-continuation/",
+      "?? backend/src/test/resources/ax/m2-metadata-recovery/",
+      "?? docs/ai/autonomous-ax/M2_CONTINUATION_IMPLEMENTATION.md",
+      "?? docs/ai/autonomous-ax/M2_CONTINUATION_PLAN.md",
+      "?? docs/ai/autonomous-ax/M2_CONTINUATION_REVIEW.md",
+      "?? docs/ai/autonomous-ax/M2_METADATA_RECOVERY_PLAN.md",
+      "?? docs/ai/autonomous-ax/M2_METADATA_RECOVERY_REVIEW.md",
+      "?? docs/ai/autonomous-ax/M2_RESPONSE_COMPATIBILITY.md",
+      "?? docs/ai/autonomous-ax/M2_RESPONSE_COMPATIBILITY_REVIEW.md",
+      "?? docs/ai/orchestration/tasks/AUTONOMOUS_AX_M2_CONTINUATION.md",
+      "?? docs/ai/orchestration/tasks/AUTONOMOUS_AX_M2_METADATA_RECOVERY.md",
+      "?? docs/ai/orchestration/tasks/AUTONOMOUS_AX_M2_RESPONSE_COMPATIBILITY.md"
+    ],
+    "read_only_observation": true,
+    "source_pins": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "86ce509cd5387b26e073c4713d49beb06f1624715f8fcd8b554d2e083e1f9cba"
+      },
+      {
+        "path": ".codex/config.toml",
+        "sha256": "75943e0ce488352bbaf7879939a184a4f447645b85a9ea239bc5eeff142dd3ff"
+      },
+      {
+        "path": "scripts/orchestration/portfolio.py",
+        "sha256": "dc54e8d98ccb6b97cea1f2fe6b45a4d207b9d1930daf2ffcfd6ffc7666985e4e"
+      },
+      {
+        "path": "scripts/orchestration/policy.json",
+        "sha256": "2a46109e6fb9f2def8e0d2c2da7b340dba51b9b054b6499ba1d650f6944b9c31"
+      },
+      {
+        "path": "scripts/orchestration/permissions.py",
+        "sha256": "01985d18d8cb023dce3e225f037b17965e7c067efa64af4ae8ff64773ff41bb2"
+      },
+      {
+        "path": "scripts/orchestration/telemetry.py",
+        "sha256": "a8ffe16040c534bfad2f80654cde490540da42127f1babc7cff23c0d54851d6e"
+      },
+      {
+        "path": "scripts/codex/run.sh",
+        "sha256": "ba0db4f8e5511fb2b8961f6772b75c6f5a48719fad69bcdd1e86d30c4805c67f"
+      }
+    ],
+    "note": "Dirty external work retained. Same HEAD does not prove unchanged working tree or absence of concurrent sessions."
+  },
+  "candidate_files": [
+    {
+      "path": "workspace/web-platform/ROADMAP.md",
+      "size_bytes": 6787,
+      "sha256": "3831e768fe56f467033c61aad73373da1bd60974089058214f5ee7f300304c1c"
+    },
+    {
+      "path": "workspace/web-platform/STATE.md",
+      "size_bytes": 10535,
+      "sha256": "3771443ae6826e36571cae9f5b845138df2febf4747f6f980b284008a7a242e6"
+    },
+    {
+      "path": "workspace/web-platform/backend/adapters.py",
+      "size_bytes": 31933,
+      "sha256": "f463044cca8caa54dd7eaef1bc93a00594ac46755e3a94f02908b13cf265e351"
+    },
+    {
+      "path": "workspace/web-platform/backend/autonomy.py",
+      "size_bytes": 50273,
+      "sha256": "8b88987ba5fae579117df1d0cce19030fe779e5ddb597b8ef4e66234aec694c4"
+    },
+    {
+      "path": "workspace/web-platform/backend/comparisons.py",
+      "size_bytes": 22652,
+      "sha256": "30da6805aca5e652e19b08bef4dbf4800fd113c54579711a308b9041d944e2fb"
+    },
+    {
+      "path": "workspace/web-platform/backend/execution.py",
+      "size_bytes": 6406,
+      "sha256": "32cc1641bc825859285748eca9ca2866cbc52bcdf0cc19ef4431e68d2c265b8f"
+    },
+    {
+      "path": "workspace/web-platform/backend/hierarchy.py",
+      "size_bytes": 31601,
+      "sha256": "7fa2e34fda75145b5d96e44558df25ae473f7a342836673767423f87cb668d07"
+    },
+    {
+      "path": "workspace/web-platform/backend/main.py",
+      "size_bytes": 84336,
+      "sha256": "e2078d635aacf0625d2ade3fe6805bd506d4f1554c2391a47e6e60b2750d2735"
+    },
+    {
+      "path": "workspace/web-platform/backend/projects.py",
+      "size_bytes": 14806,
+      "sha256": "867c7cf93cd9f0f7226b35d08a9cd1f57545e0a3aa393c3cd8caa0d9a49cb8e1"
+    },
+    {
+      "path": "workspace/web-platform/backend/runner.py",
+      "size_bytes": 43015,
+      "sha256": "7822cf62774520573797eb8312057dc49993af88d8b9af000f1bc84a9ea18d1b"
+    },
+    {
+      "path": "workspace/web-platform/backend/store.py",
+      "size_bytes": 6265,
+      "sha256": "5ab1423574574dae31b50fbf5a953823c8f5f73336bb4aa8a122aaac4efb6e2e"
+    },
+    {
+      "path": "workspace/web-platform/backend/usage_ledger.py",
+      "size_bytes": 20253,
+      "sha256": "5bb31c94f8b0550051376f8b83f9437eaf6566621e415c34af247a1133b3b049"
+    },
+    {
+      "path": "workspace/web-platform/docs/hierarchy-api.md",
+      "size_bytes": 7571,
+      "sha256": "77fde616c49912c4e5748dc87526975fac4ed796d2720007cb0402e034bcfbdf"
+    },
+    {
+      "path": "workspace/web-platform/docs/hierarchy-backend.md",
+      "size_bytes": 10568,
+      "sha256": "7d1929ee946a3a2d2cd0c002db55adf15832407877f5db4c3e8716a4a35cb992"
+    },
+    {
+      "path": "workspace/web-platform/docs/hierarchy-design.md",
+      "size_bytes": 21985,
+      "sha256": "b991f9b697bfe890bc709bddcd2fc9d000974baefc0bfc15fa1c898b06813c9c"
+    },
+    {
+      "path": "workspace/web-platform/docs/hierarchy-frontend.md",
+      "size_bytes": 12912,
+      "sha256": "6ddd0096842a283d190013dd8bb578905965f3fd30b8a282b3fb4963d43747ce"
+    },
+    {
+      "path": "workspace/web-platform/docs/hierarchy-metrics.md",
+      "size_bytes": 9215,
+      "sha256": "6e790dd6ab0c4a722818695f3a974e78424b3d71fcca602712c7507e48d529ab"
+    },
+    {
+      "path": "workspace/web-platform/docs/hierarchy-report.md",
+      "size_bytes": 10095,
+      "sha256": "5eb0c41646d6e0f5f35aa33c90a39933766b12babda7f45095c0379f0569caad"
+    },
+    {
+      "path": "workspace/web-platform/docs/hierarchy-reuse.md",
+      "size_bytes": 13468,
+      "sha256": "d26ec16698d47d5410cf331d8fea84f3cb23d62cbcd795a3db7406686ffd9136"
+    },
+    {
+      "path": "workspace/web-platform/docs/hierarchy-ux.md",
+      "size_bytes": 28132,
+      "sha256": "43819c21890dfb0cec8a8259db705f24fa15ed011246e8fb204f90e34396ec41"
+    },
+    {
+      "path": "workspace/web-platform/docs/hierarchy-verification.md",
+      "size_bytes": 9290,
+      "sha256": "e4b8bdf1eb5843390900700ab908845e3f4006d28b49cf90873d71da4f79c292"
+    },
+    {
+      "path": "workspace/web-platform/frontend/app/globals.css",
+      "size_bytes": 65655,
+      "sha256": "ddfad819774bcd5f879f8c99978f10e39080af9ce0b55b66131a6fce5d6a4104"
+    },
+    {
+      "path": "workspace/web-platform/frontend/components/agent-settings.tsx",
+      "size_bytes": 7638,
+      "sha256": "419675cb38084beb142b9c4ccf105e691ab334c6e99d5783c13cd7be35e348ef"
+    },
+    {
+      "path": "workspace/web-platform/frontend/components/autonomy.tsx",
+      "size_bytes": 33876,
+      "sha256": "c99030b6523ed9b1b9bbba6599e105ee43b06c49b699723b54bb14459257cdd3"
+    },
+    {
+      "path": "workspace/web-platform/frontend/components/hierarchy-usage.tsx",
+      "size_bytes": 17505,
+      "sha256": "ea5cff263cb97ccb5d9e7c1e433058a0e2285d6014932e3e903c120aa47aff39"
+    },
+    {
+      "path": "workspace/web-platform/frontend/components/hierarchy.tsx",
+      "size_bytes": 18473,
+      "sha256": "9a2cb020e5e6e74f01e42099d1923908654a8033aa94a14bd0e613a43bdd6b81"
+    },
+    {
+      "path": "workspace/web-platform/frontend/components/job-detail.tsx",
+      "size_bytes": 5713,
+      "sha256": "7a501d92bdbbb594ac0dc302526c7b1ffec74277acc1e73315f0673b036f09de"
+    },
+    {
+      "path": "workspace/web-platform/frontend/components/job-extras.tsx",
+      "size_bytes": 7476,
+      "sha256": "3df16fd080d5a379e20bbe6bd9b903bfc53f11f42c76b190b569fd8043e6e0a1"
+    },
+    {
+      "path": "workspace/web-platform/frontend/components/jobs.tsx",
+      "size_bytes": 18576,
+      "sha256": "3bc885a664b7bd254f51e29edf42d2c605769f0cdc2a1d54af57bca7456ef62d"
+    },
+    {
+      "path": "workspace/web-platform/frontend/components/settings.tsx",
+      "size_bytes": 15405,
+      "sha256": "71200a4935ad66e420f2bb9e0be1a3ca662377fa6ad233c81fdb590e54a29574"
+    },
+    {
+      "path": "workspace/web-platform/frontend/components/test-profiles.tsx",
+      "size_bytes": 12415,
+      "sha256": "bde85576caf11bfa7675a399459f5591b28af100fe464a2ce210d3a048524eeb"
+    },
+    {
+      "path": "workspace/web-platform/frontend/components/workspace.tsx",
+      "size_bytes": 9822,
+      "sha256": "15f32fe06b991bd8c2ec802c7712d3967f04be11577ccade279a029d3d2607d9"
+    },
+    {
+      "path": "workspace/web-platform/frontend/lib/hierarchy.ts",
+      "size_bytes": 4090,
+      "sha256": "dedba12de1aa54f90f0b4dd228ebc91fa76b76fef0e112e55d4e2932de0ecdfc"
+    },
+    {
+      "path": "workspace/web-platform/frontend/lib/metrics.ts",
+      "size_bytes": 2724,
+      "sha256": "f1e51134682b55bf2203d6a8d2deb1e27d96ce2f1e1c733eefc2464b89a05e44"
+    },
+    {
+      "path": "workspace/web-platform/frontend/verification/hierarchy_ui.py",
+      "size_bytes": 8520,
+      "sha256": "e9ea42836320dd5af729c19ddd23dcbb02c5df6768fb393331c85c3f3f7271b6"
+    },
+    {
+      "path": "workspace/web-platform/project.json",
+      "size_bytes": 9229,
+      "sha256": "e3f54d8f7a68aa36a02eff0e26f6044b570cfbb62bb7d9326b337d883f9832fb"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/agents/architect.toml",
+      "size_bytes": 46,
+      "sha256": "e29015a4ba3a818a4dccf9f57d9dd0e7c5899f57da4126ba9816efe8f2a9a116"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/agents/backend-reviewer.toml",
+      "size_bytes": 53,
+      "sha256": "aac9dc64a3446d805c60aa20019ba9065d9ef367ee879a2e53be58de45be7e38"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/agents/developer.toml",
+      "size_bytes": 52,
+      "sha256": "e9586c3b70e02b22c4f30f939813a57a1b83fe350e223841079b3c16776ade83"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/agents/inspector.toml",
+      "size_bytes": 46,
+      "sha256": "712c030ae9f05c4c6d9afcea88f84bbec42e74fdb229ea32a8cfe6e3610f4c50"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/agents/plan.toml",
+      "size_bytes": 41,
+      "sha256": "9b6d9e1c068ed477b82feb219de9d5c6ce36c790f87309c89cf7c363016a5957"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/agents/publisher.toml",
+      "size_bytes": 46,
+      "sha256": "ffb7256602125b57fccff5ea96996b8c47373c1542ab228167d4202aa328622b"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/agents/reviewer.toml",
+      "size_bytes": 45,
+      "sha256": "73e497cc588122d58365b394a9751a5fe5d5c15eb8622b37e70023341ef26938"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/.codex/config.toml",
+      "size_bytes": 67,
+      "sha256": "680889e5bcd6e38e9ad9ad1cc911f0ce7d3929be52e6bcbee94e95fd51e0808d"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/AGENTS.md",
+      "size_bytes": 112,
+      "sha256": "785f09dd8e7788a16386416cea035c4afbcb54703015b917e43df114a31616f8"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/main.py",
+      "size_bytes": 10,
+      "sha256": "585c93666fcb046b7b264d3fa73202aa2a38254ae82a4b3ba19e873c2d5a9886"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/prompts/orchestration/START.md",
+      "size_bytes": 99,
+      "sha256": "01e8b40a0ef44d14602207eafaa239e90e8843ddcb23af3c45d5704a0554b186"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/scripts/orchestration/permissions.py",
+      "size_bytes": 75,
+      "sha256": "3c7cc1ed5aadabf7dc3c66e0b723c2c4b9e2b0c643b87eda2e2f15bb0b21ee80"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/scripts/orchestration/policy.json",
+      "size_bytes": 1164,
+      "sha256": "504b902856de20b2ef73b5e88b4c4053d8d9ca2f43f67912f124e35eb2a0bad4"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/scripts/orchestration/portfolio.py",
+      "size_bytes": 327,
+      "sha256": "d5fb21d62b6eb3ae9f8ff63ddeab895c80c250eb52e1fdf4937dfdfb1a4e3945"
+    },
+    {
+      "path": "workspace/web-platform/tests/fixtures/hierarchy/native-profile/scripts/orchestration/telemetry.py",
+      "size_bytes": 67,
+      "sha256": "6ba31a648f75a6129db12416a0bee3acd581fe95b6706ae19c77bee4d1683e6c"
+    },
+    {
+      "path": "workspace/web-platform/tests/test_comparisons.py",
+      "size_bytes": 7403,
+      "sha256": "019e78588f53c790f0598e484b61665f88d5fd530a6b578e2d378659fd24e274"
+    },
+    {
+      "path": "workspace/web-platform/tests/test_hierarchy.py",
+      "size_bytes": 27861,
+      "sha256": "2199b22826945c14969cb7abe06bad10e2e1f7f0f8bd2f5aaa78882266b284a4"
+    },
+    {
+      "path": "workspace/web-platform/tests/test_usage_ledger.py",
+      "size_bytes": 6954,
+      "sha256": "ca7f9f6b9a9ca6983865408f2e40f4d7c25e7e5be5c838a6f2382edf40d78010"
+    },
+    {
+      "path": "workspace/web-platform/verification/fixtures/hierarchy-comparison/.gitignore",
+      "size_bytes": 33,
+      "sha256": "6e63b5ac2d64af0ee92fff28bd3b1c3c44195bb9bc0617584fab34f1c3420503"
+    },
+    {
+      "path": "workspace/web-platform/verification/fixtures/hierarchy-comparison/README.md",
+      "size_bytes": 1023,
+      "sha256": "50c012b27e0880a1bc4bb35e375b374d56733559e0820d34449d2c398a4f6f03"
+    },
+    {
+      "path": "workspace/web-platform/verification/fixtures/hierarchy-comparison/currency.py",
+      "size_bytes": 209,
+      "sha256": "5ae9830372d38332b22620b023556a6240f04de83604f0933559ea1664fa195d"
+    },
+    {
+      "path": "workspace/web-platform/verification/fixtures/hierarchy-comparison/test_currency.py",
+      "size_bytes": 815,
+      "sha256": "d184d86ee39fdfe334cef876191183fc0a5890856b587870817b7e59081fb014"
+    },
+    {
+      "path": "workspace/web-platform/verification/hierarchy_benchmark.py",
+      "size_bytes": 9989,
+      "sha256": "6511a82199bdce9d3a0622d4d7015ef2a7b21a6d08f8ef86e54235070e8f5285"
+    }
+  ],
+  "self_hash": "Excluded to avoid a recursive digest; this file is the static inventory only.",
+  "next": "docs/hierarchy-verification.md; no runtime acceptance or commit readiness is inferred from these static observations.",
+  "publication_preparation": {
+    "observed_at": "2026-12-13T06:33:50.809754+00:00",
+    "authorization": "Follow-up user: 깃허브 커밋 및 푸시",
+    "metadata_updates": [
+      {
+        "path": "workspace/web-platform/STATE.md",
+        "implementation_sha256": "44e2d26b89718ce2a40cc8edee58974b7ecea2cf6da6135e52c680002829be1d",
+        "publication_sha256": "3771443ae6826e36571cae9f5b845138df2febf4747f6f980b284008a7a242e6"
+      },
+      {
+        "path": "workspace/web-platform/docs/hierarchy-report.md",
+        "implementation_sha256": "a6f64d2d68ff411eeee4915260e1717df9534f7bfb779e4ab0ba4ca35387e448",
+        "publication_sha256": "5eb0c41646d6e0f5f35aa33c90a39933766b12babda7f45095c0379f0569caad"
+      },
+      {
+        "path": "workspace/web-platform/project.json",
+        "implementation_sha256": "f810ee928ef1b91b505e8f00ad01aa3cbf11cfaeb988ebd98a452f56551459ec",
+        "publication_sha256": "e3f54d8f7a68aa36a02eff0e26f6044b570cfbb62bb7d9326b337d883f9832fb"
+      }
+    ],
+    "runtime_tests_executed": false,
+    "status": "IMPLEMENTED_PENDING_VERIFICATION"
+  }
+}

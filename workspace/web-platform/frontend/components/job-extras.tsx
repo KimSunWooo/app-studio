@@ -1,4 +1,5 @@
 'use client';
+import { ExecutionGuard, useStudioGuard } from './hierarchy';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -7,6 +8,7 @@ import { active, Application, Data, date, duration, Job, post, text } from '@/li
 import { Badge, ErrorBox, Success, useMutation, useResource } from './common';
 
 export function RetryJob({ app, job, onRetried }: { app: Application; job: Job; onRetried: () => void }) {
+  const guard = useStudioGuard(app.id, ['ai', 'review', 'test', 'build'].includes(job.kind));
   const agents = useResource<Data[]>(`/api/apps/${app.id}/agents`);
   const [fallback, setFallback] = useState(false);
   const [created, setCreated] = useState<Job | null>(null);
@@ -17,8 +19,10 @@ export function RetryJob({ app, job, onRetried }: { app: Application; job: Job; 
   const canUseFallback = ['ai', 'review', 'orchestrate'].includes(job.kind) && fallbacks.every(value => value.model);
   const canRetry = ['failed', 'blocked', 'interrupted', 'cancelled'].includes(job.status);
   if (!canRetry) return null;
+  if (job.kind === 'native') return <p className="form-note">원본 단계는 일반 작업으로 재시도할 수 없습니다. 프로젝트 조정에서 checkpoint·소유권을 확인하세요. 재개는 gate off · NOT TESTED입니다.</p>;
 
   async function retry() {
+    if (guard.reason) return;
     await mutation.run(async () => {
       const result = await post<Job>(`/api/apps/${app.id}/jobs`, {
         kind: job.kind, retry_of: job.id, use_fallback: fallback,
@@ -29,14 +33,14 @@ export function RetryJob({ app, job, onRetried }: { app: Application; job: Job; 
     }, '명시적으로 선택한 새 재시도 작업이 등록되었습니다. 이전 작업 기록은 유지됩니다.');
   }
 
-  return <div className="retry-panel">
+  return <div className="retry-panel"><ExecutionGuard reason={guard.reason} />
     <div className="panel-heading"><h3>실패 작업 재시도</h3><span>자동 재시도 없음 · 최대 2회</span></div>
     <p>원본의 역할·지시·종류를 유지합니다. 모델을 바꾸려면 아래 Fallback을 직접 선택하세요.</p>
     <div className="retry-options">
       <label className="checkbox-label"><input type="checkbox" checked={fallback} disabled={!canUseFallback} onChange={event => setFallback(event.target.checked)} />
         설정된 Fallback 모델 사용 {canUseFallback ? <code>{fallbacks.map(value => `${value.name}: ${value.model}`).join(' · ')}</code> : '(모든 선택 역할에 Fallback 설정 필요)'}
       </label>
-      <button className="button" disabled={mutation.busy || Boolean(created) || (fallback && !canUseFallback)} onClick={retry}><RotateCcw size={14} />{fallback ? 'Fallback으로 명시 재시도' : '같은 설정으로 재시도'}</button>
+      <button className="button" disabled={Boolean(guard.reason) || mutation.busy || Boolean(created) || (fallback && !canUseFallback)} onClick={retry}><RotateCcw size={14} />{fallback ? 'Fallback으로 명시 재시도' : '같은 설정으로 재시도'}</button>
     </div>
     <p className="form-note">선택 모델: {fallback ? fallbacks.map(value => `${value.name}: ${value.model || '미설정'}`).join(' · ') : job.requested_model || role?.model || '역할 선언 / 기존 CLI 설정 상속'}. 실제 관측 모델: {job.observed_model || '미확인'}. 검수 역할은 재시도에서도 읽기 전용입니다.</p>
     <ErrorBox error={mutation.error || agents.error} /><Success message={mutation.success} />

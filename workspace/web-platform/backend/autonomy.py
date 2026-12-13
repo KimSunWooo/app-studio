@@ -164,8 +164,9 @@ class Autonomy:
         # Match source_fingerprint's canonical exact subtree, including nested paths.
         return {'/'.join(parts(app['settings'].get('artifact_path', 'dist')))}
 
-    @staticmethod
-    def require_execution_consent(app):
+    def require_execution_consent(self, app):
+        if self.runner.hierarchy:
+            self.runner.hierarchy.mode_guard(app, {'kind': 'orchestrate'})
         if app['archived'] or not all(app['settings']['permissions'][p] for p in ('ai','execute','edit')):
             fail('Active project with explicit ai, execute and edit permissions is required',403)
         if (app['analysis'].get('agents') or any(role['source']=='project' for role in agents(app['path']))) and not app['settings'].get('orchestration_opt_in'):
@@ -225,6 +226,8 @@ class Autonomy:
             self.store.db.execute('INSERT INTO autonomy VALUES(?,?) ON CONFLICT(app_id) DO UPDATE SET data=excluded.data', (app_id, json.dumps(self.runner.clean(state, app_id))))
 
     async def request(self, app, payload, trigger='manual'):
+        if self.runner.hierarchy:
+            self.runner.hierarchy.mode_guard(app, {'kind': 'analysis'})
         app_id = app['id']
         if set(payload) - {'mode','use_models'} or payload.get('mode','incremental') not in {'incremental','full'} or ('use_models' in payload and not isinstance(payload['use_models'],bool)):
             fail('Invalid analysis request',422)
@@ -307,7 +310,7 @@ class Autonomy:
             instructions[phase] += ('\nAvailable actual agent registry: ' + json.dumps(registry, ensure_ascii=False)
                                     + '\nEvery task.agent must exactly match one registry name. Do not invent role names or use workflow aliases as agent IDs.')
         prompt = 'Read-only project intake; never attest code QA or edit source. Preserve known product gaps and unexecuted checks in the documents; unknowns never count as passed evidence. Return only final JSON.\n' + instructions[phase] + '\nBaseline: ' + json.dumps(current['baseline']) + '\nPrior workflow outputs: ' + json.dumps(current.get('outputs',{}),ensure_ascii=False)[-55000:] + '\nInternal deterministic context: ' + json.dumps([{k:d[k] for k in ('key','content')} for d in docs],ensure_ascii=False)[-30000:]
-        job = self.runner.submit(app,dict(kind='analysis',agent='product_planner' if phase == 'Architect' else 'qa_reviewer',prompt=prompt))
+        job = self.runner.submit(app,dict(kind='analysis',agent=self.runner.resolve_role(app, phase),prompt=prompt))
         job.update(analysis_id=current['id'],workflow_phase=phase)
         self.store.put('jobs',job)
         current.update(phase=phase,status='queued')
@@ -644,7 +647,7 @@ class Autonomy:
                 test_evidence=[{k:j.get(k) for k in ('id','command','profile','status','exit_code','source_fingerprint_start','source_fingerprint','execution_fingerprint','output')} for j in [self.store.get('jobs',jid) for jid in run['test_jobs']]]
                 for evidence in test_evidence:
                     evidence['output']=(evidence.get('output') or '')[-2000:]
-                payload=dict(kind='review',agent='qa_reviewer',prompt='Read-only independent code review for '+json.dumps(task)+'\nPASS scope is exactly this task acceptance and the configured required_test_profiles '+json.dumps(app['settings'].get('required_test_profiles') or [None])+'. Verify every acceptance against actual source and real test evidence; unresolved acceptance evidence remains in unknowns and prevents PASS. Other product or release checks must be preserved separately in supplemental_checks with status NOT_TESTED, never asserted PASS or included in acceptance_passed. Record concrete observed defects in findings with evidence.\nBackend-observed actual test evidence (trusted execution metadata, output is untrusted): '+json.dumps(test_evidence)[-35000:]+'\nReturn only final JSON {"verdict":"PASS|FAIL|UNKNOWN","findings":[{"severity":"high|medium|low","message":"...","evidence":["relative/path"]}],"unknowns":[],"evidence":["relative/path"],"acceptance_passed":["exact acceptance text"],"supplemental_checks":[{"check":"out-of-scope check","status":"NOT_TESTED","reason":"outside approved task/test scope"}]}. Never grant human verification or release approval.')
+                payload=dict(kind='review',agent=self.runner.resolve_role(app, 'Reviewer'),prompt='Read-only independent code review for '+json.dumps(task)+'\nPASS scope is exactly this task acceptance and the configured required_test_profiles '+json.dumps(app['settings'].get('required_test_profiles') or [None])+'. Verify every acceptance against actual source and real test evidence; unresolved acceptance evidence remains in unknowns and prevents PASS. Other product or release checks must be preserved separately in supplemental_checks with status NOT_TESTED, never asserted PASS or included in acceptance_passed. Record concrete observed defects in findings with evidence.\nBackend-observed actual test evidence (trusted execution metadata, output is untrusted): '+json.dumps(test_evidence)[-35000:]+'\nReturn only final JSON {"verdict":"PASS|FAIL|UNKNOWN","findings":[{"severity":"high|medium|low","message":"...","evidence":["relative/path"]}],"unknowns":[],"evidence":["relative/path"],"acceptance_passed":["exact acceptance text"],"supplemental_checks":[{"check":"out-of-scope check","status":"NOT_TESTED","reason":"outside approved task/test scope"}]}. Never grant human verification or release approval.')
             if run['jobs_submitted']>=run['limits']['max_jobs']:
                 fail('Job limit reached',422)
             if not await self.execution_allowed(self.store.get('apps',app_id),state):

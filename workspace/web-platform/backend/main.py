@@ -34,6 +34,9 @@ from .metrics import gpu_sample
 from .images import normalize_image
 from .runner import Runner, TERMINAL, available_port
 from .autonomy import Autonomy
+from .hierarchy import Hierarchy
+from .usage_ledger import UsageLedger
+from .comparisons import Comparisons
 from .security import Auth, COOKIE, MAX_FILE, bounded_tree, digest, directory_fd, fail, list_files, parts, read_bytes, redact, sensitive, write_text
 from .store import Store, now, uid
 
@@ -109,6 +112,10 @@ def create_app(data_dir=None, testing=False):
         raise ValueError('STUDIO_BACKEND_PORT must be 1024..65535')
     autonomy = Autonomy(store, runner)
     runner.autonomy = autonomy
+    hierarchy = Hierarchy(store, runner)
+    runner.hierarchy = hierarchy
+    usage_ledger = UsageLedger(store)
+    comparisons = Comparisons(store, runner, hierarchy)
     allowed_origins = {frontend, f'http://127.0.0.1:{frontend_port}', f'http://localhost:{frontend_port}', f'http://[::1]:{frontend_port}', f'http://127.0.0.1:{port}', f'http://localhost:{port}'}
     allowed_hosts = {'127.0.0.1', 'localhost', '[::1]'}
     if testing:
@@ -136,6 +143,8 @@ def create_app(data_dir=None, testing=False):
     app = FastAPI(title='App Studio local control plane', version='0.1.0', lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.store, app.state.auth, app.state.runner = store, auth, runner
     app.state.autonomy = autonomy
+    app.state.hierarchy = hierarchy
+    app.state.usage_ledger, app.state.comparisons = usage_ledger, comparisons
 
     def host_allowed(host):
         if host.startswith('['):
@@ -328,6 +337,46 @@ def create_app(data_dir=None, testing=False):
     @app.get('/api/agents')
     async def agent_list():
         return agents()
+
+    @app.get('/api/apps/{app_id}/metrics')
+    async def hierarchy_metrics(app_id: str, group_by: str = 'project', since: str = None, until: str = None, mode: str = None, agent: str = None):
+        get_app(app_id)
+        return runner.clean(usage_ledger.collect(app_id=app_id, group_by=group_by, since=since, until=until, mode=mode, agent=agent), app_id)
+
+    @app.get('/api/metrics')
+    async def global_hierarchy_metrics(group_by: str = 'project', since: str = None, until: str = None, mode: str = None, agent: str = None):
+        return runner.clean(usage_ledger.collect(group_by=group_by, since=since, until=until, mode=mode, agent=agent))
+
+    @app.get('/api/apps/{app_id}/metrics/export')
+    async def hierarchy_metrics_export(app_id: str, format: str = 'json', group_by: str = 'project', since: str = None, until: str = None, mode: str = None, agent: str = None):
+        get_app(app_id)
+        value = usage_ledger.export(app_id=app_id, format=format, group_by=group_by, since=since, until=until, mode=mode, agent=agent)
+        return Response(value, media_type='text/csv' if format == 'csv' else 'application/json')
+
+    @app.get('/api/metrics/export')
+    async def global_hierarchy_metrics_export(format: str = 'json', group_by: str = 'project', since: str = None, until: str = None, mode: str = None, agent: str = None):
+        value = usage_ledger.export(format=format, group_by=group_by, since=since, until=until, mode=mode, agent=agent)
+        return Response(value, media_type='text/csv' if format == 'csv' else 'application/json')
+
+    @app.get('/api/comparisons')
+    async def comparison_list():
+        return comparisons.list()
+
+    @app.post('/api/comparisons')
+    async def comparison_create(payload: dict):
+        return comparisons.create(payload)
+
+    @app.get('/api/comparisons/{comparison_id}')
+    async def comparison_get(comparison_id: str):
+        return comparisons.get(comparison_id)
+
+    @app.post('/api/comparisons/{comparison_id}/run')
+    async def comparison_run(comparison_id: str, payload: dict):
+        return await comparisons.run(comparison_id, payload)
+
+    @app.get('/api/comparisons/{comparison_id}/export')
+    async def comparison_export(comparison_id: str, format: str = 'json'):
+        return Response(comparisons.export(comparison_id, format=format), media_type='text/csv' if format == 'csv' else 'application/json')
 
     @app.get('/api/apps')
     async def apps():
@@ -524,7 +573,49 @@ def create_app(data_dir=None, testing=False):
     @app.get('/api/apps/{app_id}/agents')
     async def project_agents(app_id: str):
         item = get_app(app_id)
-        return agents(item['path'], item['settings'].get('agent_overrides'))
+        return hierarchy.roles(item)
+
+    @app.get('/api/apps/{app_id}/orchestration')
+    async def orchestration_view(app_id: str):
+        return runner.clean(hierarchy.view(get_app(app_id)), app_id)
+
+    @app.put('/api/apps/{app_id}/orchestration')
+    async def orchestration_configure(app_id: str, payload: dict):
+        return runner.clean(hierarchy.configure(get_app(app_id), payload), app_id)
+
+    @app.post('/api/apps/{app_id}/orchestration/inspect')
+    async def orchestration_inspect(app_id: str):
+        return hierarchy.inspect(get_app(app_id))
+
+    @app.post('/api/apps/{app_id}/orchestration/plan')
+    async def orchestration_plan(app_id: str, payload: dict):
+        return runner.clean(hierarchy.plan(get_app(app_id), payload), app_id)
+
+    @app.get('/api/apps/{app_id}/orchestration/tasks')
+    async def orchestration_tasks(app_id: str):
+        get_app(app_id)
+        return runner.clean(hierarchy.tasks(app_id), app_id)
+
+    @app.post('/api/apps/{app_id}/orchestration/masters')
+    async def orchestration_reserve_master(app_id: str, payload: dict):
+        item = get_app(app_id)
+        if payload.get('confirmed') is not True or set(payload) - {'goal', 'expected_paths', 'base_binding', 'confirmed'}:
+            fail('Master reservation requires explicit confirmation and supported metadata fields', 422)
+        if item['archived'] or not item['settings']['permissions'].get('edit'):
+            fail('Active project with explicit edit permission is required for master metadata reservation', 403)
+        return runner.clean(hierarchy.reserve_master(item, payload.get('goal'), payload.get('expected_paths'), payload.get('base_binding')), app_id)
+
+    @app.post('/api/apps/{app_id}/orchestration/tasks')
+    async def orchestration_submit(app_id: str, payload: dict):
+        return runner.clean(hierarchy.submit(get_app(app_id), payload), app_id)
+
+    @app.get('/api/apps/{app_id}/orchestration/tasks/{task_id}')
+    async def orchestration_task(app_id: str, task_id: str):
+        return runner.clean(hierarchy.task(get_app(app_id), task_id), app_id)
+
+    @app.post('/api/apps/{app_id}/orchestration/tasks/{task_id}/{action}')
+    async def orchestration_action(app_id: str, task_id: str, action: str):
+        return runner.clean(await hierarchy.action(get_app(app_id), task_id, action), app_id)
 
     @app.get('/api/apps/{app_id}/overview')
     async def overview(app_id: str):
@@ -539,7 +630,7 @@ def create_app(data_dir=None, testing=False):
             legacy = {'command': f'python3 scripts/studio.py status {root.name}', 'exit_code': code, 'output': output}
         return runner.clean(dict(app=decorated(item), git=git_info(item['path']), roadmap=tasks, progress=progress,
                                  recent_jobs=[job_view(job) for job in sorted(store.items('jobs', app_id), key=lambda x: x['created_at'], reverse=True)[:8]],
-                                 next_tasks=[t for t in tasks if not t['completed']], documents=docs, legacy_status=legacy, autonomy=autonomy.view(app_id)), app_id)
+                                 next_tasks=[t for t in tasks if not t['completed']], documents=docs, legacy_status=legacy, autonomy=autonomy.view(app_id), hierarchy=hierarchy.view(item)), app_id)
 
     @app.get('/api/apps/{app_id}/autonomy')
     async def autonomy_state(app_id: str):

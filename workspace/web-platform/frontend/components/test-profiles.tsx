@@ -6,6 +6,7 @@ import { ChevronRight, GitCompareArrows, Play, Save } from 'lucide-react';
 import { Application, api, Data, date, duration, Job, patch, post, text } from '@/lib/api';
 import { Badge, Empty, ErrorBox, JsonView, Loading, SectionHead, Success, useMutation, useResource } from './common';
 import { JobDetail } from './job-detail';
+import { ExecutionGuard, useStudioGuard } from './hierarchy';
 
 export const TEST_PROFILES = [
   { key: 'unit', name: '단위 테스트' },
@@ -71,6 +72,7 @@ export function TestProfileFields({ commands, onCommands, required, onRequired, 
 }
 
 export function ProjectTests({ app }: { app: Application }) {
+  const guard = useStudioGuard(app.id, true);
   const current = useResource<Application>(`/api/apps/${app.id}`, 7000);
   const jobsState = useResource<Job[]>(`/api/apps/${app.id}/jobs`, 2500);
   const [selected, setSelected] = useState<string | null>(null);
@@ -86,6 +88,7 @@ export function ProjectTests({ app }: { app: Application }) {
   const command = profile ? appData.settings.test_profiles?.[profile] : appData.settings.test_command;
 
   async function execute(kind: string) {
+    if (guard.reason) return;
     await mutation.run(async () => {
       const job = await post<Job>(`/api/apps/${app.id}/jobs`, {
         kind,
@@ -110,6 +113,7 @@ export function ProjectTests({ app }: { app: Application }) {
     <SectionHead eyebrow="VERIFICATION" title="Tests & review" description="테스트 종류별 실제 명령과 두 실행의 관측 결과를 비교합니다.">
       <button className="button" onClick={() => setShowSettings(!showSettings)}>{showSettings ? '프로필 설정 닫기' : '테스트 프로필 설정'}</button>
     </SectionHead>
+    <ExecutionGuard reason={guard.reason} />
     <section className="panel">
       <div className="test-commands">
         <div className="test-profile-select">
@@ -122,8 +126,8 @@ export function ProjectTests({ app }: { app: Application }) {
           <code>{command?.length ? command.join(' ') : '미설정 · 프로필 설정 또는 Settings에서 실제 argv를 등록하세요'}</code>
         </div>
         <div className="actions">
-          <button className="button" onClick={() => execute('review')} disabled={mutation.busy}>독립 AI 검수</button>
-          <button className="button primary" onClick={() => execute('test')} disabled={mutation.busy || !command?.length}><Play size={14} />테스트 실행</button>
+          <button className="button" onClick={() => execute('review')} disabled={mutation.busy || Boolean(guard.reason)}>독립 AI 검수</button>
+          <button className="button primary" onClick={() => execute('test')} disabled={mutation.busy || !command?.length || Boolean(guard.reason)}><Play size={14} />테스트 실행</button>
         </div>
       </div>
       <ErrorBox error={mutation.error || jobsState.error || current.error} />

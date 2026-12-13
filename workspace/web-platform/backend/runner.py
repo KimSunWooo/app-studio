@@ -19,7 +19,7 @@ import psutil
 
 from .projects import agents, artifact_fingerprint, file_snapshot, git_info, source_fingerprint, upgrade_settings
 from .security import fail, redact
-from .execution import TOKEN_FIELDS, aggregate_usage, configured_command
+from .execution import TOKEN_FIELDS, aggregate_usage, configured_command, observe_usage_event
 from .git_boundary import GitBoundaryError, repository_identity, safe_git_env
 from .store import now, uid
 
@@ -69,6 +69,13 @@ class Runner:
         self.reserved_ports = set()
         self.starting_previews = set()
         self.autonomy = None
+        self.hierarchy = None
+
+    def resolve_role(self, app, standard):
+        if self.hierarchy:
+            return self.hierarchy.role(app, standard)
+        from .adapters import DEFAULT_MAPPING
+        return DEFAULT_MAPPING[standard]
 
     def background_task(self, coroutine):
         task = asyncio.create_task(coroutine)
@@ -172,6 +179,8 @@ class Runner:
             self.store.put('apps', app)
         if self.autonomy:
             self.autonomy.recover()
+        if self.hierarchy:
+            self.hierarchy.recover()
         self.scheduler = asyncio.create_task(self.schedule())
 
     async def close(self):
@@ -258,7 +267,9 @@ class Runner:
         elif payload.get('use_fallback'):
             fail('Fallback is an explicit retry action, never a new/automatic model switch', 422)
         kind = payload['kind']
-        if kind not in {'ai', 'orchestrate', 'review', 'analysis', 'test', 'build'}:
+        if self.hierarchy:
+            self.hierarchy.mode_guard(app, payload)
+        if kind not in {'ai', 'orchestrate', 'review', 'analysis', 'test', 'build', 'native'}:
             fail('A supported job kind is required', 422)
         if app['archived']:
             fail('Archived projects are read-only', 403)
@@ -277,12 +288,15 @@ class Runner:
         role_names = {r['name'] for r in agents(app['path'])}
         if payload.get('agent') and payload['agent'] not in role_names:
             fail('Unknown agent role', 422)
-        if kind == 'analysis' and (payload.get('agent') not in {'qa_reviewer','product_planner'} or payload.get('session_id') or payload.get('retry_of')):
+        reviewer, architect = self.resolve_role(app, 'Reviewer'), self.resolve_role(app, 'Architect')
+        if payload.get('agent') == reviewer and payload.get('session_id'):
+            fail('Mapped Reviewer always requires a fresh read-only session', 422)
+        if kind == 'analysis' and (payload.get('agent') not in {reviewer, architect, self.resolve_role(app, 'Inspector')} or payload.get('session_id') or payload.get('retry_of')):
             fail('Analysis requires an existing readonly role and a fresh independent session',422)
-        if kind == 'review' and payload.get('agent') not in {None, 'qa_reviewer'}:
-            fail('Independent review uses the existing qa_reviewer role', 422)
+        if kind == 'review' and (payload.get('agent') not in {None, reviewer} or payload.get('session_id')):
+            fail('Independent review requires the mapped readonly Reviewer and a fresh session', 422)
         if payload.get('use_fallback'):
-            roles = ['product_planner', 'backend_developer', 'qa_reviewer'] if kind == 'orchestrate' else [payload.get('agent') or ('qa_reviewer' if kind == 'review' else None)]
+            roles = [architect, self.resolve_role(app, 'Developer'), reviewer] if kind == 'orchestrate' else [payload.get('agent') or (reviewer if kind == 'review' else None)]
             effective = {r['name']: r for r in agents(app['path'], app['settings'].get('agent_overrides'))}
             if kind not in {'ai', 'review', 'orchestrate', 'analysis'} or any(not effective.get(role, {}).get('fallback') for role in roles):
                 fail('Explicit fallback retry requires a configured fallback for every selected AI role', 422)
@@ -307,6 +321,10 @@ class Runner:
                    retry_root=(retry.get('retry_root') or retry['id']) if retry else None,
                    retry_attempt=1 + sum(j.get('retry_root') == (retry.get('retry_root') or retry['id']) for j in self.store.items('jobs', app['id'])) if retry else 0,
                    use_fallback=payload.get('use_fallback', False), usage_complete=False, usage_source='unavailable')
+        if kind == 'native':
+            job.update(hierarchy_task_id=payload['hierarchy_task_id'], execution_owner='project_native', mode='PROJECT_NATIVE')
+        elif self.hierarchy:
+            job['mode'] = self.hierarchy.config(app)['mode']
         self.store.put('jobs', job)
         self.event(app['id'], 'job.queued', {'kind': kind, 'agent': job['agent']}, job['id'])
         self.store.audit(app['id'], 'job.submit', {'job_id': job['id'], 'kind': kind})
@@ -373,7 +391,11 @@ class Runner:
                 pass
             await asyncio.sleep(.5)
 
-    async def execute(self, app, job, argv, ai=False, input_text=None):
+    async def execute(self, app, job, argv, ai=False, input_text=None, native=False):
+        if native:
+            if ai or not self.hierarchy or job.get('kind') != 'native':
+                fail('Native execution requires its distinct pinned authority', 403)
+            self.hierarchy.native_command(app, job, argv)
         self.event(app['id'], 'command.start', {'argv': argv, 'cwd': app['path'], 'isolation': 'codex workspace-write/read-only' if ai else app['settings']['isolation']}, job['id'])
         process = await self.spawn(app, argv, ai=ai, network=app['settings'].get('allow_network', False), stdin=asyncio.subprocess.PIPE if input_text is not None else asyncio.subprocess.DEVNULL)
         self.processes[job['id']] = process
@@ -394,15 +416,11 @@ class Runner:
                     if ai:
                         try:
                             event = json.loads(line)
+                            if not isinstance(event, dict):
+                                continue
+                            observe_usage_event(job, event)
                             if event.get('type') == 'thread.started':
                                 job['session_id'] = event.get('thread_id')
-                            usage = event.get('usage')
-                            if isinstance(usage, dict) and event.get('type') in {'turn.completed', 'response.completed'}:
-                                report = {key: usage[key] for key in TOKEN_FIELDS if isinstance(usage.get(key), int) and not isinstance(usage.get(key), bool) and usage[key] >= 0}
-                                phase = job['phases'][-1]
-                                phase.setdefault('usage_reports', []).append(report)
-                                phase['usage'] = {key: sum(r[key] for r in phase['usage_reports'] if key in r) for key in TOKEN_FIELDS if any(key in r for r in phase['usage_reports'])}
-                                aggregate_usage(job)
                             model = event.get('model')
                             if model:
                                 job['observed_model'] = model
@@ -426,7 +444,7 @@ class Runner:
         except GitBoundaryError as error:
             fail('AI execution blocked by Git ownership policy: '+str(error),422)
         # Role invariants outrank request kind and untrusted project TOML instructions.
-        readonly = readonly or role == 'qa_reviewer'
+        readonly = readonly or role == self.resolve_role(app, 'Reviewer')
         executable = shutil.which('codex')
         if not executable:
             fail('Installed Codex CLI was not found', 422)
@@ -438,6 +456,10 @@ class Runner:
         role_entry = next((r for r in agents(app['path'], app['settings'].get('agent_overrides')) if r['name'] == role), None)
         # Preserve declared model/reasoning for an explicitly selected existing role, otherwise inherit CLI settings.
         model = role_entry.get('fallback') if role_entry and job.get('use_fallback') else role_entry.get('model') if role_entry else None
+        if job.get('phases'):
+            job['phases'][-1].update(requested_model=model,
+                requested_reasoning=role_entry.get('reasoning') if role_entry else None,
+                model_policy_source='explicit_fallback' if role_entry and job.get('use_fallback') else role_entry.get('model_source', 'inherited') if role_entry else 'inherited')
         if model:
             args[2:2] = ['--model', model]
         if role_entry and role_entry.get('reasoning'):
@@ -469,6 +491,12 @@ class Runner:
                 before = await asyncio.to_thread(git_info, app['path'])
                 job['git_identity']=before.get('repository_identity')
                 kind = job['kind']
+                if self.hierarchy:
+                    self.hierarchy.mode_guard(app, job)
+                if kind == 'native':
+                    code = await self.hierarchy.run(app, job)
+                    job.update(status='succeeded' if code == 0 else 'failed', exit_code=code, verification_status='NEEDS_REVIEW' if code == 0 else 'FAIL')
+                    return
                 if kind == 'orchestrate':
                     if not app['settings']['permissions'].get('execute'):
                         fail('Orchestration requires explicit execute permission for real tests', 403)
@@ -477,9 +505,9 @@ class Runner:
                     if app['analysis'].get('agents') and not app['settings'].get('orchestration_opt_in'):
                         fail('Project has its own orchestration. Set orchestration_opt_in after reviewing policy to avoid duplicate execution.', 409)
                     test_phases = [('test:' + profile, None) for profile in app['settings'].get('required_test_profiles', [])] or [('test', None)]
-                    phases = [('design', 'product_planner'), ('implement', 'backend_developer'), *test_phases, ('review', 'qa_reviewer')]
+                    phases = [('design', self.resolve_role(app, 'Architect')), ('implement', self.resolve_role(app, 'Developer')), *test_phases, ('review', self.resolve_role(app, 'Reviewer'))]
                 else:
-                    phases = [(kind, job.get('agent') or ('qa_reviewer' if kind == 'review' else None))]
+                    phases = [(kind, job.get('agent') or (self.resolve_role(app, 'Reviewer') if kind == 'review' else None))]
                 exit_code = 0
                 for phase, role in phases:
                     phase_kind, _, phase_profile = phase.partition(':')
@@ -490,7 +518,7 @@ class Runner:
                                       model_source='explicit_fallback' if job.get('use_fallback') else effective.get('model_source') if effective else 'inherited', usage_reports=[])
                     if phase_kind == 'test':
                         record['source_fingerprint_start'] = await asyncio.to_thread(source_fingerprint, app)
-                    readonly_review = phase_kind in {'review','analysis'} or role == 'qa_reviewer'
+                    readonly_review = phase_kind in {'review','analysis'} or role == self.resolve_role(app, 'Reviewer')
                     if readonly_review:
                         record['source_fingerprint_start'] = await asyncio.to_thread(source_fingerprint, app)
                         record['readonly'] = True
@@ -502,6 +530,9 @@ class Runner:
                         argv = configured_command(app['settings'], phase_kind, record['profile'])
                         exit_code = await self.execute(app, job, argv)
                     else:
+                        if self.hierarchy and not readonly_review and phase_kind != 'design':
+                            self.hierarchy.writer_guard(self.store.get('apps', app['id']),
+                                dict(kind='ai', id=job['id'], agent=role))
                         argv, prompt = self.ai_argv(app, job, role, readonly=phase_kind in {'review', 'design'} or readonly_review, resume=bool(job.get('session_id')) and kind != 'orchestrate')
                         exit_code = await self.execute(app, job, argv, ai=True, input_text=prompt)
                     if readonly_review:
@@ -520,7 +551,7 @@ class Runner:
                 if exit_code and app['settings'].get('isolation') == 'sandbox' and any(marker in job['output'] for marker in ('bwrap:', 'Creating new namespace failed', 'Permission denied')):
                     job.update(status='blocked', error='Execution sandbox could not start in this host environment; no successful command execution is claimed')
                 # A reviewer process finishing is recorded; no automatic claim that its findings passed QA.
-                if kind != 'analysis' and (kind in {'review', 'orchestrate'} or job.get('agent') == 'qa_reviewer'):
+                if kind != 'analysis' and (kind in {'review', 'orchestrate'} or job.get('agent') == self.resolve_role(app, 'Reviewer')):
                     job['verification_status'] = 'NEEDS_REVIEW' if exit_code == 0 else 'FAIL'
             except asyncio.CancelledError:
                 job.update(status='interrupted' if self.closing else 'cancelled', error='Backend shutdown' if self.closing else 'Cancelled by local operator')
@@ -550,6 +581,8 @@ class Runner:
                         chunks.extend(difflib.unified_diff(before_texts.get(path, '').splitlines(keepends=True), after_texts.get(path, '').splitlines(keepends=True), fromfile=f'a/{path}', tofile=f'b/{path}'))
                 job['diff'] = self.clean(''.join(chunks)[-200000:], app['id'])
                 self.store.put('jobs', job)
+                if self.hierarchy:
+                    self.hierarchy.job_finished(app, job)
                 app = self.store.get('apps', app['id'])
                 if app:
                     app.update(active_job=None, updated_at=now())

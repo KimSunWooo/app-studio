@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "provider": "openai",
+  "max_parallel": 2,
+  "max_rework": 2,
+  "prefixes": {"[설계]": {"native_agent": "plan"}, "[코딩]": {"native_agent": "code"}, "[검수]": {"native_agent": "review"}, "[점검]": {"native_agent": "check"}},
+  "roles": {
+    "orchestrator": {"sandbox": "read-only", "agent_file": "prompts/orchestration/START.md", "primary": {"model": "fixture-native", "effort": "low"}},
+    "inspector": {"sandbox": "read-only", "agent_file": ".codex/agents/inspector.toml", "primary": {"model": "fixture-native", "effort": "medium"}},
+    "architect": {"sandbox": "read-only", "agent_file": ".codex/agents/architect.toml", "primary": {"model": "fixture-native", "effort": "high"}},
+    "developer": {"sandbox": "workspace-write", "agent_file": ".codex/agents/developer.toml", "primary": {"model": "fixture-native", "effort": "medium"}},
+    "reviewer": {"sandbox": "read-only", "agent_file": ".codex/agents/reviewer.toml", "primary": {"model": "fixture-native", "effort": "high"}},
+    "publisher": {"sandbox": "read-only", "agent_file": ".codex/agents/publisher.toml", "primary": {"model": "fixture-native", "effort": "low"}}
+  }
+}

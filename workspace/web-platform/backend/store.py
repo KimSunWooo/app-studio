@@ -37,6 +37,8 @@ class Store:
         CREATE TABLE IF NOT EXISTS sessions(digest TEXT PRIMARY KEY, expires REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS environments(app_id TEXT PRIMARY KEY REFERENCES apps(id) ON DELETE CASCADE, data TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS autonomy(app_id TEXT PRIMARY KEY REFERENCES apps(id) ON DELETE CASCADE, data TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS hierarchy_state(app_id TEXT PRIMARY KEY REFERENCES apps(id) ON DELETE CASCADE, data TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS hierarchy_tasks(id TEXT PRIMARY KEY, app_id TEXT NOT NULL REFERENCES apps(id) ON DELETE CASCADE, data TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS autonomy_runs(id TEXT PRIMARY KEY, app_id TEXT NOT NULL REFERENCES apps(id) ON DELETE CASCADE, data TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS autonomy_plans(app_id TEXT NOT NULL REFERENCES apps(id) ON DELETE CASCADE, version INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(app_id,version));
         CREATE TABLE IF NOT EXISTS autonomy_documents(app_id TEXT NOT NULL REFERENCES apps(id) ON DELETE CASCADE, version INTEGER NOT NULL, key TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(app_id,version,key));
@@ -54,17 +56,17 @@ class Store:
             return self.db.execute(sql, args).lastrowid
 
     def items(self, table, app_id=None):
-        assert table in {'apps', 'jobs', 'approvals', 'deployments'}
+        assert table in {'apps', 'jobs', 'approvals', 'deployments', 'hierarchy_tasks'}
         rows = self.query(f'SELECT data FROM {table}' + (' WHERE app_id=?' if app_id else ''), (app_id,) if app_id else ())
         return [json.loads(row['data']) for row in rows]
 
     def get(self, table, item_id):
-        assert table in {'apps', 'jobs', 'approvals', 'deployments'}
+        assert table in {'apps', 'jobs', 'approvals', 'deployments', 'hierarchy_tasks'}
         rows = self.query(f'SELECT data FROM {table} WHERE id=?', (item_id,))
         return json.loads(rows[0]['data']) if rows else None
 
     def put(self, table, value):
-        assert table in {'apps', 'jobs', 'approvals', 'deployments'}
+        assert table in {'apps', 'jobs', 'approvals', 'deployments', 'hierarchy_tasks'}
         with self.lock, self.db:
             if table == 'apps':
                 self.db.execute('INSERT INTO apps VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data',

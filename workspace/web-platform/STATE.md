@@ -1,3 +1,52 @@
+# HIER — IMPLEMENTED_PENDING_VERIFICATION
+
+후속 사용자 지시 **“깃허브 커밋 및 푸시”**에 따라 현재 구현 스냅샷의 commit/push를
+명시 승인받았다. 기존 구현 세션의 Git 변경 금지에 대한 후속 승인이다. 아래 실행 검증
+제한과 NOT TESTED 상태는 유지한다. 현재 main/origin main 기준 a70414c에서 이 범위만 게시한다.
+GitHub 반영 결과는 해당 커밋과 원격 SHA 대조로 확인하며, 배포·실행 검증 승인으로 확대하지 않는다.
+
+사용자 [자동] 계층형 오케스트레이션/계측·4arm 비교 요청을 수행한다. 이번에는
+코드·테스트/fixture·검증계획·문서까지만 작성한다. 모델·네이티브위임·테스트·빌드·
+타입검사·벤치마크·최종 독립검수·외부서버·Git mutation은 실행하지 않는다.
+최종은 IMPLEMENTED_PENDING_VERIFICATION. 이전 AUTO 125PASS는 새 변경의 결과가 아니다.
+
+- AppStudio 기준: main a70414cef2d1723424ef79edceca6847a00dd334, 시작git clean.
+- Portfolio 기준: feat/autonomous-ax-m1, 1b163d8e774c92cbd39a1bc7fba66efe8543c81b.
+  .codex/config 및 AX continuation 등 다수사용자변경. 읽기전용, 실제등록/위임/소스수정 없음.
+- Portfolio 자체CLI: scripts/orchestration/portfolio.py와policy/permissions/telemetry, nativeTOML,
+  scripts/codex/run.sh·docs/ai관련절 정적읽기. CLI명령(--help포함)/import실행금지.
+  run은현재stage만실행하고REVIEW후명시적결과/next필요. cancel CLI없음. 모델/effort는native우선.
+- 담당: product_planner /root/hierarchy_plan 분류·설계, ux_designer /root/hierarchy_ux UX계약,
+  backend_developer /root/hierarchy_backend adapter/hierarchy/기존Runner·autonomy·store·API/fixture,
+  mobile_developer /root/hierarchy_frontend 기존WebUI/guard/후속browser코드,
+  PM 계측·비교실행기·테스트코드·통합문서·상태. 같은파일동시수정없음.
+  내부기획/구현분담은개발작업이며 제품agent위임시험은하지않음. 최종검수role호출없음.
+- A/B/C/D고정: A단일Codex, B프로젝트자체, CStudio관리형, D계층형. 비용/절감/성공값생성금지.
+- 작성: versioned Portfolio형adapter/실제role mapping/3modes/master-child소유권·source pin·
+  evidence sync·외부Codex/dirty/lease writer차단·재시작interrupted, 기존화면과API 연결.
+  native모델/effort유지, CLI없는cancel/전체autoresult-next 미지원. basicgate off.
+- 작성: execution telemetry+canonical ledger(UNKNOWN/부분합/중복제거/UTC/export/마스킹),
+  A/B/C/D plan·cyclic반복순서·privatefixture·trusted기존Runner checkpoint coordinator.
+  실제host grants/observer/evaluator와nativePM·mandatory test증거 인수는후속작업.
+- 변경파일: backend/{adapters,hierarchy,usage_ledger,comparisons}.py신규,
+  backend/{main,runner,autonomy,projects,store,execution}.py확장, frontend기존9+신규5,
+  tests3/합성fixture·verificationbenchmark/acceptancefixture·docs9/ROADMAP/본상태/project.
+- 마지막허용정적확인: Python AST/JSON sourceparse와gitdiff whitespace만. 상세명령/exit/hash는
+  docs/evidence/hierarchy-static.json. 프로젝트import·compile·실행검증대체아님.
+- 이번변경테스트/통합/typecheck/build/browser/native/제품모델/benchmark/최종독립QA:
+  NOT TESTED. 모델비용/토큰절감/성능값없음. 이전AUTO PASS를새변경에상속하지않음.
+- 실제Portfolio/전역설정/인증/운영/원격서버/Gitcommit·push·merge수행없음.
+  이작업검증용서버/프로세스는시작하지않았음. 기존다른세션프로세스는건드리지않음.
+- 블로커/제한: 사용자요청상검증직전중단. actualPortfolio dirty·외부세션불명확, 공유atomiclease없음,
+  nativecancel/fullworkflow미지원. exactscope/hostqualityevaluator·실제모델호환성미검증.
+- 정확한재개: docs/hierarchy-report.md와hierarchy-verification.md→현재diff/변경policy digest만확인→
+  허용된후속검증세션에서새unit/기존회귀→FEtypecheck/build→격리API/UI→독립검수.
+  실제모델/native/benchmark는격리fixture·예산·신선grant가승인된범위에서만진행.
+  기존분석/설계를처음부터반복하지않는다. 후속사용자승인으로검증대기스냅샷을커밋/푸시하며,
+  기능검증완료또는운영출시가능판정으로취급하지않는다.
+
+## 이전 AUTO 완료 기록(새 HIER 검증으로 상속 금지)
+
 # App Studio AUTO — 로컬 핵심 범위 구현·검증 완료
 
 현재: **PASS / 검토·커밋 가능한 상태**. 실제 Git stage/commit/push와 운영 배포는

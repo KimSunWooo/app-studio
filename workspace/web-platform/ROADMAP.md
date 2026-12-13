@@ -49,3 +49,23 @@ router configuration or external application sources have been changed by the PM
 `docs/evidence/autonomy-checkpoint-crash-results.json`.
 자동 2회 후 QA04는 사용자 추가 “재개”에 따른 한 건의 별도 수정·검증으로 기록했다.
 Git remote/운영/EC2 변경은 없다. 사용자 기존 변경은 보존했고 재개는 STATE.md를 따른다.
+
+## HIER — 계층형 프로젝트 조정·usage 비교
+
+2026-12-13 새 승인 범위. **IMPLEMENTED_PENDING_VERIFICATION**.
+이번에는 소스·구현·테스트 코드·계획만 작성하고 실제 검증 직전에 중단한다.
+기존 AUTO/WEB PASS는 새 변경의 회귀/인수 결과가 아니다.
+
+| Milestone | 작성 범위 | 현재 상태 |
+| --- | --- | --- |
+| HIER-M0 | 양쪽 실제 소스/정책/CLI 분석·재사용 분류·설계/API/UX 계약 | 정적 분석/문서 작성; 실행 검증 NOT TESTED |
+| HIER-M1 | versioned Adapter·실제 역할 mapping·세 모드·승인 digest | 코드 작성, NOT TESTED |
+| HIER-M2 | master-child 소유권·중복 writer guard·evidence sync·recovery | 코드 작성, NOT TESTED |
+| HIER-M3 | 기존 Overview/Agents/Settings/Usage·직접 실행 guard 확장 | 코드 작성, typecheck/build/browser NOT TESTED |
+| HIER-M4 | canonical usage·부분합/중복/UTC/export·4arm 계획/fixture/checkpoint coordinator | 코드 작성, 실제 계측/벤치마크 NOT TESTED; native PM/host evaluator 연동 후속 |
+| HIER-M5 | 합성 테스트·동일 acceptance fixture·검증/정리 계획·재개 기록 | 작성 완료, 모든 테스트 미실행 |
+| HIER-M6 | 전체 회귀·격리 native/모델/비교·최종 독립 검수 | 이번 실행 금지; 후속 검증 세션 |
+
+다음 실행 지점: `docs/hierarchy-verification.md`. 결과·한계: `docs/hierarchy-report.md`.
+실제 Portfolio·EC2·Git commit/push/merge는 변경하지 않는다. Native cancel/full-workflow
+자동 result/next는 미지원이며, 원본 dirty/외부 세션 UNKNOWN은 실행 차단 대상이다.
