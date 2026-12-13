@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "scope": "graceful isolated server restart; no forced power-loss claim",
+  "job_status": "interrupted",
+  "owned_processes_cleaned": true,
+  "documents_preserved": true,
+  "plan_run_and_history_preserved": true,
+  "model_resubmission": 0
+}

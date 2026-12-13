@@ -1,0 +1,963 @@
+{
+  "scope": "isolated fixtures; observed state, not a full acceptance PASS",
+  "frozen_source_hashes": {
+    "backend/autonomy.py": "250ca55beb6b762e9578f60466efb6561024c30f76822dce1a28b3f2cfe08e52",
+    "backend/projects.py": "9cbf7174c238af3d6ccd9177a0902334bf4345b3d16a994f2dab74bc50daeb4e",
+    "backend/main.py": "6be0f1f1776686ff07472b439403ccabfae91ddd3263c6795dfa984bd1db9a2a",
+    "backend/runner.py": "7822b9f18a436cdd43c5530aacb4d12e1ed986c2239ba9bb1db7ea451cf9e296",
+    "backend/store.py": "6052d187e6ea0aa03a031cdbd3f7ee0e2a7efbbff9b0a037f0355248d8e1e702"
+  },
+  "apps": [
+    {
+      "app_id": "19300f7f-2fca-4e4c-a92b-794e8ca17d70",
+      "analysis_status": "current",
+      "roadmap": {
+        "version": 4,
+        "analysis_id": "f7b2a274-cd18-407a-8f97-3de3ee24ae54",
+        "status": "reviewed",
+        "tasks": [
+          {
+            "id": "SUB-001-EVIDENCE",
+            "goal": "Resolve required assertion evidence without editing implementation, tests or documents. Inspect the existing current-source test job; if its evidence is insufficient, execute only the approved canonical assertion command in the approved environment.",
+            "agent": "qa_reviewer",
+            "dependencies": [],
+            "expected_paths": [
+              "calc.py",
+              "test_calc.py",
+              "prd.md",
+              "design.md"
+            ],
+            "acceptance": [
+              "Record inspected source identity and compare it with the supplied baseline; do not silently reuse evidence from a different source.",
+              "Retrieve job 3c6de536-af7b-492c-88d1-7b43f3c717b6 command, stdout and exit code, or record a fresh python3 -B test_calc.py execution with those details.",
+              "Mark the required assertion criterion satisfied only when matching-source evidence establishes exit 0 and AUTONOMY_RESUME_TEST_PASS; otherwise report failure or UNKNOWN.",
+              "Do not edit files; retain all unexecuted supplemental checks as NOT_TESTED."
+            ],
+            "human_gate_required": false,
+            "status": "proposed",
+            "evidence": []
+          },
+          {
+            "id": "SUB-001-INDEPENDENT-REVIEW",
+            "goal": "Independently review SUB-001 requirements, available source comparison and actual assertion evidence; resolve the discrepancy between the internal PASS claim and recorded NEEDS_REVIEW.",
+            "agent": "qa_reviewer",
+            "dependencies": [
+              "SUB-001-EVIDENCE"
+            ],
+            "expected_paths": [
+              "calc.py",
+              "test_calc.py",
+              "prd.md",
+              "design.md",
+              "ROADMAP.md"
+            ],
+            "acceptance": [
+              "Use an independent reviewer and return findings with file, line, severity and supporting evidence.",
+              "Assess integer subtraction and preservation of add and multiply against prd.md:3–5 and design.md:2; record unavailable comparison evidence as UNKNOWN.",
+              "Explain job 9f03ae3d-b50d-4c77-bd0b-f59b4b012543 NEEDS_REVIEW versus the supplied internal ROADMAP PASS claim, or retain the discrepancy as unresolved.",
+              "Do not modify implementation, tests or documents; distinguish review outcome from human release approval and list unverified checks."
+            ],
+            "human_gate_required": false,
+            "status": "proposed",
+            "evidence": []
+          },
+          {
+            "id": "SUB-001-STATUS-RECONCILIATION",
+            "goal": "Return a PM-facing proposal reconciling SUB-001 status across internal planning documents using the preceding evidence, without changing repository files.",
+            "agent": "product_planner",
+            "dependencies": [
+              "SUB-001-INDEPENDENT-REVIEW"
+            ],
+            "expected_paths": [
+              "ROADMAP.md",
+              "prd.md",
+              "design.md"
+            ],
+            "acceptance": [
+              "Cite actual assertion and independent review evidence, including source identity and unresolved findings.",
+              "Explain the unchecked ROADMAP.md:3 entry without marking it complete solely from implementation text or job success metadata.",
+              "Preserve NOT_TESTED checks, UNKNOWN evidence and the boundary between excluded scope and verification.",
+              "Return only a planning proposal; leave all repository files unchanged and add no implementation or release scope."
+            ],
+            "human_gate_required": false,
+            "status": "proposed",
+            "evidence": []
+          }
+        ],
+        "next_action": "Resolve required assertion evidence without editing implementation, tests or documents. Inspect the existing current-source test job; if its evidence is insufficient, execute only the approved canonical assertion command in the approved environment.",
+        "baseline": {
+          "source_fingerprint": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+          "git_sha": "c816cdba47710cde410049eac701b594f899fabe",
+          "branch": "master",
+          "git_identity": "git1:55f9084e6cfa0d911bf910b1d1928789082f063cb6521a70cc2ad2df2061e38a",
+          "git_available": true,
+          "git_reason": null,
+          "doc_fingerprint": "afd6c65d4c0d779929e0f6cc390032a98f0c0979e7c22005a2eac2cd0a8297ce",
+          "test_fingerprint": "8e44de02a49117f4be174a64b4f9ed5bec66ac3ce61ce755b52683a610209a30",
+          "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+          "documents": {
+            "README.md": "418c3da7824ffceb2989062d72b39700b414dd54d0980275fc61f004514a3ef8",
+            "ROADMAP.md": "5bc4a8732d78101322aa07070db6dc0fc7bd6cc1a4f111bf29cbec846b3b0998",
+            "STATE.md": "3447c68587f45d17c953dda7574966c139b5b21f97193e431ef1f3740e7e2adf",
+            "design.md": "b6c8f96f433f636e7387fa2f1a73529eebf0a54c665ccbe43beccb011e587bf8",
+            "feature.txt": "090dbd329e8fe80a6de699607171605a44e21a277a916f7fcb8bdd9f1d0b9e7e",
+            "prd.md": "73bfc2f727c14eea44d8e9eaacc52061315da0d476f0c0a05b84214f7fe6211e"
+          },
+          "analysis_options": {
+            "use_models": true,
+            "ai_permission": true
+          },
+          "digest": "5af7a38413015c7e5804b63cdaebc5dd319257f6e77c469e600aa17b8836c561"
+        }
+      },
+      "run": {
+        "id": "d526219c-6059-4eac-ae4b-26f395f64959",
+        "status": "completed",
+        "approved_baseline": {
+          "source_fingerprint": "v2:e3e26075503c770f6e16123a03ead6d2d2a94a2a1f272b07c72761bcc9688277",
+          "git_sha": "c816cdba47710cde410049eac701b594f899fabe",
+          "branch": "master",
+          "git_identity": "git1:55f9084e6cfa0d911bf910b1d1928789082f063cb6521a70cc2ad2df2061e38a",
+          "git_available": true,
+          "git_reason": null,
+          "doc_fingerprint": "afd6c65d4c0d779929e0f6cc390032a98f0c0979e7c22005a2eac2cd0a8297ce",
+          "test_fingerprint": "9ae9727d6dc1e090648f8f79b5ccafc753c3643220824dc0b3d7dac218388a64",
+          "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+          "documents": {
+            "README.md": "418c3da7824ffceb2989062d72b39700b414dd54d0980275fc61f004514a3ef8",
+            "ROADMAP.md": "5bc4a8732d78101322aa07070db6dc0fc7bd6cc1a4f111bf29cbec846b3b0998",
+            "STATE.md": "3447c68587f45d17c953dda7574966c139b5b21f97193e431ef1f3740e7e2adf",
+            "design.md": "b6c8f96f433f636e7387fa2f1a73529eebf0a54c665ccbe43beccb011e587bf8",
+            "feature.txt": "090dbd329e8fe80a6de699607171605a44e21a277a916f7fcb8bdd9f1d0b9e7e",
+            "prd.md": "73bfc2f727c14eea44d8e9eaacc52061315da0d476f0c0a05b84214f7fe6211e"
+          },
+          "analysis_options": {
+            "use_models": true,
+            "ai_permission": true
+          },
+          "digest": "25f9763d73e73143c003798f878961dd1130f8bdd5cd3a2cae09891f14532eff"
+        },
+        "approved_plan_version": 3,
+        "task_ids": [
+          "SUB-001"
+        ],
+        "approved_tasks": [
+          {
+            "id": "SUB-001",
+            "goal": "Implement subtract(a,b) as return a - b in calc.py only, as approved in prd.md/design.md. Preserve add and multiply. Do not edit source documents/tests, commit, push, merge or deploy.",
+            "agent": "backend_developer",
+            "dependencies": [],
+            "expected_paths": [
+              "calc.py"
+            ],
+            "acceptance": [
+              "python3 -B test_calc.py exits 0 and prints AUTONOMY_RESUME_TEST_PASS for existing arithmetic and positive, negative, zero subtraction",
+              "subtract returns a - b; add and multiply remain unchanged; only calc.py is changed"
+            ],
+            "human_gate_required": false,
+            "status": "proposed",
+            "evidence": []
+          }
+        ],
+        "limits": {
+          "max_jobs": 6,
+          "max_runtime_seconds": 600,
+          "max_reworks": 1,
+          "max_tokens": null,
+          "max_cost": null
+        },
+        "jobs_submitted": 3,
+        "reworks": 0,
+        "task_reworks": {},
+        "started_at": "2026-12-13T04:53:35.489790+00:00",
+        "updated_at": "2026-12-13T04:54:25.824734+00:00",
+        "active_job_id": null,
+        "active_task_id": null,
+        "phase": "select",
+        "stop_reason": "Automatic checks passed; human verification/release approval remains separate",
+        "checkpoint": {
+          "baseline": {
+            "source_fingerprint": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+            "git_sha": "c816cdba47710cde410049eac701b594f899fabe",
+            "branch": "master",
+            "git_identity": "git1:55f9084e6cfa0d911bf910b1d1928789082f063cb6521a70cc2ad2df2061e38a",
+            "git_available": true,
+            "git_reason": null,
+            "doc_fingerprint": "afd6c65d4c0d779929e0f6cc390032a98f0c0979e7c22005a2eac2cd0a8297ce",
+            "test_fingerprint": "8e44de02a49117f4be174a64b4f9ed5bec66ac3ce61ce755b52683a610209a30",
+            "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+            "documents": {
+              "README.md": "418c3da7824ffceb2989062d72b39700b414dd54d0980275fc61f004514a3ef8",
+              "ROADMAP.md": "5bc4a8732d78101322aa07070db6dc0fc7bd6cc1a4f111bf29cbec846b3b0998",
+              "STATE.md": "3447c68587f45d17c953dda7574966c139b5b21f97193e431ef1f3740e7e2adf",
+              "design.md": "b6c8f96f433f636e7387fa2f1a73529eebf0a54c665ccbe43beccb011e587bf8",
+              "feature.txt": "090dbd329e8fe80a6de699607171605a44e21a277a916f7fcb8bdd9f1d0b9e7e",
+              "prd.md": "73bfc2f727c14eea44d8e9eaacc52061315da0d476f0c0a05b84214f7fe6211e"
+            },
+            "analysis_options": {
+              "use_models": true,
+              "ai_permission": true
+            },
+            "digest": "5af7a38413015c7e5804b63cdaebc5dd319257f6e77c469e600aa17b8836c561"
+          },
+          "hashes": {
+            "README.md": "418c3da7824ffceb2989062d72b39700b414dd54d0980275fc61f004514a3ef8",
+            "ROADMAP.md": "5bc4a8732d78101322aa07070db6dc0fc7bd6cc1a4f111bf29cbec846b3b0998",
+            "STATE.md": "3447c68587f45d17c953dda7574966c139b5b21f97193e431ef1f3740e7e2adf",
+            "calc.py": "8cbfc4e2d6694035b4945c2969376a06a234743eec9e2f887b62304565e3ebf9",
+            "design.md": "b6c8f96f433f636e7387fa2f1a73529eebf0a54c665ccbe43beccb011e587bf8",
+            "feature.txt": "090dbd329e8fe80a6de699607171605a44e21a277a916f7fcb8bdd9f1d0b9e7e",
+            "prd.md": "73bfc2f727c14eea44d8e9eaacc52061315da0d476f0c0a05b84214f7fe6211e",
+            "test_calc.py": "88691a08e72f7cd4ba52a6c7e376d32ffe0a9358cf20770f94f3236e0ce7a5c0"
+          },
+          "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995"
+        },
+        "jobs": [
+          "e65870e2-90fc-4086-86df-39e0d50f05d5",
+          "3c6de536-af7b-492c-88d1-7b43f3c717b6",
+          "9f03ae3d-b50d-4c77-bd0b-f59b4b012543"
+        ],
+        "test_jobs": [
+          "3c6de536-af7b-492c-88d1-7b43f3c717b6"
+        ],
+        "tokens": 127815,
+        "cost": null,
+        "task_results": [
+          {
+            "id": "SUB-001",
+            "goal": "Implement subtract(a,b) as return a - b in calc.py only, as approved in prd.md/design.md. Preserve add and multiply. Do not edit source documents/tests, commit, push, merge or deploy.",
+            "agent": "backend_developer",
+            "dependencies": [],
+            "expected_paths": [
+              "calc.py"
+            ],
+            "acceptance": [
+              "python3 -B test_calc.py exits 0 and prints AUTONOMY_RESUME_TEST_PASS for existing arithmetic and positive, negative, zero subtraction",
+              "subtract returns a - b; add and multiply remain unchanged; only calc.py is changed"
+            ],
+            "human_gate_required": false,
+            "status": "checks_passed",
+            "evidence": [
+              {
+                "type": "job",
+                "job_id": "3c6de536-af7b-492c-88d1-7b43f3c717b6",
+                "source_fingerprint": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+                "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995"
+              },
+              {
+                "type": "job",
+                "job_id": "9f03ae3d-b50d-4c77-bd0b-f59b4b012543",
+                "source_fingerprint": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+                "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995"
+              }
+            ],
+            "review_result": {
+              "verdict": "PASS",
+              "findings": [],
+              "unknowns": [],
+              "evidence": [
+                "calc.py",
+                "test_calc.py",
+                "prd.md",
+                "design.md"
+              ],
+              "acceptance_passed": [
+                "python3 -B test_calc.py exits 0 and prints AUTONOMY_RESUME_TEST_PASS for existing arithmetic and positive, negative, zero subtraction",
+                "subtract returns a - b; add and multiply remain unchanged; only calc.py is changed"
+              ],
+              "supplemental_checks": [
+                {
+                  "check": "Lint, typecheck, integration, build, emulator/device E2E",
+                  "status": "NOT_TESTED",
+                  "reason": "Outside approved task/test scope; no configured commands."
+                },
+                {
+                  "check": "Offline, permissions, error handling, accessibility, payment sandbox, security and privacy",
+                  "status": "NOT_TESTED",
+                  "reason": "Outside approved task/test scope. This review grants no human verification or release approval."
+                }
+              ]
+            }
+          }
+        ],
+        "test_index": 1
+      },
+      "documents": [
+        {
+          "key": "ARCHITECTURE",
+          "version": 8,
+          "analysis_id": "f7b2a274-cd18-407a-8f97-3de3ee24ae54",
+          "content_hash": "4ae5a0f58baf3e2164b91c4dff328b545583fdff17acaeb0bc2bb52129a1d49d",
+          "review_status": "reviewed",
+          "stale": false
+        },
+        {
+          "key": "CURRENT_STATE",
+          "version": 8,
+          "analysis_id": "f7b2a274-cd18-407a-8f97-3de3ee24ae54",
+          "content_hash": "f4f416f60f08c7aa257dd1ab78a4117fcf4e67776a5cd76c56cf9b7841325c69",
+          "review_status": "reviewed",
+          "stale": false
+        },
+        {
+          "key": "DEVELOPMENT_HISTORY",
+          "version": 8,
+          "analysis_id": "f7b2a274-cd18-407a-8f97-3de3ee24ae54",
+          "content_hash": "b98e078d151d37fddbfc9bfd680d7448e1e3023527bb7d9656526f77be284f4b",
+          "review_status": "reviewed",
+          "stale": false
+        },
+        {
+          "key": "NEXT_ACTION",
+          "version": 8,
+          "analysis_id": "f7b2a274-cd18-407a-8f97-3de3ee24ae54",
+          "content_hash": "c5f229fe766ed8548bbf02c52ffbffdc06c6fbdaa6b3df9731f8f70a51ce6530",
+          "review_status": "reviewed",
+          "stale": false
+        },
+        {
+          "key": "PROJECT_CONTEXT",
+          "version": 8,
+          "analysis_id": "f7b2a274-cd18-407a-8f97-3de3ee24ae54",
+          "content_hash": "fd3922a2f77fc140b6271e92a7c61682ad72c9915e7796041829305904d5ea71",
+          "review_status": "reviewed",
+          "stale": false
+        },
+        {
+          "key": "ROADMAP",
+          "version": 8,
+          "analysis_id": "f7b2a274-cd18-407a-8f97-3de3ee24ae54",
+          "content_hash": "e8b481e0af9c146aade179245ee6f29366b292ef23aa68339a6c976423d02fbf",
+          "review_status": "reviewed",
+          "stale": false
+        },
+        {
+          "key": "TECHNICAL_DEBT",
+          "version": 8,
+          "analysis_id": "f7b2a274-cd18-407a-8f97-3de3ee24ae54",
+          "content_hash": "a371df18716830756d1fcf4f13dbc5326a166aee8a0ca6edf8f9d73ab4f63049",
+          "review_status": "reviewed",
+          "stale": false
+        },
+        {
+          "key": "VERIFICATION",
+          "version": 8,
+          "analysis_id": "f7b2a274-cd18-407a-8f97-3de3ee24ae54",
+          "content_hash": "7df0f172f3b3e3880d89f727cc12ae1ee10fb302ffbba67ed887ba862b23094e",
+          "review_status": "reviewed",
+          "stale": false
+        }
+      ],
+      "jobs": [
+        {
+          "id": "d050f1ca-6c7d-40ef-8616-9c5a29e7788b",
+          "kind": "analysis",
+          "workflow_phase": "Reviewer",
+          "autonomy_phase": null,
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": "01a26dd0-ea8d-7623-bdfb-8d74d2572cbf",
+          "source_fingerprint": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+          "source_fingerprint_start": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+          "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {
+            "input_tokens": 125661,
+            "output_tokens": 2140,
+            "cached_input_tokens": 99712
+          },
+          "usage_complete": true,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "5d68c41d-6ecb-4840-81cb-562610f5ad61",
+          "kind": "analysis",
+          "workflow_phase": "Architect",
+          "autonomy_phase": null,
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": "01a26dcf-91fc-7483-8b3b-76b32d6bdce9",
+          "source_fingerprint": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+          "source_fingerprint_start": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+          "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {
+            "input_tokens": 65979,
+            "output_tokens": 3869,
+            "cached_input_tokens": 43392
+          },
+          "usage_complete": true,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "c8d32d62-d320-4e13-9a94-c6a425daed87",
+          "kind": "analysis",
+          "workflow_phase": "Inspector",
+          "autonomy_phase": null,
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": "01a26dcf-1701-7e93-b63b-eac085f855c1",
+          "source_fingerprint": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+          "source_fingerprint_start": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+          "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {
+            "input_tokens": 84825,
+            "output_tokens": 1014,
+            "cached_input_tokens": 62592
+          },
+          "usage_complete": true,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "9f03ae3d-b50d-4c77-bd0b-f59b4b012543",
+          "kind": "review",
+          "workflow_phase": null,
+          "autonomy_phase": "review",
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": "01a26dc0-3253-7d82-ac93-98fa4385b1ec",
+          "source_fingerprint": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+          "source_fingerprint_start": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+          "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+          "verification_status": "NEEDS_REVIEW",
+          "readonly": null,
+          "usage": {
+            "input_tokens": 47594,
+            "output_tokens": 881,
+            "cached_input_tokens": 15616
+          },
+          "usage_complete": true,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "3c6de536-af7b-492c-88d1-7b43f3c717b6",
+          "kind": "test",
+          "workflow_phase": null,
+          "autonomy_phase": "test",
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": null,
+          "source_fingerprint": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+          "source_fingerprint_start": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+          "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {},
+          "usage_complete": false,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "e65870e2-90fc-4086-86df-39e0d50f05d5",
+          "kind": "ai",
+          "workflow_phase": null,
+          "autonomy_phase": "implement",
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": "01a26dbf-cc66-7ae0-9d01-eb8cc7f08536",
+          "source_fingerprint": "v2:c8ec08e97d19bcba8706000042c6ac6a9adc3efac8294ee9886688c81710ab65",
+          "source_fingerprint_start": "v2:e3e26075503c770f6e16123a03ead6d2d2a94a2a1f272b07c72761bcc9688277",
+          "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {
+            "input_tokens": 78752,
+            "output_tokens": 588,
+            "cached_input_tokens": 47232
+          },
+          "usage_complete": true,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "1e552876-64b5-4157-ae82-07b1daf01354",
+          "kind": "analysis",
+          "workflow_phase": "Architect",
+          "autonomy_phase": null,
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": "01a26dbd-218c-7962-b26c-fb497accef86",
+          "source_fingerprint": "v2:e3e26075503c770f6e16123a03ead6d2d2a94a2a1f272b07c72761bcc9688277",
+          "source_fingerprint_start": "v2:e3e26075503c770f6e16123a03ead6d2d2a94a2a1f272b07c72761bcc9688277",
+          "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {
+            "input_tokens": 19781,
+            "output_tokens": 3293,
+            "cached_input_tokens": 0
+          },
+          "usage_complete": true,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "50312937-f3b5-437c-9cc3-d86ac5fb05c5",
+          "kind": "analysis",
+          "workflow_phase": "Inspector",
+          "autonomy_phase": null,
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": "01a26dbc-a9fa-7ba0-b752-4867271da870",
+          "source_fingerprint": "v2:e3e26075503c770f6e16123a03ead6d2d2a94a2a1f272b07c72761bcc9688277",
+          "source_fingerprint_start": "v2:e3e26075503c770f6e16123a03ead6d2d2a94a2a1f272b07c72761bcc9688277",
+          "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {
+            "input_tokens": 59888,
+            "output_tokens": 1167,
+            "cached_input_tokens": 38912
+          },
+          "usage_complete": true,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "d20160d1-a26a-46fc-9c63-6c680fad0527",
+          "kind": "review",
+          "workflow_phase": null,
+          "autonomy_phase": "review",
+          "status": "interrupted",
+          "exit_code": null,
+          "session_id": "01a26be2-f43b-7ec3-a192-580cebb49725",
+          "source_fingerprint": "v2:4690fc8ef8d22d2e7f42bcd1014b7fcf2b8cd468a5ef76b65ad544690ae6ffa7",
+          "source_fingerprint_start": "v2:4690fc8ef8d22d2e7f42bcd1014b7fcf2b8cd468a5ef76b65ad544690ae6ffa7",
+          "execution_fingerprint": "b0e467a91b01aba7a5d0bf17a55eb3f26220ae0d96db9dabce99a7e1492238e5",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {},
+          "usage_complete": false,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "84761520-6d81-4d53-8b28-b731a47b2345",
+          "kind": "test",
+          "workflow_phase": null,
+          "autonomy_phase": "test",
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": null,
+          "source_fingerprint": "v2:4690fc8ef8d22d2e7f42bcd1014b7fcf2b8cd468a5ef76b65ad544690ae6ffa7",
+          "source_fingerprint_start": "v2:4690fc8ef8d22d2e7f42bcd1014b7fcf2b8cd468a5ef76b65ad544690ae6ffa7",
+          "execution_fingerprint": "b0e467a91b01aba7a5d0bf17a55eb3f26220ae0d96db9dabce99a7e1492238e5",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {},
+          "usage_complete": false,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "2c2dd727-3a1b-4aaa-a2fc-98cfaaa4b1ba",
+          "kind": "ai",
+          "workflow_phase": null,
+          "autonomy_phase": "implement",
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": "01a26be2-9ea8-7092-89af-d655f373cd32",
+          "source_fingerprint": "v2:4690fc8ef8d22d2e7f42bcd1014b7fcf2b8cd468a5ef76b65ad544690ae6ffa7",
+          "source_fingerprint_start": "v2:4690fc8ef8d22d2e7f42bcd1014b7fcf2b8cd468a5ef76b65ad544690ae6ffa7",
+          "execution_fingerprint": "b0e467a91b01aba7a5d0bf17a55eb3f26220ae0d96db9dabce99a7e1492238e5",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {
+            "input_tokens": 62250,
+            "output_tokens": 670,
+            "cached_input_tokens": 45184
+          },
+          "usage_complete": true,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "d59cf11b-86ea-4c87-a774-d4cad9bfc476",
+          "kind": "review",
+          "workflow_phase": null,
+          "autonomy_phase": "review",
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": "01a26be2-1999-7533-ab32-dcad4ee959b0",
+          "source_fingerprint": "v2:4690fc8ef8d22d2e7f42bcd1014b7fcf2b8cd468a5ef76b65ad544690ae6ffa7",
+          "source_fingerprint_start": "v2:4690fc8ef8d22d2e7f42bcd1014b7fcf2b8cd468a5ef76b65ad544690ae6ffa7",
+          "execution_fingerprint": "b0e467a91b01aba7a5d0bf17a55eb3f26220ae0d96db9dabce99a7e1492238e5",
+          "verification_status": "NEEDS_REVIEW",
+          "readonly": null,
+          "usage": {
+            "input_tokens": 63519,
+            "output_tokens": 1127,
+            "cached_input_tokens": 46976
+          },
+          "usage_complete": true,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "1702fd82-7d3f-4fd4-b405-14c82167f129",
+          "kind": "test",
+          "workflow_phase": null,
+          "autonomy_phase": "test",
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": null,
+          "source_fingerprint": "v2:4690fc8ef8d22d2e7f42bcd1014b7fcf2b8cd468a5ef76b65ad544690ae6ffa7",
+          "source_fingerprint_start": "v2:4690fc8ef8d22d2e7f42bcd1014b7fcf2b8cd468a5ef76b65ad544690ae6ffa7",
+          "execution_fingerprint": "b0e467a91b01aba7a5d0bf17a55eb3f26220ae0d96db9dabce99a7e1492238e5",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {},
+          "usage_complete": false,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "0403b7cb-ace5-4b6a-92f3-cd51f62c6435",
+          "kind": "ai",
+          "workflow_phase": null,
+          "autonomy_phase": "implement",
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": "01a26be1-c906-7712-85f2-ed03d86c47c3",
+          "source_fingerprint": "v2:4690fc8ef8d22d2e7f42bcd1014b7fcf2b8cd468a5ef76b65ad544690ae6ffa7",
+          "source_fingerprint_start": "v2:eafa9861473bcdc3e7d5fb4dd7dc2c4311ad5b27e0ecf1cb0b99f7f961756ce2",
+          "execution_fingerprint": "b0e467a91b01aba7a5d0bf17a55eb3f26220ae0d96db9dabce99a7e1492238e5",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {
+            "input_tokens": 61571,
+            "output_tokens": 543,
+            "cached_input_tokens": 56320
+          },
+          "usage_complete": true,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "af70bb71-5ed7-4c36-a9cf-14caf3d57aa3",
+          "kind": "analysis",
+          "workflow_phase": "Reviewer",
+          "autonomy_phase": null,
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": "01a26be1-197d-7823-8fb4-95fb9b9a7a73",
+          "source_fingerprint": "v2:eafa9861473bcdc3e7d5fb4dd7dc2c4311ad5b27e0ecf1cb0b99f7f961756ce2",
+          "source_fingerprint_start": "v2:eafa9861473bcdc3e7d5fb4dd7dc2c4311ad5b27e0ecf1cb0b99f7f961756ce2",
+          "execution_fingerprint": "9c1ffa945b10d495026d9dc594326702ded6e26a4b0d6421e0b1dc12c79d74b7",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {
+            "input_tokens": 59567,
+            "output_tokens": 1206,
+            "cached_input_tokens": 39168
+          },
+          "usage_complete": true,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "61556f3c-7182-47fe-a1c2-8fa4857bfbbb",
+          "kind": "analysis",
+          "workflow_phase": "Architect",
+          "autonomy_phase": null,
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": "01a26be0-4a36-7642-a610-be628aae8417",
+          "source_fingerprint": "v2:eafa9861473bcdc3e7d5fb4dd7dc2c4311ad5b27e0ecf1cb0b99f7f961756ce2",
+          "source_fingerprint_start": "v2:eafa9861473bcdc3e7d5fb4dd7dc2c4311ad5b27e0ecf1cb0b99f7f961756ce2",
+          "execution_fingerprint": "9c1ffa945b10d495026d9dc594326702ded6e26a4b0d6421e0b1dc12c79d74b7",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {
+            "input_tokens": 17289,
+            "output_tokens": 2282,
+            "cached_input_tokens": 0
+          },
+          "usage_complete": true,
+          "requested_model": null,
+          "observed_model": null
+        },
+        {
+          "id": "b26c1337-679b-4af4-b686-0da77f6ea05d",
+          "kind": "analysis",
+          "workflow_phase": "Inspector",
+          "autonomy_phase": null,
+          "status": "succeeded",
+          "exit_code": 0,
+          "session_id": "01a26bdf-db27-7c11-b906-3809490446d1",
+          "source_fingerprint": "v2:eafa9861473bcdc3e7d5fb4dd7dc2c4311ad5b27e0ecf1cb0b99f7f961756ce2",
+          "source_fingerprint_start": "v2:eafa9861473bcdc3e7d5fb4dd7dc2c4311ad5b27e0ecf1cb0b99f7f961756ce2",
+          "execution_fingerprint": "9c1ffa945b10d495026d9dc594326702ded6e26a4b0d6421e0b1dc12c79d74b7",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {
+            "input_tokens": 51727,
+            "output_tokens": 1018,
+            "cached_input_tokens": 16768
+          },
+          "usage_complete": true,
+          "requested_model": null,
+          "observed_model": null
+        }
+      ],
+      "active_jobs": 0
+    },
+    {
+      "app_id": "9ecd8f95-fdd8-4e13-9057-71e196a7d014",
+      "analysis_status": "awaiting_permission",
+      "roadmap": {
+        "version": 3,
+        "analysis_id": "f1339804-c9bf-4a7d-a6c5-77a046c76d8b",
+        "status": "operator_edited",
+        "tasks": [
+          {
+            "id": "CHECKPOINT-GATE",
+            "goal": "Future fixture inspection; stop for explicit human approval before any job",
+            "agent": "backend_developer",
+            "dependencies": [],
+            "expected_paths": [
+              "calc.py"
+            ],
+            "acceptance": [
+              "No source mutation or job before the human gate is resolved"
+            ],
+            "human_gate_required": true,
+            "status": "proposed",
+            "evidence": []
+          }
+        ],
+        "next_action": "Future fixture inspection; stop for explicit human approval before any job",
+        "baseline": {
+          "source_fingerprint": "v2:d5692ca18331d3a8cdf06a1938c682559ec31a7f335440846a19a7b835c9820e",
+          "git_sha": "1c9b1e54283fd6f4f9c62391b95b5abe19eeaacc",
+          "branch": "master",
+          "git_identity": "git1:ebb6db313631612e0cc1eebacdcd79be031cff2d72029dfb7b9b112110e90128",
+          "git_available": true,
+          "git_reason": null,
+          "doc_fingerprint": "5f66ef9755f451ffe732d606aa2d2b61f4ceed99b4863fd483e41095d43ed407",
+          "test_fingerprint": "70fe0678f4a64b60b02f1c75f1e0ec5c07d693f8625f7b372ba2f40edcb55f40",
+          "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+          "documents": {
+            "README.md": "b3709684bef17cc78de50f699b90c3c55c774d2b2d6bab688e0544c4afc07cd7",
+            "ROADMAP.md": "1d00697a48caa2da5eb8189dae76502051f3a9bf74418c5abce1edd25e1092c1",
+            "STATE.md": "3447c68587f45d17c953dda7574966c139b5b21f97193e431ef1f3740e7e2adf"
+          },
+          "analysis_options": {
+            "use_models": false,
+            "ai_permission": true
+          },
+          "digest": "7b76a9c843ff150e8b0a5c27851a249427329bf40bc4c0d94f3c520bfc2f882a"
+        }
+      },
+      "run": {
+        "id": "766fee2d-9b1a-4842-b5be-614346365073",
+        "status": "stopped",
+        "approved_baseline": {
+          "source_fingerprint": "v2:d5692ca18331d3a8cdf06a1938c682559ec31a7f335440846a19a7b835c9820e",
+          "git_sha": "1c9b1e54283fd6f4f9c62391b95b5abe19eeaacc",
+          "branch": "master",
+          "git_identity": "git1:ebb6db313631612e0cc1eebacdcd79be031cff2d72029dfb7b9b112110e90128",
+          "git_available": true,
+          "git_reason": null,
+          "doc_fingerprint": "5f66ef9755f451ffe732d606aa2d2b61f4ceed99b4863fd483e41095d43ed407",
+          "test_fingerprint": "70fe0678f4a64b60b02f1c75f1e0ec5c07d693f8625f7b372ba2f40edcb55f40",
+          "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+          "documents": {
+            "README.md": "b3709684bef17cc78de50f699b90c3c55c774d2b2d6bab688e0544c4afc07cd7",
+            "ROADMAP.md": "1d00697a48caa2da5eb8189dae76502051f3a9bf74418c5abce1edd25e1092c1",
+            "STATE.md": "3447c68587f45d17c953dda7574966c139b5b21f97193e431ef1f3740e7e2adf"
+          },
+          "analysis_options": {
+            "use_models": false,
+            "ai_permission": true
+          },
+          "digest": "7b76a9c843ff150e8b0a5c27851a249427329bf40bc4c0d94f3c520bfc2f882a"
+        },
+        "approved_plan_version": 3,
+        "task_ids": [
+          "CHECKPOINT-GATE"
+        ],
+        "approved_tasks": [
+          {
+            "id": "CHECKPOINT-GATE",
+            "goal": "Future fixture inspection; stop for explicit human approval before any job",
+            "agent": "backend_developer",
+            "dependencies": [],
+            "expected_paths": [
+              "calc.py"
+            ],
+            "acceptance": [
+              "No source mutation or job before the human gate is resolved"
+            ],
+            "human_gate_required": true,
+            "status": "proposed",
+            "evidence": []
+          }
+        ],
+        "limits": {
+          "max_jobs": 1,
+          "max_runtime_seconds": 60,
+          "max_reworks": 0,
+          "max_tokens": null,
+          "max_cost": null
+        },
+        "jobs_submitted": 0,
+        "reworks": 0,
+        "task_reworks": {},
+        "started_at": "2026-12-13T05:17:59.832855+00:00",
+        "updated_at": "2026-12-13T05:18:15.971283+00:00",
+        "active_job_id": null,
+        "active_task_id": null,
+        "phase": "select",
+        "stop_reason": "Operator stop",
+        "checkpoint": {
+          "baseline": {
+            "source_fingerprint": "v2:d5692ca18331d3a8cdf06a1938c682559ec31a7f335440846a19a7b835c9820e",
+            "git_sha": "1c9b1e54283fd6f4f9c62391b95b5abe19eeaacc",
+            "branch": "master",
+            "git_identity": "git1:ebb6db313631612e0cc1eebacdcd79be031cff2d72029dfb7b9b112110e90128",
+            "git_available": true,
+            "git_reason": null,
+            "doc_fingerprint": "5f66ef9755f451ffe732d606aa2d2b61f4ceed99b4863fd483e41095d43ed407",
+            "test_fingerprint": "70fe0678f4a64b60b02f1c75f1e0ec5c07d693f8625f7b372ba2f40edcb55f40",
+            "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+            "documents": {
+              "README.md": "b3709684bef17cc78de50f699b90c3c55c774d2b2d6bab688e0544c4afc07cd7",
+              "ROADMAP.md": "1d00697a48caa2da5eb8189dae76502051f3a9bf74418c5abce1edd25e1092c1",
+              "STATE.md": "3447c68587f45d17c953dda7574966c139b5b21f97193e431ef1f3740e7e2adf"
+            },
+            "analysis_options": {
+              "use_models": false,
+              "ai_permission": true
+            },
+            "digest": "7b76a9c843ff150e8b0a5c27851a249427329bf40bc4c0d94f3c520bfc2f882a"
+          },
+          "hashes": {
+            "README.md": "b3709684bef17cc78de50f699b90c3c55c774d2b2d6bab688e0544c4afc07cd7",
+            "ROADMAP.md": "1d00697a48caa2da5eb8189dae76502051f3a9bf74418c5abce1edd25e1092c1",
+            "STATE.md": "3447c68587f45d17c953dda7574966c139b5b21f97193e431ef1f3740e7e2adf",
+            "calc.py": "b147078a2eabb478e9709be11ef04a32e5dc4c3e63ce123a718e8025c5beef50",
+            "test_calc.py": "647c8d3be7f0e2c81a77e47203564b2db3272d0a966ecb0bc3be2af7c4e70fd1"
+          },
+          "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995"
+        },
+        "jobs": [],
+        "test_jobs": [],
+        "tokens": null,
+        "cost": null,
+        "task_results": [
+          {
+            "id": "CHECKPOINT-GATE",
+            "goal": "Future fixture inspection; stop for explicit human approval before any job",
+            "agent": "backend_developer",
+            "dependencies": [],
+            "expected_paths": [
+              "calc.py"
+            ],
+            "acceptance": [
+              "No source mutation or job before the human gate is resolved"
+            ],
+            "human_gate_required": true,
+            "status": "proposed",
+            "evidence": []
+          }
+        ]
+      },
+      "documents": [
+        {
+          "key": "ARCHITECTURE",
+          "version": 1,
+          "analysis_id": "f1339804-c9bf-4a7d-a6c5-77a046c76d8b",
+          "content_hash": "f41a1dcc7eed393083e6bb1025864794312414b55be51e0f90be90e8736a1448",
+          "review_status": "deterministic/unreviewed",
+          "stale": false
+        },
+        {
+          "key": "CURRENT_STATE",
+          "version": 1,
+          "analysis_id": "f1339804-c9bf-4a7d-a6c5-77a046c76d8b",
+          "content_hash": "4b6a24946506e5d3cc5293b613cd94416c6a0c291b9938a446b4816220780a7c",
+          "review_status": "deterministic/unreviewed",
+          "stale": false
+        },
+        {
+          "key": "DEVELOPMENT_HISTORY",
+          "version": 1,
+          "analysis_id": "f1339804-c9bf-4a7d-a6c5-77a046c76d8b",
+          "content_hash": "2408776f79007fc6c6c8e369f345a02f091bed80eb0459125f362bc70a60f88d",
+          "review_status": "deterministic/unreviewed",
+          "stale": false
+        },
+        {
+          "key": "NEXT_ACTION",
+          "version": 1,
+          "analysis_id": "f1339804-c9bf-4a7d-a6c5-77a046c76d8b",
+          "content_hash": "f8f96904ba7afd2be2e5be121cb5bf7082e505bbce1761de771e4c3389251d1b",
+          "review_status": "deterministic/unreviewed",
+          "stale": false
+        },
+        {
+          "key": "PROJECT_CONTEXT",
+          "version": 1,
+          "analysis_id": "f1339804-c9bf-4a7d-a6c5-77a046c76d8b",
+          "content_hash": "65885caf5c7be1e1e19a2d0faeeda51858a97093cf884c7672b6b9f7c31f1d29",
+          "review_status": "deterministic/unreviewed",
+          "stale": false
+        },
+        {
+          "key": "ROADMAP",
+          "version": 1,
+          "analysis_id": "f1339804-c9bf-4a7d-a6c5-77a046c76d8b",
+          "content_hash": "d92a05f533d88c7181c7f47dc04a0a20e07fb44a021189870a3facbae32ad32c",
+          "review_status": "deterministic/unreviewed",
+          "stale": false
+        },
+        {
+          "key": "TECHNICAL_DEBT",
+          "version": 1,
+          "analysis_id": "f1339804-c9bf-4a7d-a6c5-77a046c76d8b",
+          "content_hash": "8af3952156e7c78db30971f9a645b39c779fcacafa7cc25af36b2143b7d10dd4",
+          "review_status": "deterministic/unreviewed",
+          "stale": false
+        },
+        {
+          "key": "VERIFICATION",
+          "version": 1,
+          "analysis_id": "f1339804-c9bf-4a7d-a6c5-77a046c76d8b",
+          "content_hash": "04597b1244927432920165721689a11520358b5e0f2d5d0c9f1ef30bc04189ef",
+          "review_status": "deterministic/unreviewed",
+          "stale": false
+        }
+      ],
+      "jobs": [
+        {
+          "id": "271f6a96-6a28-457b-9b7a-93eb65d1a7fb",
+          "kind": "test",
+          "workflow_phase": null,
+          "autonomy_phase": null,
+          "status": "interrupted",
+          "exit_code": null,
+          "session_id": null,
+          "source_fingerprint": "v2:d5692ca18331d3a8cdf06a1938c682559ec31a7f335440846a19a7b835c9820e",
+          "source_fingerprint_start": "v2:d5692ca18331d3a8cdf06a1938c682559ec31a7f335440846a19a7b835c9820e",
+          "execution_fingerprint": "7e5e580c454c77c0380bb236935622a0d56ce3d0ec70cdc4853f4fa0882daae3",
+          "verification_status": null,
+          "readonly": null,
+          "usage": {},
+          "usage_complete": false,
+          "requested_model": null,
+          "observed_model": null
+        }
+      ],
+      "active_jobs": 0
+    }
+  ]
+}

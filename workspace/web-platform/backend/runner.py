@@ -68,6 +68,7 @@ class Runner:
         self.background = set()
         self.reserved_ports = set()
         self.starting_previews = set()
+        self.autonomy = None
 
     def background_task(self, coroutine):
         task = asyncio.create_task(coroutine)
@@ -169,6 +170,8 @@ class Runner:
             upgrade_settings(app)
             app['active_job'] = None
             self.store.put('apps', app)
+        if self.autonomy:
+            self.autonomy.recover()
         self.scheduler = asyncio.create_task(self.schedule())
 
     async def close(self):
@@ -231,6 +234,8 @@ class Runner:
                 if job['status'] == 'queued' and job['app_id'] not in running_apps and job['app_id'] not in self.terminals and job['app_id'] not in self.exclusive:
                     self.tasks[job['id']] = asyncio.create_task(self.run_job(job['id']))
                     running_apps.add(job['app_id'])
+            if self.autonomy:
+                await self.autonomy.tick()
             await asyncio.sleep(.15)
 
     def submit(self, app, payload):
@@ -253,13 +258,13 @@ class Runner:
         elif payload.get('use_fallback'):
             fail('Fallback is an explicit retry action, never a new/automatic model switch', 422)
         kind = payload['kind']
-        if kind not in {'ai', 'orchestrate', 'review', 'test', 'build'}:
+        if kind not in {'ai', 'orchestrate', 'review', 'analysis', 'test', 'build'}:
             fail('A supported job kind is required', 422)
         if app['archived']:
             fail('Archived projects are read-only', 403)
         if sum(j['status'] in {'queued', 'running'} for j in self.store.items('jobs', app['id'])) >= 20:
             fail('Project queue limit reached (20 pending jobs)', 429)
-        required = 'ai' if kind in {'ai', 'review', 'orchestrate'} else 'execute'
+        required = 'ai' if kind in {'ai', 'review', 'orchestrate', 'analysis'} else 'execute'
         if not app['settings']['permissions'].get(required):
             fail(f'Project {required} permission is disabled. Enable it explicitly in Settings.', 403)
         selected_command = configured_command(app['settings'], kind, payload.get('profile'))
@@ -272,12 +277,14 @@ class Runner:
         role_names = {r['name'] for r in agents(app['path'])}
         if payload.get('agent') and payload['agent'] not in role_names:
             fail('Unknown agent role', 422)
+        if kind == 'analysis' and (payload.get('agent') not in {'qa_reviewer','product_planner'} or payload.get('session_id') or payload.get('retry_of')):
+            fail('Analysis requires an existing readonly role and a fresh independent session',422)
         if kind == 'review' and payload.get('agent') not in {None, 'qa_reviewer'}:
             fail('Independent review uses the existing qa_reviewer role', 422)
         if payload.get('use_fallback'):
             roles = ['product_planner', 'backend_developer', 'qa_reviewer'] if kind == 'orchestrate' else [payload.get('agent') or ('qa_reviewer' if kind == 'review' else None)]
             effective = {r['name']: r for r in agents(app['path'], app['settings'].get('agent_overrides'))}
-            if kind not in {'ai', 'review', 'orchestrate'} or any(not effective.get(role, {}).get('fallback') for role in roles):
+            if kind not in {'ai', 'review', 'orchestrate', 'analysis'} or any(not effective.get(role, {}).get('fallback') for role in roles):
                 fail('Explicit fallback retry requires a configured fallback for every selected AI role', 422)
         legacy_manifest = Path(app['path']) / 'project.json'
         if kind in {'ai', 'orchestrate'} and legacy_manifest.is_file() and not legacy_manifest.is_symlink():
@@ -483,7 +490,7 @@ class Runner:
                                       model_source='explicit_fallback' if job.get('use_fallback') else effective.get('model_source') if effective else 'inherited', usage_reports=[])
                     if phase_kind == 'test':
                         record['source_fingerprint_start'] = await asyncio.to_thread(source_fingerprint, app)
-                    readonly_review = phase_kind == 'review' or role == 'qa_reviewer'
+                    readonly_review = phase_kind in {'review','analysis'} or role == 'qa_reviewer'
                     if readonly_review:
                         record['source_fingerprint_start'] = await asyncio.to_thread(source_fingerprint, app)
                         record['readonly'] = True
@@ -513,7 +520,7 @@ class Runner:
                 if exit_code and app['settings'].get('isolation') == 'sandbox' and any(marker in job['output'] for marker in ('bwrap:', 'Creating new namespace failed', 'Permission denied')):
                     job.update(status='blocked', error='Execution sandbox could not start in this host environment; no successful command execution is claimed')
                 # A reviewer process finishing is recorded; no automatic claim that its findings passed QA.
-                if kind in {'review', 'orchestrate'} or job.get('agent') == 'qa_reviewer':
+                if kind != 'analysis' and (kind in {'review', 'orchestrate'} or job.get('agent') == 'qa_reviewer'):
                     job['verification_status'] = 'NEEDS_REVIEW' if exit_code == 0 else 'FAIL'
             except asyncio.CancelledError:
                 job.update(status='interrupted' if self.closing else 'cancelled', error='Backend shutdown' if self.closing else 'Cancelled by local operator')

@@ -71,11 +71,15 @@ def text(root, name):
         return None
 
 
-def analyze(root):
+def analyze(root, *, skip_paths=()):
     root = Path(root)
+    def included(name):
+        return not any(name == path or name.startswith(path + '/') for path in skip_paths)
+    def observed_text(name):
+        return text(root, name) if included(name) else None
     found = dict(stack=[], dev_command=[], build_command=[], test_command=[], port=None,
                  policies=[], roadmaps=[], agents=[], unknown=[], evidence=[])
-    package = text(root, 'package.json')
+    package = observed_text('package.json')
     if package:
         try:
             data = json.loads(package)
@@ -89,20 +93,20 @@ def analyze(root):
             found['evidence'].append('package.json scripts/dependencies (discovered, not executed)')
         except (ValueError, AttributeError):
             found['unknown'].append('Invalid package.json')
-    pyproject = text(root, 'pyproject.toml')
-    requirements = text(root, 'requirements.txt')
+    pyproject = observed_text('pyproject.toml')
+    requirements = observed_text('requirements.txt')
     if pyproject or requirements:
         found['stack'].append('Python')
         if any('fastapi' in (item or '').lower() for item in (pyproject, requirements)):
             found['stack'].append('FastAPI')
-        if (root / 'tests').is_dir() or (pyproject and '[tool.pytest' in pyproject):
+        if (included('tests') and (root / 'tests').is_dir()) or (pyproject and '[tool.pytest' in pyproject):
             found['test_command'] = ['python3', '-m', 'pytest']
             found['evidence'].append('tests directory/pytest configuration (command suggested, not executed)')
     for marker, label in [('pom.xml', 'Java/Maven'), ('build.gradle', 'Java/Gradle'), ('Cargo.toml', 'Rust'), ('go.mod', 'Go'), ('Dockerfile', 'Docker')]:
-        if (root / marker).is_file() and not (root / marker).is_symlink():
+        if included(marker) and (root / marker).is_file() and not (root / marker).is_symlink():
             found['stack'].append(label)
-    maven = text(root, 'pom.xml')
-    gradle = text(root, 'build.gradle') or text(root, 'build.gradle.kts')
+    maven = observed_text('pom.xml')
+    gradle = observed_text('build.gradle') or observed_text('build.gradle.kts')
     if maven and ('spring-boot' in maven or 'springframework.boot' in maven):
         found['stack'].append('Spring Boot')
         found['dev_command'] = ['mvn', 'spring-boot:run', '-Dspring-boot.run.arguments=--server.address={host} --server.port={port}']
@@ -116,14 +120,14 @@ def analyze(root):
         found['test_command'] = ['gradle', 'test']
         found['evidence'].append('Gradle Spring Boot marker; commands suggested only, never executed during analysis')
     for name in ('AGENTS.md', 'README.md', 'STATE.md'):
-        if text(root, name) is not None:
+        if observed_text(name) is not None:
             found['policies'].append(name)
     for name in ('ROADMAP.md', 'docs/ROADMAP.md', 'docs/roadmap.md'):
-        if text(root, name) is not None:
+        if observed_text(name) is not None:
             found['roadmaps'].append(name)
     role_dir = root / '.codex' / 'agents'
     if role_dir.is_dir() and not role_dir.is_symlink() and not (root / '.codex').is_symlink():
-        found['agents'] = [p.stem for p in role_dir.glob('*.toml') if not p.is_symlink()]
+        found['agents'] = [p.stem for p in role_dir.glob('*.toml') if not p.is_symlink() and included(p.relative_to(root).as_posix())]
     for key in ('dev_command', 'build_command', 'test_command', 'port'):
         if not found[key]:
             found['unknown'].append(key)
@@ -267,13 +271,13 @@ def artifact_fingerprint(app):
         return None
 
 
-def file_snapshot(root):
+def file_snapshot(root, *, skip_paths=()):
     """Complete per-file evidence; incomplete=True must block verification."""
     from .security import bounded_tree
     hashes, texts = {}, {}
     text_size = 0
     try:
-        for relative, value in bounded_tree(root, skip_names={'coverage', '.pytest_cache'}):
+        for relative, value in bounded_tree(root, skip_names={'coverage', '.pytest_cache'}, skip_paths=skip_paths):
             hashes[relative] = hashlib.sha256(value).hexdigest()
             if len(value) <= 200000 and text_size + len(value) <= 4 * 1024 * 1024 and b'\x00' not in value:
                 try:

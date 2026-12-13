@@ -33,6 +33,7 @@ from .execution import PROFILES, TOKEN_FIELDS, phase_usage, valid_usage_report
 from .metrics import gpu_sample
 from .images import normalize_image
 from .runner import Runner, TERMINAL, available_port
+from .autonomy import Autonomy
 from .security import Auth, COOKIE, MAX_FILE, bounded_tree, digest, directory_fd, fail, list_files, parts, read_bytes, redact, sensitive, write_text
 from .store import Store, now, uid
 
@@ -91,7 +92,24 @@ def create_app(data_dir=None, testing=False):
     runner = Runner(store, auth)
     port = os.environ.get('STUDIO_BACKEND_PORT', '8765')
     frontend = os.environ.get('STUDIO_FRONTEND_ORIGIN', 'http://127.0.0.1:3000')
-    allowed_origins = {frontend, 'http://127.0.0.1:3000', 'http://localhost:3000', f'http://127.0.0.1:{port}', f'http://localhost:{port}'}
+    parsed_origin = urlsplit(frontend)
+    if parsed_origin.scheme != 'http' or parsed_origin.hostname not in {'127.0.0.1','localhost','::1'} or parsed_origin.username or parsed_origin.password or parsed_origin.path not in {'','/'} or parsed_origin.query or parsed_origin.fragment:
+        raise ValueError('STUDIO_FRONTEND_ORIGIN must be a loopback HTTP origin')
+    try:
+        frontend_port = parsed_origin.port or 80
+        if not 1 <= frontend_port <= 65535:
+            raise ValueError()
+    except ValueError:
+        raise ValueError('STUDIO_FRONTEND_ORIGIN must have a valid numeric port')
+    frontend = frontend.rstrip('/')
+    try:
+        if not 1024 <= int(port) <= 65535:
+            raise ValueError()
+    except ValueError:
+        raise ValueError('STUDIO_BACKEND_PORT must be 1024..65535')
+    autonomy = Autonomy(store, runner)
+    runner.autonomy = autonomy
+    allowed_origins = {frontend, f'http://127.0.0.1:{frontend_port}', f'http://localhost:{frontend_port}', f'http://[::1]:{frontend_port}', f'http://127.0.0.1:{port}', f'http://localhost:{port}'}
     allowed_hosts = {'127.0.0.1', 'localhost', '[::1]'}
     if testing:
         allowed_hosts.add('testserver')
@@ -117,6 +135,7 @@ def create_app(data_dir=None, testing=False):
 
     app = FastAPI(title='App Studio local control plane', version='0.1.0', lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.store, app.state.auth, app.state.runner = store, auth, runner
+    app.state.autonomy = autonomy
 
     def host_allowed(host):
         if host.startswith('['):
@@ -263,6 +282,7 @@ def create_app(data_dir=None, testing=False):
         item['analysis']={**item.get('analysis',{}),'git':owned_git}
         if not owned_git['available']:
             item['git_notice']=owned_git['reason']
+        item['autonomy'] = autonomy.summary(item['id'])
         item['thumbnail_url'] = f'/api/apps/{item["id"]}/thumbnail?environment={item["settings"]["thumbnail_environment"]}'
         item['environment_keys'] = list(json.loads(rows[0]['data'])) if (rows := store.query('SELECT data FROM environments WHERE app_id=?', (item['id'],))) else []
         return runner.clean(item, item['id'])
@@ -292,6 +312,10 @@ def create_app(data_dir=None, testing=False):
     async def openapi():
         return app.openapi()
 
+    @app.get('/api/runtime')
+    async def runtime():
+        return dict(backend_port=int(port), frontend_origin=frontend)
+
     @app.get('/api/system')
     async def system():
         memory = psutil.virtual_memory()
@@ -311,7 +335,9 @@ def create_app(data_dir=None, testing=False):
 
     @app.post('/api/apps', status_code=201)
     async def register_project(payload: Registration):
-        return decorated(register(store, payload.model_dump()))
+        item = register(store, payload.model_dump())
+        await autonomy.request(item, {'mode':'incremental'}, trigger='registered')
+        return decorated(item)
 
     @app.post('/api/apps/new', status_code=201)
     async def new_project(payload: NewProject):
@@ -331,6 +357,7 @@ def create_app(data_dir=None, testing=False):
         item = register(store, dict(name=payload.name, path=str(directory), description=payload.description, kind='web'))
         store.audit(item['id'], 'project.new', {'slug': payload.slug, 'git_exit_code': code})
         runner.event(item['id'], 'project.created', {'status': 'draft', 'next': 'Run planning agent and review architecture; no implementation was auto-approved'})
+        await autonomy.request(item, {'mode':'incremental'}, trigger='registered')
         return decorated(item)
 
     @app.get('/api/github/status')
@@ -384,6 +411,7 @@ def create_app(data_dir=None, testing=False):
             fail('GitHub clone failed (authentication/network/repository). No registration was created.', 422)
         item = register(store, dict(name=payload.name, path=str(target), kind='web'))
         store.audit(item['id'], 'github.clone', {'url': payload.url, 'exit_code': process.returncode})
+        await autonomy.request(item, {'mode':'incremental'}, trigger='registered')
         return decorated(item)
 
     @app.get('/api/apps/{app_id}')
@@ -511,7 +539,58 @@ def create_app(data_dir=None, testing=False):
             legacy = {'command': f'python3 scripts/studio.py status {root.name}', 'exit_code': code, 'output': output}
         return runner.clean(dict(app=decorated(item), git=git_info(item['path']), roadmap=tasks, progress=progress,
                                  recent_jobs=[job_view(job) for job in sorted(store.items('jobs', app_id), key=lambda x: x['created_at'], reverse=True)[:8]],
-                                 next_tasks=[t for t in tasks if not t['completed']], documents=docs, legacy_status=legacy), app_id)
+                                 next_tasks=[t for t in tasks if not t['completed']], documents=docs, legacy_status=legacy, autonomy=autonomy.view(app_id)), app_id)
+
+    @app.get('/api/apps/{app_id}/autonomy')
+    async def autonomy_state(app_id: str):
+        get_app(app_id)
+        return autonomy.view(app_id)
+
+    @app.patch('/api/apps/{app_id}/autonomy')
+    @project_mutation
+    async def autonomy_settings(app_id: str, payload: dict):
+        return autonomy.settings(get_app(app_id), payload)
+
+    @app.get('/api/apps/{app_id}/autonomy/analysis')
+    async def autonomy_analysis(app_id: str):
+        get_app(app_id)
+        return autonomy.load(app_id)['analysis']
+
+    @app.post('/api/apps/{app_id}/autonomy/analysis')
+    async def autonomy_analyze(app_id: str, payload: dict):
+        return await autonomy.request(get_app(app_id), payload)
+
+    @app.get('/api/apps/{app_id}/autonomy/documents')
+    async def autonomy_documents(app_id: str, version: int | None = None):
+        get_app(app_id)
+        return autonomy.documents(app_id, version)
+
+    @app.get('/api/apps/{app_id}/autonomy/roadmap')
+    async def autonomy_roadmap(app_id: str):
+        get_app(app_id)
+        return autonomy.load(app_id)['roadmap']
+
+    @app.put('/api/apps/{app_id}/autonomy/roadmap')
+    @project_mutation
+    async def autonomy_edit_roadmap(app_id: str, payload: dict):
+        return await autonomy.edit_plan(get_app(app_id), payload)
+
+    @app.post('/api/apps/{app_id}/autonomy/start')
+    @project_mutation
+    async def autonomy_start(app_id: str, payload: dict):
+        return autonomy.start(get_app(app_id), payload)
+
+    @app.post('/api/apps/{app_id}/autonomy/pause')
+    async def autonomy_pause(app_id: str):
+        return await autonomy.control(get_app(app_id), 'pause', {})
+
+    @app.post('/api/apps/{app_id}/autonomy/stop')
+    async def autonomy_stop(app_id: str):
+        return await autonomy.control(get_app(app_id), 'stop', {})
+
+    @app.post('/api/apps/{app_id}/autonomy/resume')
+    async def autonomy_resume(app_id: str, payload: dict):
+        return await autonomy.control(get_app(app_id), 'resume', payload)
 
     @app.get('/api/apps/{app_id}/files')
     async def files(app_id: str, path: str = ''):
@@ -732,6 +811,8 @@ def create_app(data_dir=None, testing=False):
         item = get_app(app_id)
         require(item, 'ai')
         record = get_job(app_id, job_id)
+        if record['kind'] == 'analysis':
+            fail('Project intake analysis is not code QA and cannot be attested',422)
         if (record['kind'] not in {'review', 'orchestrate'} and record.get('agent') != 'qa_reviewer') or record['status'] != 'succeeded':
             fail('Only a completed independent review can be attested', 422)
         if payload.get('confirmed') is not True or payload.get('status') not in {'PASS', 'FAIL'} or not isinstance(payload.get('evidence'), str) or len(payload['evidence'].strip()) < 10:
@@ -833,7 +914,7 @@ def create_app(data_dir=None, testing=False):
                     cost=None, cost_source='unavailable; subscription usage is not API billing',
                     retry_runs=sum(bool(j.get('retry_of')) for j in records), retry_rate=sum(bool(j.get('retry_of')) for j in records)/len(records) if records else None,
                     per_agent=per_agent, resources=resources, gpus=gpus, gpu_unavailable_reason=gpu_reason,
-                    usage_complete=all(j.get('usage_complete', False) for j in records if j['kind'] in {'ai','review','orchestrate'}) if any(j['kind'] in {'ai','review','orchestrate'} for j in records) else False,
+                    usage_complete=all(j.get('usage_complete', False) for j in records if j['kind'] in {'ai','review','orchestrate','analysis'}) if any(j['kind'] in {'ai','review','orchestrate'} for j in records) else False,
                     jobs=[dict(id=j['id'], agent=j.get('agent'), status=j['status'], usage=j.get('usage'), duration_seconds=j.get('duration_seconds')) for j in records], timestamp=now())
 
     @app.get('/api/apps/{app_id}/preview')
@@ -1044,7 +1125,7 @@ def create_app(data_dir=None, testing=False):
                 if job['status'] != 'succeeded' or job.get('source_fingerprint') != fingerprint or job.get('execution_fingerprint') != runner.execution_fingerprint(item):
                     continue
                 if kind == 'review':
-                    if (job['kind'] in {'review', 'orchestrate'} or job.get('agent') == 'qa_reviewer') and job.get('review_source_fingerprint_start', job.get('source_fingerprint_start') if job['kind'] == 'review' else None) == fingerprint and job.get('review_source_fingerprint', job.get('source_fingerprint') if job['kind'] == 'review' else None) == fingerprint:
+                    if job['kind'] != 'analysis' and (job['kind'] in {'review', 'orchestrate'} or job.get('agent') == 'qa_reviewer') and job.get('review_source_fingerprint_start', job.get('source_fingerprint_start') if job['kind'] == 'review' else None) == fingerprint and job.get('review_source_fingerprint', job.get('source_fingerprint') if job['kind'] == 'review' else None) == fingerprint:
                         matches.append(job)
                 elif kind == 'test' and job['kind'] == 'orchestrate':
                     if any(p.get('name') == 'test' and p.get('profile') in {None,'default'} and p.get('status') == 'succeeded' and p.get('exit_code') == 0 and p.get('source_fingerprint_start') == fingerprint and p.get('source_fingerprint') == fingerprint for p in job.get('phases', [])):

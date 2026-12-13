@@ -9,7 +9,7 @@
   ],
   "name": "App Studio Web Platform",
   "purpose": "Existing CLI control plane with persistent local web development workspaces",
-  "web_milestone": "WEB-M9 approved Git-boundary correction verified; source commit ready",
+  "web_milestone": "AUTO-M6 scoped local acceptance PASS; reports and cleanup complete",
   "authorization": {
     "source": "2026-12-13 user implementation request sections 3,8,10,14",
     "scope": "local web frontend/backend implementation and isolated verification; no production changes, push, account changes or paid API",
@@ -18,28 +18,60 @@
       "approved": true,
       "source": "User replied 승인 to the specific request for one additional QA-12 correction and independent review",
       "scope": "Git repository root/common-directory/environment boundary correction plus verification; no external project or remote writes"
+    },
+    "autonomous_project_management": {
+      "approved": true,
+      "source": "Current user request [자동] sections 1–10",
+      "scope": "Local project intake, versioned internal artifacts, incremental refresh, approved bounded roadmap development, runtime config/backup and EC2 documentation only; no production or Git remote writes",
+      "design_artifacts": [
+        "docs/autonomy-reuse.md",
+        "docs/autonomy-plan.md",
+        "docs/autonomy-api.md",
+        "docs/autonomy-design.md"
+      ],
+      "resume_source": "User explicitly requested 재개 after recorded pause",
+      "qa04_user_directed_followup": {
+        "approved": true,
+        "source": "New user 재개 after PM disclosed QA04 invalid-role blocker and exhausted automatic two reworks",
+        "scope": "One targeted actual-registry prompt correction, guard-preserving regression, independent review and one actual three-phase intake/no-op verification; no new role/model/deploy/Git writes"
+      }
     }
   },
-  "web_status": "commit_ready_with_documented_scope_and_qa_reporting_limit",
+  "web_status": "ready_for_review_and_commit",
   "legacy_stage_applicable": false,
   "verification": {
     "core_scenarios": "A–E PASS within isolated fixture scope",
-    "independent_qa": "Completed targeted independent Git artifacts preserved; final agent response blocked by provider filter; PM consolidation explicitly separated",
+    "independent_qa": "Fresh AUTO independent QA: 125 PASS plus real intake/development/restart evidence accepted; pre-AUTO provider reporting limitation retained under historical_constraints",
     "full_scope": "Incomplete remaining features; no production release acceptance",
     "report": "docs/integration.md",
-    "final_report": "docs/FINAL-REPORT.md",
-    "regression": "Developer and separate PM runs: 70 tests PASS, exit 0",
+    "final_report": "docs/autonomy-report.md",
+    "regression": "Final AUTO developer and independent runs: 125 tests PASS each; CLI and legacy regression included",
     "git_boundary": "Completed independent probe artifacts plus final actual API/browser PASS",
-    "commit_readiness": "Source/runtime/secret candidate checks PASS; origin empty, author configured; no Git staging/commit/push performed"
+    "commit_readiness": "Final AUTO scoped acceptance PASS plus candidate hygiene/diff checks; user Makefile/next-env changes excluded; no stage/commit/push",
+    "autonomy": {
+      "status": "PASS_LOCAL_SCOPED",
+      "maintenance": "7 tests PASS exit 0",
+      "runtime_ports": "Actual production13000/backend18765 verified; final launcher50352 exit0, ports free/lease released",
+      "independent_qa": "Final full125 PASS exit0 64.17s; QA01–04 resolved; actual model/intake/dev/restart evidence cross-checked",
+      "backend_developer": "Target48 PASS exit0 39.66s; full125 PASS exit0 64.16s",
+      "frontend": "typecheck and production build PASS",
+      "live": "Actual Inspector/Architect/separate Reviewer, reviewed8docs v8 and enabled no-op/artifact-only extra jobs0 PASS; actual SUB-001 ai/test/review 3jobs/reworks0 PASS; UI,refresh,backup,graceful restart and active gated-run checkpoint crash PASS in stated scopes",
+      "report": "docs/autonomy-report.md",
+      "checkpoint": "docs/evidence/autonomy-pause-checkpoint.json",
+      "final_observed": "docs/evidence/autonomy-final-observed.json",
+      "candidate_hygiene": "PASS final candidates; runtime/token/DB ignored; no high-confidence secret patterns; no Git writes",
+      "cleanup": "PASS: final owned server stopped; activejobs0; fixturewatch/use_models false; existing services untouched",
+      "remaining_not_tested_or_unsupported": [
+        "Active AI-child crash/power loss",
+        "Dedicated CPU/disk hard quotas and hard token/cost accounting",
+        "Remote multi-user/EC2 execution",
+        "Complete accessibility/device and all control-UI scenarios",
+        "Existing WEB remaining scope remains in docs/FINAL-REPORT.md"
+      ]
+    },
+    "pre_auto_final_report": "docs/FINAL-REPORT.md"
   },
-  "blockers": [
-    {
-      "id": "QA-FINAL-REPORT",
-      "kind": "provider_tool",
-      "status": "BLOCKED",
-      "summary": "Independent agent final reporting turn was interrupted by provider security-content filter; completed execution artifacts and PM checks preserved"
-    }
-  ],
+  "blockers": [],
   "resolved_findings": [
     {
       "id": "QA-12",
@@ -60,6 +92,53 @@
         "docs/evidence/qa-git-helper-probe.json",
         "docs/evidence/qa12-verification-summary.json"
       ]
+    },
+    {
+      "id": "QA-AUTO-01",
+      "scope": "Explicit edit permission before autonomous implementation",
+      "observed_status": "PASS",
+      "evidence": [
+        "docs/autonomy-qa.md"
+      ]
+    },
+    {
+      "id": "QA-AUTO-02",
+      "scope": "Exact configured artifact subtree excluded from intake docs/evidence baseline",
+      "observed_status": "PASS final independent probes/regression",
+      "evidence": [
+        "docs/autonomy-qa.md",
+        "docs/autonomy-backend.md"
+      ]
+    },
+    {
+      "id": "QA-AUTO-03",
+      "scope": "Existing orchestration consent rechecked on start/resume/each phase, owned active job cancelled on revocation",
+      "observed_status": "PASS final independent probes/regression",
+      "evidence": [
+        "docs/autonomy-qa.md",
+        "docs/autonomy-backend.md"
+      ]
+    },
+    {
+      "id": "QA-AUTO-04",
+      "scope": "Actual agent registry supplied to Architect without validator/model/permission changes",
+      "observed_status": "PASS: user-directed targeted correction; final independent125 and real3phase/no-op evidence",
+      "evidence": [
+        "docs/autonomy-followup.md",
+        "docs/autonomy-qa.md",
+        "docs/evidence/autonomy-resume-results.json"
+      ]
     }
-  ]
+  ],
+  "historical_constraints": {
+    "pre_auto_web_provider_final_report": [
+      {
+        "id": "QA-FINAL-REPORT",
+        "kind": "provider_tool",
+        "status": "BLOCKED",
+        "summary": "Independent agent final reporting turn was interrupted by provider security-content filter; completed execution artifacts and PM checks preserved"
+      }
+    ],
+    "note": "Historical provider failure retained, not retroactively marked successful; current AUTO fresh independent QA completed"
+  }
 }

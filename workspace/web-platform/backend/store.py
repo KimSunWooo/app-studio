@@ -36,6 +36,10 @@ class Store:
         CREATE TABLE IF NOT EXISTS edits(id INTEGER PRIMARY KEY AUTOINCREMENT, app_id TEXT NOT NULL, path TEXT NOT NULL, etag TEXT NOT NULL, created_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS sessions(digest TEXT PRIMARY KEY, expires REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS environments(app_id TEXT PRIMARY KEY REFERENCES apps(id) ON DELETE CASCADE, data TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS autonomy(app_id TEXT PRIMARY KEY REFERENCES apps(id) ON DELETE CASCADE, data TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS autonomy_runs(id TEXT PRIMARY KEY, app_id TEXT NOT NULL REFERENCES apps(id) ON DELETE CASCADE, data TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS autonomy_plans(app_id TEXT NOT NULL REFERENCES apps(id) ON DELETE CASCADE, version INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(app_id,version));
+        CREATE TABLE IF NOT EXISTS autonomy_documents(app_id TEXT NOT NULL REFERENCES apps(id) ON DELETE CASCADE, version INTEGER NOT NULL, key TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(app_id,version,key));
         CREATE TABLE IF NOT EXISTS resources(id INTEGER PRIMARY KEY AUTOINCREMENT, app_id TEXT NOT NULL, kind TEXT NOT NULL, process_id INTEGER NOT NULL, job_id TEXT, rss_bytes INTEGER NOT NULL, child_count INTEGER NOT NULL, cpu_seconds REAL NOT NULL, cpu_percent REAL, created_at TEXT NOT NULL);
         ''')
         self.db.commit()

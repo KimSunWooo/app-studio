@@ -1,0 +1,73 @@
+{
+  "results": [
+    {
+      "name": "actual registration and internal evidence without model permission",
+      "status": "PASS",
+      "details": {
+        "app_ids": [
+          "19300f7f-2fca-4e4c-a92b-794e8ca17d70",
+          "9ecd8f95-fdd8-4e13-9057-71e196a7d014"
+        ],
+        "documents_each": 8,
+        "automatic_model_jobs": 0,
+        "ports": [
+          18765,
+          13000
+        ]
+      },
+      "duration_seconds": 0.38
+    },
+    {
+      "name": "no-change incremental and full requests do not invoke models",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "extra_model_jobs": 0
+      },
+      "duration_seconds": 0.08
+    },
+    {
+      "name": "production runtime proxy cookie Origin SSE and real configured-port PTY",
+      "status": "PASS",
+      "details": {
+        "runtime_backend_port": 18765,
+        "proxy_cookie": "HttpOnly SameSite=strict",
+        "old_origin_rejected": 403,
+        "real_sse_stream": true,
+        "real_pty_output": "STUDIO_PTY_CHECK_15"
+      },
+      "duration_seconds": 0.17
+    },
+    {
+      "name": "debounced external file and Git changes with two-project isolation",
+      "status": "PASS",
+      "details": {
+        "external_file_refresh": true,
+        "git_commit_refresh": true,
+        "projects_isolated": true,
+        "model_jobs": 0
+      },
+      "duration_seconds": 34.25
+    },
+    {
+      "name": "actual existing Codex Inspector Architect separate Reviewer and no-op",
+      "status": "FAIL",
+      "details": "{'id': '9dbd5c25-a007-4b27-ac89-ab1af3772c82', 'status': 'blocked', 'mode': 'incremental', 'triggers': ['manual'], 'baseline': {'source_fingerprint': 'v2:eafa9861473bcdc3e7d5fb4dd7dc2c4311ad5b27e0ecf1cb0b99f7f961756ce2', 'git_sha': 'f194b9cb48a52a1f531fd8b5323de89b583fce79', 'branch': 'master', 'git_identity': 'git1:098f042d42fcacee2aafb591a0a5adc3e3f6846d7e6a742c8dd28ea8daf93707', 'git_available': True, 'git_reason': None, 'doc_fingerprint': 'a499389f286d362b444d79a3df39970dc5baf761f2bb0d759a3072226f39c7e8', 'test_fingerprint': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945', 'execution_fingerprint': '9c1ffa945b10d495026d9dc594326702ded6e26a4b0d6421e0b1dc12c79d74b7', 'documents': {'README.md': 'b19d9077ffb72819de898cc8669298743985aea30c6cdb860082d3f410fc01eb', 'ROADMAP.md': '1d00697a48caa2da5eb8189dae76502051f3a9bf74418c5abce1edd25e1092c1', 'STATE.md': '3447c68587f45d17c953dda7574966c139b5b21f97193e431ef1f3740e7e2adf', 'feature.txt': '090dbd329e8fe80a6de699607171605a44e21a277a916f7fcb8bdd9f1d0b9e7e'}, 'analysis_options': {'use_models': True, 'ai_permission': True}, 'digest': '96e41bc1257f254bbfe42660859b61e6731e9f1ba749b2e030abc601a15a2539'}, 'started_at': '2026-12-12T20:09:22.175316+00:00', 'finished_at': '2026-12-12T20:11:28.180133+00:00', 'phase': 'Reviewer', 'jobs': ['b26c1337-679b-4af4-b686-0da77f6ea05d', '61556f3c-7182-47fe-a1c2-8fa4857bfbbb', 'af70bb71-5ed7-4c36-a9cf-14caf3d57aa3'], 'published_version': 4, 'review_verdict': None, 'unknowns': ['dev_command', 'build_command', 'test_command', 'port', 'Source document checkboxes are claims; no human v",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/sw/DevSpace/app-studio/workspace/web-platform/verification/autonomy_check.py\", line 52, in record\n    detail = action()\n             ^^^^^^^^\n  File \"/home/sw/DevSpace/app-studio/workspace/web-platform/verification/autonomy_check.py\", line 166, in models\n    assert current.get('review_verdict') in ('PASS', 'pass'), str(current)[:1600]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'id': '9dbd5c25-a007-4b27-ac89-ab1af3772c82', 'status': 'blocked', 'mode': 'incremental', 'triggers': ['manual'], 'baseline': {'source_fingerprint': 'v2:eafa9861473bcdc3e7d5fb4dd7dc2c4311ad5b27e0ecf1cb0b99f7f961756ce2', 'git_sha': 'f194b9cb48a52a1f531fd8b5323de89b583fce79', 'branch': 'master', 'git_identity': 'git1:098f042d42fcacee2aafb591a0a5adc3e3f6846d7e6a742c8dd28ea8daf93707', 'git_available': True, 'git_reason': None, 'doc_fingerprint': 'a499389f286d362b444d79a3df39970dc5baf761f2bb0d759a3072226f39c7e8', 'test_fingerprint': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945', 'execution_fingerprint': '9c1ffa945b10d495026d9dc594326702ded6e26a4b0d6421e0b1dc12c79d74b7', 'documents': {'README.md': 'b19d9077ffb72819de898cc8669298743985aea30c6cdb860082d3f410fc01eb', 'ROADMAP.md': '1d00697a48caa2da5eb8189dae76502051f3a9bf74418c5abce1edd25e1092c1', 'STATE.md': '3447c68587f45d17c953dda7574966c139b5b21f97193e431ef1f3740e7e2adf', 'feature.txt': '090dbd329e8fe80a6de699607171605a44e21a277a916f7fcb8bdd9f1d0b9e7e'}, 'analysis_options': {'use_models': True, 'ai_permission': True}, 'digest': '96e41bc1257f254bbfe42660859b61e6731e9f1ba749b2e030abc601a15a2539'}, 'started_at': '2026-12-12T20:09:22.175316+00:00', 'finished_at': '2026-12-12T20:11:28.180133+00:00', 'phase': 'Reviewer', 'jobs': ['b26c1337-679b-4af4-b686-0da77f6ea05d', '61556f3c-7182-47fe-a1c2-8fa4857bfbbb', 'af70bb71-5ed7-4c36-a9cf-14caf3d57aa3'], 'published_version': 4, 'review_verdict': None, 'unknowns': ['dev_command', 'build_command', 'test_command', 'port', 'Source document checkboxes are claims; no human v\n",
+      "duration_seconds": 126.22
+    }
+  ],
+  "app_ids": [
+    "19300f7f-2fca-4e4c-a92b-794e8ca17d70",
+    "9ecd8f95-fdd8-4e13-9057-71e196a7d014"
+  ],
+  "scope": "isolated owned fixture; no operating source or remote writes",
+  "status": "PAUSED",
+  "interrupted": [
+    {
+      "name": "actual bounded automation completion and PM browser flow",
+      "status": "NOT TESTED",
+      "reason": "User requested pause during automated fixture rework/test; actual individual jobs preserved in autonomy-pause-checkpoint.json"
+    }
+  ]
+}

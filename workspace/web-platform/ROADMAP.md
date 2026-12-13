@@ -29,3 +29,23 @@ Source evidence: `docs/m0-inventory.md`, `docs/prd.md`, `docs/design.md`,
 Read `project.json`, `STATE.md`, this file and `docs/qa.md` (when available), then inspect
 Git status. All platform files live in this workspace. No original repository files,
 router configuration or external application sources have been changed by the PM.
+
+## AUTO — 프로젝트 인수·자율 개발 확장
+
+이번 로컬 핵심 검증 범위는 PASS. 원격/운영/미지원 범위는 완료 처리하지 않는다.
+
+| Milestone | 구현 및 실제 검증 | 판정 |
+| --- | --- | --- |
+| AUTO-M0 | 현행 분석·14개 재사용 분류·상세 설계·API/UX 계약 | PASS |
+| AUTO-M1 | 내부 8문서·버전·지문·debounce·STALE·프로젝트 분리·정적/모델 활성/산출물 no-op | PASS |
+| AUTO-M2 | 실제 readonly Inspector/Architect/별도Reviewer와 reviewed 8문서 v8 게시 | PASS; QA04 사용자 추가 지시 후 해결 |
+| AUTO-M3 | 승인된 실제 개발→실테스트→별도 검수·작업 한도·체크포인트 | 단일 SUB-001 3jobs/rework0 PASS; 장기 연속 실행/인간 게이트 UI는 부분 |
+| AUTO-M4 | Overview 인수·문서·로드맵·제어·설정 | 폼 저장/키보드/1440·390dark/offline PASS; 전체 접근성·실기기 NOT TESTED |
+| AUTO-M5 | 포트/DB 분리·실제 백업/복원·재시작·active-run checkpoint crash | PASS 범위 한정; active AI child crash/전원 장애는 미검증, EC2는 문서만 |
+| AUTO-M6 | 독립 회귀·실 모델·브라우저·정리·보고 | 개발자/독립125 PASS, QA01–04 해결·소유 프로세스 정리 |
+
+근거: `docs/autonomy-report.md`, `docs/autonomy-qa.md`,
+`docs/evidence/autonomy-resume-results.json`, `docs/evidence/autonomy-restart-results.json`,
+`docs/evidence/autonomy-checkpoint-crash-results.json`.
+자동 2회 후 QA04는 사용자 추가 “재개”에 따른 한 건의 별도 수정·검증으로 기록했다.
+Git remote/운영/EC2 변경은 없다. 사용자 기존 변경은 보존했고 재개는 STATE.md를 따른다.

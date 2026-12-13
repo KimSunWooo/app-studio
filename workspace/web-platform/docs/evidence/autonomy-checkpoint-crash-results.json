@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "scope": "actual running autonomy checkpoint before first submission; human gate guarantees no model execution",
+  "recovered_run_status": "interrupted",
+  "checkpoint_unchanged": true,
+  "source_documents_and_files_unchanged": true,
+  "automatic_model_submissions": 0,
+  "document_count": 8,
+  "old_backend_gone": true,
+  "power_loss_or_active_ai_child_crash_tested": false
+}

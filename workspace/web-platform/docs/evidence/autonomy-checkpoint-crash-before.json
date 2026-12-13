@@ -1,0 +1,51 @@
+{
+  "app_id": "9ecd8f95-fdd8-4e13-9057-71e196a7d014",
+  "run_id": "766fee2d-9b1a-4842-b5be-614346365073",
+  "plan_version": 3,
+  "checkpoint": {
+    "baseline": {
+      "source_fingerprint": "v2:d5692ca18331d3a8cdf06a1938c682559ec31a7f335440846a19a7b835c9820e",
+      "git_sha": "1c9b1e54283fd6f4f9c62391b95b5abe19eeaacc",
+      "branch": "master",
+      "git_identity": "git1:ebb6db313631612e0cc1eebacdcd79be031cff2d72029dfb7b9b112110e90128",
+      "git_available": true,
+      "git_reason": null,
+      "doc_fingerprint": "5f66ef9755f451ffe732d606aa2d2b61f4ceed99b4863fd483e41095d43ed407",
+      "test_fingerprint": "70fe0678f4a64b60b02f1c75f1e0ec5c07d693f8625f7b372ba2f40edcb55f40",
+      "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995",
+      "documents": {
+        "README.md": "b3709684bef17cc78de50f699b90c3c55c774d2b2d6bab688e0544c4afc07cd7",
+        "ROADMAP.md": "1d00697a48caa2da5eb8189dae76502051f3a9bf74418c5abce1edd25e1092c1",
+        "STATE.md": "3447c68587f45d17c953dda7574966c139b5b21f97193e431ef1f3740e7e2adf"
+      },
+      "analysis_options": {
+        "use_models": false,
+        "ai_permission": true
+      },
+      "digest": "7b76a9c843ff150e8b0a5c27851a249427329bf40bc4c0d94f3c520bfc2f882a"
+    },
+    "hashes": {
+      "README.md": "b3709684bef17cc78de50f699b90c3c55c774d2b2d6bab688e0544c4afc07cd7",
+      "ROADMAP.md": "1d00697a48caa2da5eb8189dae76502051f3a9bf74418c5abce1edd25e1092c1",
+      "STATE.md": "3447c68587f45d17c953dda7574966c139b5b21f97193e431ef1f3740e7e2adf",
+      "calc.py": "b147078a2eabb478e9709be11ef04a32e5dc4c3e63ce123a718e8025c5beef50",
+      "test_calc.py": "647c8d3be7f0e2c81a77e47203564b2db3272d0a966ecb0bc3be2af7c4e70fd1"
+    },
+    "execution_fingerprint": "70d73c747b6ed5141d4bfbec192bfa21c6529faf9a100eada6e1f180d02e3995"
+  },
+  "jobs_before": [
+    "271f6a96-6a28-457b-9b7a-93eb65d1a7fb"
+  ],
+  "document_version": 1,
+  "source_files": {
+    "calc.py": "b147078a2eabb478e9709be11ef04a32e5dc4c3e63ce123a718e8025c5beef50",
+    "STATE.md": "3447c68587f45d17c953dda7574966c139b5b21f97193e431ef1f3740e7e2adf",
+    "README.md": "b3709684bef17cc78de50f699b90c3c55c774d2b2d6bab688e0544c4afc07cd7",
+    "ROADMAP.md": "1d00697a48caa2da5eb8189dae76502051f3a9bf74418c5abce1edd25e1092c1",
+    "test_calc.py": "647c8d3be7f0e2c81a77e47203564b2db3272d0a966ecb0bc3be2af7c4e70fd1"
+  },
+  "backend_pid": 98826,
+  "backend_created": 1797138605.9,
+  "launcher_pid": 98822,
+  "scope": "actual running autonomy checkpoint before first submission; human gate guarantees no model execution"
+}

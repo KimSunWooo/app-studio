@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "final_owned_launcher_session": 50352,
+  "final_launcher_exit_code": 0,
+  "verification_ports_available": [
+    18765,
+    13000
+  ],
+  "port_check_exit_code": 0,
+  "backend_lease_released": true,
+  "active_job_count": 0,
+  "fixture_model_watchers_disabled": true,
+  "controlled_crash_launcher_exit_code": 247,
+  "controlled_crash_exit_expected": true,
+  "existing_services_changed": false,
+  "git_commit_push_or_ec2_actions": false
+}

@@ -1,0 +1,306 @@
+{
+  "results": {
+    "prepare": {
+      "status": "PASS",
+      "details": {
+        "existing_app_ids": [
+          "19300f7f-2fca-4e4c-a92b-794e8ca17d70",
+          "9ecd8f95-fdd8-4e13-9057-71e196a7d014"
+        ],
+        "baseline_test_status": "FAIL_EXPECTED",
+        "baseline_test_exit": 1,
+        "removed_owned_bytecode_files": [
+          "calc.cpython-312.pyc"
+        ],
+        "source_docs_explicitly_prepared_by_operator": true
+      }
+    },
+    "models_observed": {
+      "status": "PASS",
+      "details": {
+        "analysis_id": "f7b2a274-cd18-407a-8f97-3de3ee24ae54",
+        "status": "current",
+        "error": null,
+        "review_verdict": "PASS",
+        "jobs": [
+          {
+            "id": "c8d32d62-d320-4e13-9a94-c6a425daed87",
+            "kind": "analysis",
+            "workflow_phase": "Inspector",
+            "status": "succeeded",
+            "exit_code": 0,
+            "session_id": "01a26dcf-1701-7e93-b63b-eac085f855c1"
+          },
+          {
+            "id": "5d68c41d-6ecb-4840-81cb-562610f5ad61",
+            "kind": "analysis",
+            "workflow_phase": "Architect",
+            "status": "succeeded",
+            "exit_code": 0,
+            "session_id": "01a26dcf-91fc-7483-8b3b-76b32d6bdce9"
+          },
+          {
+            "id": "d050f1ca-6c7d-40ef-8616-9c5a29e7788b",
+            "kind": "analysis",
+            "workflow_phase": "Reviewer",
+            "status": "succeeded",
+            "exit_code": 0,
+            "session_id": "01a26dd0-ea8d-7623-bdfb-8d74d2572cbf"
+          }
+        ]
+      }
+    },
+    "models": {
+      "status": "PASS",
+      "details": {
+        "analysis_id": "f7b2a274-cd18-407a-8f97-3de3ee24ae54",
+        "status": "current",
+        "error": null,
+        "review_verdict": "PASS",
+        "jobs": [
+          {
+            "id": "c8d32d62-d320-4e13-9a94-c6a425daed87",
+            "kind": "analysis",
+            "workflow_phase": "Inspector",
+            "status": "succeeded",
+            "exit_code": 0,
+            "session_id": "01a26dcf-1701-7e93-b63b-eac085f855c1"
+          },
+          {
+            "id": "5d68c41d-6ecb-4840-81cb-562610f5ad61",
+            "kind": "analysis",
+            "workflow_phase": "Architect",
+            "status": "succeeded",
+            "exit_code": 0,
+            "session_id": "01a26dcf-91fc-7483-8b3b-76b32d6bdce9"
+          },
+          {
+            "id": "d050f1ca-6c7d-40ef-8616-9c5a29e7788b",
+            "kind": "analysis",
+            "workflow_phase": "Reviewer",
+            "status": "succeeded",
+            "exit_code": 0,
+            "session_id": "01a26dd0-ea8d-7623-bdfb-8d74d2572cbf"
+          }
+        ],
+        "document_version": 8,
+        "prior_job_count": 14,
+        "unchanged_including_artifact_extra_jobs": 0,
+        "source_documents_unchanged": true
+      }
+    },
+    "browser": {
+      "status": "PASS",
+      "details": {
+        "page_errors": [],
+        "desktop": [
+          1440,
+          1000
+        ],
+        "mobile_dark": [
+          390,
+          844
+        ],
+        "keyboard_document_expand": true,
+        "real_plan_form_saved": true,
+        "plan_save_did_not_execute_jobs": true,
+        "offline_error_display": true
+      }
+    },
+    "develop_observed": {
+      "status": "PASS",
+      "details": {
+        "run_id": "d526219c-6059-4eac-ae4b-26f395f64959",
+        "status": "completed",
+        "phase": "select",
+        "stop_reason": "Automatic checks passed; human verification/release approval remains separate",
+        "last_failure": null,
+        "jobs_submitted": 3,
+        "reworks": 0
+      }
+    },
+    "develop": {
+      "status": "PASS",
+      "details": {
+        "run_id": "d526219c-6059-4eac-ae4b-26f395f64959",
+        "status": "completed",
+        "phase": "select",
+        "stop_reason": "Automatic checks passed; human verification/release approval remains separate",
+        "last_failure": null,
+        "jobs_submitted": 3,
+        "reworks": 0,
+        "task_status": "checks_passed",
+        "jobs": [
+          {
+            "id": "e65870e2-90fc-4086-86df-39e0d50f05d5",
+            "kind": "ai",
+            "status": "succeeded",
+            "exit_code": 0,
+            "session_id": "01a26dbf-cc66-7ae0-9d01-eb8cc7f08536",
+            "verification_status": null
+          },
+          {
+            "id": "3c6de536-af7b-492c-88d1-7b43f3c717b6",
+            "kind": "test",
+            "status": "succeeded",
+            "exit_code": 0,
+            "session_id": null,
+            "verification_status": null
+          },
+          {
+            "id": "9f03ae3d-b50d-4c77-bd0b-f59b4b012543",
+            "kind": "review",
+            "status": "succeeded",
+            "exit_code": 0,
+            "session_id": "01a26dc0-3253-7d82-ac93-98fa4385b1ec",
+            "verification_status": "NEEDS_REVIEW"
+          }
+        ],
+        "independent_actual_test_exit": 0,
+        "source_documents_unchanged": true,
+        "human_release_approval": false
+      }
+    },
+    "refresh": {
+      "status": "PASS",
+      "details": {
+        "automatic_post_development_refresh": true,
+        "analysis_id": "1bf82fab-5c12-4a0c-8022-6772bad4841f",
+        "document_version": 6,
+        "plan_status": "checks_current",
+        "task_status": "checks_passed",
+        "completed_run_preserved": true,
+        "no_extra_model_jobs": true,
+        "model_analysis_state": "awaiting_permission",
+        "prior_model_failure_not_overridden_as_pass": true
+      }
+    },
+    "cleanup": {
+      "status": "PASS",
+      "details": {
+        "owned_fixture_model_watchers_disabled": true,
+        "cancelled_jobs": []
+      }
+    },
+    "snapshot": {
+      "status": "PASS",
+      "details": {
+        "active_jobs": 0,
+        "source_hashes": {
+          "backend/autonomy.py": "250ca55beb6b762e9578f60466efb6561024c30f76822dce1a28b3f2cfe08e52",
+          "backend/projects.py": "9cbf7174c238af3d6ccd9177a0902334bf4345b3d16a994f2dab74bc50daeb4e",
+          "backend/main.py": "6be0f1f1776686ff07472b439403ccabfae91ddd3263c6795dfa984bd1db9a2a",
+          "backend/runner.py": "7822b9f18a436cdd43c5530aacb4d12e1ed986c2239ba9bb1db7ea451cf9e296",
+          "backend/store.py": "6052d187e6ea0aa03a031cdbd3f7ee0e2a7efbbff9b0a037f0355248d8e1e702"
+        },
+        "authenticated_openapi_updated": true
+      }
+    }
+  },
+  "app_ids": [
+    "19300f7f-2fca-4e4c-a92b-794e8ca17d70",
+    "9ecd8f95-fdd8-4e13-9057-71e196a7d014"
+  ],
+  "fixture": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/autonomy-verification/fixtures/1797106127187138517/autonomy-a",
+  "preserved_files": {
+    "README.md": "418c3da7824ffceb2989062d72b39700b414dd54d0980275fc61f004514a3ef8",
+    "ROADMAP.md": "5bc4a8732d78101322aa07070db6dc0fc7bd6cc1a4f111bf29cbec846b3b0998",
+    "STATE.md": "3447c68587f45d17c953dda7574966c139b5b21f97193e431ef1f3740e7e2adf",
+    "prd.md": "73bfc2f727c14eea44d8e9eaacc52061315da0d476f0c0a05b84214f7fe6211e",
+    "design.md": "b6c8f96f433f636e7387fa2f1a73529eebf0a54c665ccbe43beccb011e587bf8",
+    "test_calc.py": "88691a08e72f7cd4ba52a6c7e376d32ffe0a9358cf20770f94f3236e0ce7a5c0"
+  },
+  "previous_stage_results": {
+    "browser": [
+      {
+        "status": "FAIL",
+        "details": {
+          "error": "Locator.select_option: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".autonomy-task-editor\").last.get_by_label(\"실제 역할\", exact=True)\n"
+        }
+      }
+    ],
+    "models_observed": [
+      {
+        "status": "BLOCKED",
+        "details": {
+          "analysis_id": "680f6069-ff8f-4982-962d-f47f8baea676",
+          "status": "blocked",
+          "error": "Task must select an existing role",
+          "review_verdict": null,
+          "jobs": [
+            {
+              "id": "50312937-f3b5-437c-9cc3-d86ac5fb05c5",
+              "kind": "analysis",
+              "workflow_phase": "Inspector",
+              "status": "succeeded",
+              "exit_code": 0,
+              "session_id": "01a26dbc-a9fa-7ba0-b752-4867271da870"
+            },
+            {
+              "id": "1e552876-64b5-4157-ae82-07b1daf01354",
+              "kind": "analysis",
+              "workflow_phase": "Architect",
+              "status": "succeeded",
+              "exit_code": 0,
+              "session_id": "01a26dbd-218c-7962-b26c-fb497accef86"
+            }
+          ]
+        }
+      }
+    ],
+    "models": [
+      {
+        "status": "FAIL",
+        "details": {
+          "error": "{'analysis_id': '680f6069-ff8f-4982-962d-f47f8baea676', 'status': 'blocked', 'error': 'Task must select an existing role', 'review_verdict': None, 'jobs': [{'id': '50312937-f3b5-437c-9cc3-d86ac5fb05c5', 'kind': 'analysis', 'workflow_phase': 'Inspector', 'status': 'succeeded', 'exit_code': 0, 'session_id': '01a26dbc-a9fa-7ba0-b752-4867271da870'}, {'id': '1e552876-64b5-4157-ae82-07b1daf01354', 'kind': 'analysis', 'workflow_phase': 'Architect', 'status': 'succeeded', 'exit_code': 0, 'session_id': '01a26dbd-218c-7962-b26c-fb497accef86'}]}"
+        }
+      }
+    ],
+    "cleanup": [
+      {
+        "status": "PASS",
+        "details": {
+          "owned_fixture_model_watchers_disabled": true,
+          "cancelled_jobs": []
+        }
+      },
+      {
+        "status": "PASS",
+        "details": {
+          "owned_fixture_model_watchers_disabled": true,
+          "cancelled_jobs": []
+        }
+      }
+    ],
+    "snapshot": [
+      {
+        "status": "PASS",
+        "details": {
+          "active_jobs": 0,
+          "source_hashes": {
+            "backend/autonomy.py": "00138e0b12d98b67428b34a5520821cbffc9c6dfd88c0657078a713337498d3b",
+            "backend/projects.py": "9cbf7174c238af3d6ccd9177a0902334bf4345b3d16a994f2dab74bc50daeb4e",
+            "backend/main.py": "6be0f1f1776686ff07472b439403ccabfae91ddd3263c6795dfa984bd1db9a2a",
+            "backend/runner.py": "7822b9f18a436cdd43c5530aacb4d12e1ed986c2239ba9bb1db7ea451cf9e296",
+            "backend/store.py": "6052d187e6ea0aa03a031cdbd3f7ee0e2a7efbbff9b0a037f0355248d8e1e702"
+          },
+          "authenticated_openapi_updated": true
+        }
+      },
+      {
+        "status": "PASS",
+        "details": {
+          "active_jobs": 0,
+          "source_hashes": {
+            "backend/autonomy.py": "250ca55beb6b762e9578f60466efb6561024c30f76822dce1a28b3f2cfe08e52",
+            "backend/projects.py": "9cbf7174c238af3d6ccd9177a0902334bf4345b3d16a994f2dab74bc50daeb4e",
+            "backend/main.py": "6be0f1f1776686ff07472b439403ccabfae91ddd3263c6795dfa984bd1db9a2a",
+            "backend/runner.py": "7822b9f18a436cdd43c5530aacb4d12e1ed986c2239ba9bb1db7ea451cf9e296",
+            "backend/store.py": "6052d187e6ea0aa03a031cdbd3f7ee0e2a7efbbff9b0a037f0355248d8e1e702"
+          },
+          "authenticated_openapi_updated": true
+        }
+      }
+    ]
+  }
+}

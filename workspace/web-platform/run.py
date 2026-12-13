@@ -12,13 +12,24 @@ import time
 ROOT = Path(__file__).resolve().parent
 
 
+def local_port(value):
+    number = int(value)
+    if not 1024 <= number <= 65535:
+        raise argparse.ArgumentTypeError('Use a port between 1024 and 65535')
+    return number
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--production', action='store_true', help='Use an existing Next production build')
     parser.add_argument('--backend-only', action='store_true')
-    parser.add_argument('--data-dir', type=Path, default=ROOT / 'data')
+    parser.add_argument('--data-dir', type=Path, default=Path(os.environ.get('STUDIO_DATA_DIR', ROOT / 'data')))
+    parser.add_argument('--backend-port', type=local_port, default=os.environ.get('STUDIO_BACKEND_PORT', '8765'))
+    parser.add_argument('--frontend-port', type=local_port, default=os.environ.get('STUDIO_FRONTEND_PORT', '3000'))
     parser.add_argument('--check', action='store_true', help='Check local prerequisites without starting processes')
     args = parser.parse_args()
+    if not args.backend_only and args.backend_port == args.frontend_port:
+        parser.error('Backend and frontend ports must differ')
     python = ROOT / '.venv/bin/python'
     frontend = ROOT / 'frontend'
     missing = []
@@ -28,7 +39,7 @@ def main():
         missing.append('Frontend dependencies missing: cd frontend && npm ci --ignore-scripts')
     if args.production and not (frontend / '.next/BUILD_ID').is_file():
         missing.append('Production frontend build missing: cd frontend && npm run build')
-    ports = (8765,) if args.backend_only else (8765, 3000)
+    ports = (args.backend_port,) if args.backend_only else (args.backend_port, args.frontend_port)
     for port in ports:
         try:
             with socket.socket() as sock:
@@ -48,6 +59,10 @@ def main():
     env = dict(os.environ)
     env['STUDIO_DATA_DIR'] = str(args.data_dir.resolve())
     env['APP_STUDIO_DATA_DIR'] = env['STUDIO_DATA_DIR']
+    env['STUDIO_BACKEND_PORT'] = str(args.backend_port)
+    env['STUDIO_FRONTEND_PORT'] = str(args.frontend_port)
+    env['STUDIO_FRONTEND_ORIGIN'] = f'http://127.0.0.1:{args.frontend_port}'
+    env['STUDIO_API_BASE'] = f'http://127.0.0.1:{args.backend_port}'
     env['NEXT_TELEMETRY_DISABLED'] = '1'
     env.setdefault('PLAYWRIGHT_BROWSERS_PATH', str(ROOT / 'data/browsers'))
     children = []
@@ -61,13 +76,15 @@ def main():
     signal.signal(signal.SIGTERM, shutdown)
     try:
         children.append(subprocess.Popen(
-            [str(python), '-m', 'uvicorn', 'backend.main:app', '--host', '127.0.0.1', '--port', '8765'],
+            [str(python), '-m', 'uvicorn', 'backend.main:app', '--host', '127.0.0.1', '--port', str(args.backend_port)],
             cwd=ROOT, env=env, start_new_session=True))
         if not args.backend_only:
             children.append(subprocess.Popen(
-                ['npm', 'run', 'start' if args.production else 'dev'],
+                ['node', 'node_modules/next/dist/bin/next', 'start' if args.production else 'dev',
+                 *([] if args.production else ['--webpack']), '-H', '127.0.0.1', '-p', str(args.frontend_port)],
                 cwd=frontend, env=env, start_new_session=True))
-        print('App Studio: http://127.0.0.1:3000/apps', flush=True)
+        print(f'App Studio: http://127.0.0.1:{args.frontend_port}/apps' if not args.backend_only
+              else f'App Studio API: http://127.0.0.1:{args.backend_port}', flush=True)
         print(f'Login secret file (local operator only): {args.data_dir.resolve() / "admin-token"}', flush=True)
         print('Ctrl+C stops only this launcher’s managed servers.', flush=True)
         while not stopping and all(child.poll() is None for child in children):

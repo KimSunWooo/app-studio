@@ -36,7 +36,7 @@ export function Develop({ app }: { app: Application }) {
   const mutation = useMutation(jobsState.refresh);
   const connected = useEvents(app.id, () => jobsState.refresh());
   const jobs = jobsState.data || [];
-  useEffect(() => { const file = new URLSearchParams(window.location.search).get('file'); if (file) setPrompt(`프로젝트 파일 ${file}을 분석하고 다음 요청을 수행하세요:\n`); }, []);
+  useEffect(() => { const query = new URLSearchParams(window.location.search); const job = query.get('job'); if (job) setSelected(job); const file = query.get('file'); if (file) setPrompt(`프로젝트 파일 ${file}을 분석하고 다음 요청을 수행하세요:\n`); }, []);
   const sessions = [...new Set(jobs.map(j => j.session_id).filter(Boolean))];
   async function submit(event: React.FormEvent) {
     event.preventDefault();

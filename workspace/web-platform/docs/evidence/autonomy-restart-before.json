@@ -1,0 +1,44 @@
+{
+  "apps": [
+    {
+      "id": "19300f7f-2fca-4e4c-a92b-794e8ca17d70",
+      "analysis_id": "1bf82fab-5c12-4a0c-8022-6772bad4841f",
+      "run_id": "d526219c-6059-4eac-ae4b-26f395f64959",
+      "plan_version": 3,
+      "document_version": 6,
+      "job_ids": [
+        "0403b7cb-ace5-4b6a-92f3-cd51f62c6435",
+        "1702fd82-7d3f-4fd4-b405-14c82167f129",
+        "1e552876-64b5-4157-ae82-07b1daf01354",
+        "2c2dd727-3a1b-4aaa-a2fc-98cfaaa4b1ba",
+        "3c6de536-af7b-492c-88d1-7b43f3c717b6",
+        "50312937-f3b5-437c-9cc3-d86ac5fb05c5",
+        "61556f3c-7182-47fe-a1c2-8fa4857bfbbb",
+        "84761520-6d81-4d53-8b28-b731a47b2345",
+        "9f03ae3d-b50d-4c77-bd0b-f59b4b012543",
+        "af70bb71-5ed7-4c36-a9cf-14caf3d57aa3",
+        "b26c1337-679b-4af4-b686-0da77f6ea05d",
+        "d20160d1-a26a-46fc-9c63-6c680fad0527",
+        "d59cf11b-86ea-4c87-a774-d4cad9bfc476",
+        "e65870e2-90fc-4086-86df-39e0d50f05d5"
+      ]
+    },
+    {
+      "id": "9ecd8f95-fdd8-4e13-9057-71e196a7d014",
+      "analysis_id": "f1339804-c9bf-4a7d-a6c5-77a046c76d8b",
+      "run_id": null,
+      "plan_version": 2,
+      "document_version": 1,
+      "job_ids": []
+    }
+  ],
+  "app_id": "9ecd8f95-fdd8-4e13-9057-71e196a7d014",
+  "job_id": "271f6a96-6a28-457b-9b7a-93eb65d1a7fb",
+  "old_command": [],
+  "owned_processes": [
+    {
+      "pid": 87863,
+      "created": 1797137868.14
+    }
+  ]
+}

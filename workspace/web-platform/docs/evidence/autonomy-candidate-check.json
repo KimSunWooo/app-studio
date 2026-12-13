@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "scope": "Final candidate hygiene; scoped functionality separately accepted by independent QA",
+  "candidate_files": 54,
+  "candidate_bytes": 1778792,
+  "runtime_candidates": [],
+  "high_confidence_secret_pattern_files": [],
+  "runtime_paths_ignored": {
+    "workspace/web-platform/data/autonomy-verification/admin-token": true,
+    "workspace/web-platform/data/autonomy-verification/studio.sqlite3": true,
+    "workspace/web-platform/.venv/bin/python": true,
+    "workspace/web-platform/frontend/node_modules/next/package.json": true,
+    "workspace/web-platform/frontend/.next/BUILD_ID": true
+  },
+  "existing_user_changes_excluded": [
+    "Makefile",
+    "workspace/web-platform/frontend/next-env.d.ts"
+  ],
+  "staging_commit_push_performed": false,
+  "source_hashes": {
+    "backend/autonomy.py": "250ca55beb6b762e9578f60466efb6561024c30f76822dce1a28b3f2cfe08e52",
+    "backend/projects.py": "9cbf7174c238af3d6ccd9177a0902334bf4345b3d16a994f2dab74bc50daeb4e",
+    "tests/test_autonomy.py": "fe2ae50995763034305ded4497e3eba85c819890d5b4d37bb93b46bec0994cb6"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "online_backup_api": true,
+  "live_restore_rejected": true,
+  "separate_offline_restore": true,
+  "revoked_sessions": true,
+  "documents": {
+    "19300f7f-2fca-4e4c-a92b-794e8ca17d70": {
+      "version": 5,
+      "document_count": 8
+    },
+    "9ecd8f95-fdd8-4e13-9057-71e196a7d014": {
+      "version": 1,
+      "document_count": 8
+    }
+  },
+  "admin_token_and_codex_auth_files_copied": false,
+  "database_environment_records_included": true,
+  "private_archive_mode": "0o600",
+  "original_service_preserved": true,
+  "restore_path_relative": "data/autonomy-restore-1797137439385578033",
+  "archive_relative": "data/autonomy-verification/backups/studio-20261213T045039.378153Z.sqlite3"
+}
