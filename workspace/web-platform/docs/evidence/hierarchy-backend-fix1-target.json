@@ -1,0 +1,39 @@
+{
+  "command": [
+    "timeout",
+    "120s",
+    "env",
+    "PYTHONPATH=.:tests",
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/test_hierarchy.py",
+    "tests/test_usage_ledger.py",
+    "tests/test_comparisons.py",
+    "verification/qa_hierarchy_probe.py",
+    "-o",
+    "faulthandler_timeout=25"
+  ],
+  "cwd": "/home/sw/DevSpace/app-studio/workspace/web-platform",
+  "started_at": "2026-12-13T14:24:52.432599+00:00",
+  "source_before": {
+    "backend/hierarchy.py": "5d0a1cf74ed8a3ae9929b8abb0d4918eb79bd557c2d8762c13eccb3033700bdd",
+    "backend/adapters.py": "62c4adb7799851fc79693421f55dd3e5e4a034c4b002dd142e56b381807db7ac",
+    "tests/test_hierarchy.py": "9682741c473211239fe04aeba5b1577d70a98728827553bf7433814b474c0975",
+    "tests/test_backend.py": "cb7a5be822d469051fa92b03089f14f4a4f0a091769be455fc878ce11887a596",
+    "verification/qa_hierarchy_probe.py": "2d5c3ef85cfb8694a4576e8bd5c45308f545622d50a5d8d122b4a11683f439cd"
+  },
+  "exit_code": 0,
+  "seconds": 2.7740264049999723,
+  "finished_at": "2026-12-13T14:24:55.206787+00:00",
+  "source_after": {
+    "backend/hierarchy.py": "5d0a1cf74ed8a3ae9929b8abb0d4918eb79bd557c2d8762c13eccb3033700bdd",
+    "backend/adapters.py": "62c4adb7799851fc79693421f55dd3e5e4a034c4b002dd142e56b381807db7ac",
+    "tests/test_hierarchy.py": "9682741c473211239fe04aeba5b1577d70a98728827553bf7433814b474c0975",
+    "tests/test_backend.py": "cb7a5be822d469051fa92b03089f14f4a4f0a091769be455fc878ce11887a596",
+    "verification/qa_hierarchy_probe.py": "2d5c3ef85cfb8694a4576e8bd5c45308f545622d50a5d8d122b4a11683f439cd"
+  },
+  "log_sha256": "d2842ef2c1a93b19b2f7d0f1b05802b9240ad557133e1aee5d464ae0051b3e94",
+  "status": "PASS"
+}

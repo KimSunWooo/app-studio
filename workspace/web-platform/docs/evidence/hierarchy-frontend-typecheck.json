@@ -1,0 +1,10 @@
+{
+  "command": "npm run typecheck",
+  "cwd": "/home/sw/DevSpace/app-studio/workspace/web-platform/frontend",
+  "started_at": "2026-12-13T06:48:04.782707+00:00",
+  "finished_at": "2026-12-13T06:48:05.198118+00:00",
+  "duration_seconds": 0.416,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "docs/evidence/hierarchy-frontend-typecheck.log"
+}

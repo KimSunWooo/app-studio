@@ -1,0 +1,165 @@
+{
+  "results": [
+    {
+      "name": "isolated_registration_and_intake",
+      "status": "PASS",
+      "detail": {
+        "app_ids": [
+          "cbf4d4e0-2843-4163-b408-0658a17f82a7",
+          "d2bd67b2-a0c9-48d9-ad5b-a0a277118779"
+        ],
+        "sources_preserved": true
+      },
+      "stage": "api",
+      "duration_seconds": 0.408
+    },
+    {
+      "name": "mode_role_permissions_and_execution_boundaries",
+      "status": "PASS",
+      "detail": {
+        "authentication": 401,
+        "origin": 403,
+        "path_traversal": 403,
+        "version": 409,
+        "writable_reviewer": 422,
+        "duplicate_studio": 409,
+        "native_execution": "BLOCKED"
+      },
+      "stage": "api",
+      "duration_seconds": 0.11
+    },
+    {
+      "name": "master_child_gate_cancellation_and_project_isolation",
+      "status": "PASS",
+      "detail": {
+        "master": "4d33c08f-9219-4864-96f9-d3f574772d1e",
+        "child": "de46c73e-8a33-43ed-9548-8f4d6cf7695c",
+        "state": "CANCELLED_before_execution",
+        "model_jobs": 0
+      },
+      "stage": "api",
+      "duration_seconds": 0.128
+    },
+    {
+      "name": "real_process_manual_mode_logs_and_isolation",
+      "status": "FAIL",
+      "detail": "POST /apps/cbf4d4e0-2843-4163-b408-0658a17f82a7/jobs: 202 {\"id\":\"144d5fed-bd75-4fb3-a11c-1321a1754792\",\"app_id\":\"cbf4d4e0-2843-4163-b408-0658a17f82a7\",\"kind\":\"test\",\"agent\":null,\"prompt\":\"\",\"status\":\"queued\",\"created_at\":\"2026-12-13T07:16:31.849201+00:00\",\"started_at\":null,\"finished_at\":null,\"exit_code\":null,\"output\":\"\",\"session_id\":null,\"changed_files\":[],\"usage\":{},\"error\":null,\"phases\":[],\"profile\":null,\"command\":[\"/home/sw/DevSpace/app-studio/workspace/web-platform/.venv/bin/python\",\"-B\",\"verify.py\"],\"retry_of\":null,\"retry_root\":null,\"retry_attempt\":0,\"use_fallback\":false,\"usage_complete\":false,\"usage_source\":\"unavailable\",\"mode\":\"MANUAL\"}",
+      "stage": "api",
+      "duration_seconds": 0.057
+    },
+    {
+      "name": "real_process_manual_mode_logs_and_isolation",
+      "status": "PASS",
+      "detail": {
+        "job_id": "144d5fed-bd75-4fb3-a11c-1321a1754792",
+        "test_exit": 0,
+        "mode": "MANUAL",
+        "native_jobs": 0,
+        "automatic_analysis_blocked": 409
+      },
+      "stage": "api",
+      "duration_seconds": 0.016
+    },
+    {
+      "name": "real_metrics_export_and_comparison_plan_api",
+      "status": "PASS",
+      "detail": {
+        "plan_id": "1a2a2e0f-df03-4404-97dd-8fbd1ea9f4cd",
+        "usage": "UNKNOWN_without_model",
+        "exports": "JSON/CSV",
+        "benchmark_run": 403,
+        "savings": null
+      },
+      "stage": "api",
+      "duration_seconds": 0.047
+    },
+    {
+      "name": "source_preservation_and_recovery_checkpoint",
+      "status": "PASS",
+      "detail": {
+        "original_fixture_sources_unchanged": true,
+        "product_model_jobs": 0
+      },
+      "stage": "api",
+      "duration_seconds": 0.053
+    },
+    {
+      "name": "backend_restart_persistence_and_no_replay",
+      "status": "PASS",
+      "detail": {
+        "projects": 2,
+        "comparison": "preserved",
+        "tasks": "preserved",
+        "active_jobs": 0
+      },
+      "stage": "recovery",
+      "duration_seconds": 0.067
+    },
+    {
+      "name": "postfix_real_http_validation_and_terminal_state",
+      "status": "PASS",
+      "detail": {
+        "malformed_mode": 422,
+        "cancelled_task_after_sync": "CANCELLED",
+        "completion_claim": false,
+        "model_jobs": 0
+      },
+      "stage": "postfix",
+      "duration_seconds": 0.04
+    },
+    {
+      "name": "postfix_real_http_validation_and_terminal_state",
+      "status": "PASS",
+      "detail": {
+        "malformed_mode": 422,
+        "cancelled_task_after_sync": "CANCELLED",
+        "completion_claim": false,
+        "model_jobs": 0,
+        "actual_openapi_saved": true
+      },
+      "stage": "postfix",
+      "duration_seconds": 0.08
+    }
+  ],
+  "app_ids": [
+    "cbf4d4e0-2843-4163-b408-0658a17f82a7",
+    "d2bd67b2-a0c9-48d9-ad5b-a0a277118779"
+  ],
+  "roots": [
+    "/home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-validation/fixtures/1797146191148913102/plain",
+    "/home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-validation/fixtures/1797146191148913102/native"
+  ],
+  "original_hashes": {
+    "/home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-validation/fixtures/1797146191148913102/plain": {
+      "verify.py": "8ef92ca5ba2c00c5260f4673e787a5362326b97a7c1c33564e8cd954b2620b2c",
+      "README.md": "fe261f0086c15ea11c862802d3e818b92972d4df6c6d9873cf725ec461118ecc",
+      "ROADMAP.md": "fb44c293035314cb8dcd679eba2105ae71cdf3651adf681d7433ec8bbb4bd7a5"
+    },
+    "/home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-validation/fixtures/1797146191148913102/native": {
+      "main.py": "585c93666fcb046b7b264d3fa73202aa2a38254ae82a4b3ba19e873c2d5a9886",
+      "AGENTS.md": "785f09dd8e7788a16386416cea035c4afbcb54703015b917e43df114a31616f8",
+      ".codex/config.toml": "680889e5bcd6e38e9ad9ad1cc911f0ce7d3929be52e6bcbee94e95fd51e0808d",
+      "scripts/orchestration/portfolio.py": "d5fb21d62b6eb3ae9f8ff63ddeab895c80c250eb52e1fdf4937dfdfb1a4e3945",
+      "scripts/orchestration/permissions.py": "3c7cc1ed5aadabf7dc3c66e0b723c2c4b9e2b0c643b87eda2e2f15bb0b21ee80",
+      "scripts/orchestration/policy.json": "504b902856de20b2ef73b5e88b4c4053d8d9ca2f43f67912f124e35eb2a0bad4",
+      "scripts/orchestration/telemetry.py": "6ba31a648f75a6129db12416a0bee3acd581fe95b6706ae19c77bee4d1683e6c",
+      "prompts/orchestration/START.md": "01e8b40a0ef44d14602207eafaa239e90e8843ddcb23af3c45d5704a0554b186",
+      ".codex/agents/publisher.toml": "ffb7256602125b57fccff5ea96996b8c47373c1542ab228167d4202aa328622b",
+      ".codex/agents/architect.toml": "e29015a4ba3a818a4dccf9f57d9dd0e7c5899f57da4126ba9816efe8f2a9a116",
+      ".codex/agents/backend-reviewer.toml": "aac9dc64a3446d805c60aa20019ba9065d9ef367ee879a2e53be58de45be7e38",
+      ".codex/agents/reviewer.toml": "73e497cc588122d58365b394a9751a5fe5d5c15eb8622b37e70023341ef26938",
+      ".codex/agents/plan.toml": "9b6d9e1c068ed477b82feb219de9d5c6ce36c790f87309c89cf7c363016a5957",
+      ".codex/agents/developer.toml": "e9586c3b70e02b22c4f30f939813a57a1b83fe350e223841079b3c16776ade83",
+      ".codex/agents/inspector.toml": "712c030ae9f05c4c6d9afcea88f84bbec42e74fdb229ea32a8cfe6e3610f4c50"
+    }
+  },
+  "plain_id": "cbf4d4e0-2843-4163-b408-0658a17f82a7",
+  "native_id": "d2bd67b2-a0c9-48d9-ad5b-a0a277118779",
+  "task_id": "de46c73e-8a33-43ed-9548-8f4d6cf7695c",
+  "master_id": "4d33c08f-9219-4864-96f9-d3f574772d1e",
+  "comparison_id": "1a2a2e0f-df03-4404-97dd-8fbd1ea9f4cd",
+  "modes": {
+    "cbf4d4e0-2843-4163-b408-0658a17f82a7": "MANUAL",
+    "d2bd67b2-a0c9-48d9-ad5b-a0a277118779": "PROJECT_NATIVE"
+  }
+}

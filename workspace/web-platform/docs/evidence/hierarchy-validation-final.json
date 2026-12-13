@@ -1,0 +1,328 @@
+{
+  "status": "PARTIALLY_VERIFIED_NATIVE_BLOCKED",
+  "observed_at_utc": "2026-12-13T15:06:05.963953+00:00",
+  "base_commit": "96575279ded22821e3a72bcc458ddb1c101f1a07",
+  "rework_rounds": 1,
+  "developer": {
+    "target": 100,
+    "full": 218,
+    "exit_code": 0
+  },
+  "independent": {
+    "probes": 8,
+    "full": 226,
+    "exit_code": 0,
+    "pytest_seconds": 70.04
+  },
+  "frontend": {
+    "typecheck": "PASS",
+    "build": "PASS",
+    "native_ui_checks": 11,
+    "manual_ui_checks": 11,
+    "product_source_changes": false
+  },
+  "api": "PASS_LOCAL_SCOPED; real process/recovery/postfix/openapi",
+  "fixtures": "PASS_PREPARATION_ONLY; 4 independent repositories",
+  "native": "BLOCKED_BEFORE_JOB_SUBMISSION; fresh process ownership UNKNOWN; permissions revoked",
+  "actual_model_usage": null,
+  "token_savings": null,
+  "benchmark_quality": "NOT_TESTED",
+  "cleanup": {
+    "status": "PASS_CLEANUP",
+    "records": [
+      {
+        "data_dir": "data/hierarchy-validation",
+        "apps": 7,
+        "jobs": 1,
+        "active_jobs": 0,
+        "execution_permissions_revoked": true,
+        "watch_and_models_disabled": true,
+        "sqlite_preserved": true
+      },
+      {
+        "data_dir": "data/hierarchy-native-validation",
+        "apps": 1,
+        "jobs": 0,
+        "active_jobs": 0,
+        "execution_permissions_revoked": true,
+        "watch_and_models_disabled": true,
+        "sqlite_preserved": true
+      }
+    ],
+    "ports_released": [
+      19765,
+      14000
+    ],
+    "observable_fixture_processes": [],
+    "note": "Unreadable unrelated process cwd remains UNKNOWN and caused native execution blocking; it is not classified as idle.",
+    "source_fixtures_preserved": true,
+    "original_portfolio_modified": false,
+    "production_or_remote_actions": false
+  },
+  "sources_unchanged_since_final_qa": true,
+  "static_helpers_parse_count": 7,
+  "diff_whitespace_exit": 0,
+  "commit_push_performed_this_verification": false,
+  "artifacts": [
+    {
+      "path": "STATE.md",
+      "sha256": "7de0d126be385478d03e545d03a45fe5eadcbdf54eb65a9439e08bf0001b0474"
+    },
+    {
+      "path": "docs/evidence/hierarchy-backend-fix1-regression-host.json",
+      "sha256": "a5079b56dad621716144d1885a66996c1fd59d12e08082600aaec6749ba79646"
+    },
+    {
+      "path": "docs/evidence/hierarchy-backend-fix1-regression-host.log",
+      "sha256": "f8d10673a06f4503f0e14aefe62acc9612298752511152651a72bcd6634d01f7"
+    },
+    {
+      "path": "docs/evidence/hierarchy-backend-fix1-source-before.json",
+      "sha256": "73010e22e24a1516a3ceaf0e139e78addacb7e35968ae93288692c78d81a2ae2"
+    },
+    {
+      "path": "docs/evidence/hierarchy-backend-fix1-source-final.json",
+      "sha256": "be7dda2c09a50e4c03685a8a0d7af31bc61041186dcd8ad66dabe20755e17a65"
+    },
+    {
+      "path": "docs/evidence/hierarchy-backend-fix1-summary.json",
+      "sha256": "3f9f43b1744588b2e7fb1fc255473dc3fa72558bebd37f5cc167345ddd3cf70d"
+    },
+    {
+      "path": "docs/evidence/hierarchy-backend-fix1-target.json",
+      "sha256": "aac64fe56c4c555d036552d101db8318305f7db52be14a617ec339e6ea7ee1ac"
+    },
+    {
+      "path": "docs/evidence/hierarchy-backend-fix1-target.log",
+      "sha256": "d2842ef2c1a93b19b2f7d0f1b05802b9240ad557133e1aee5d464ae0051b3e94"
+    },
+    {
+      "path": "docs/evidence/hierarchy-backend-regression-host.log",
+      "sha256": "70c994a587df52fac2cdd8d8b1588013df59f980cf2fec992038a71f9eabee60"
+    },
+    {
+      "path": "docs/evidence/hierarchy-backend-regression-initial.log",
+      "sha256": "5807ed98b4349d6881cbf0358a4077eb7403aa79a3cda047fd9c11827a0cd282"
+    },
+    {
+      "path": "docs/evidence/hierarchy-backend-target-initial.log",
+      "sha256": "3d442d6486e058b008da91fac3867e1fc5ef4066cf82e2a406523c1b62b713d0"
+    },
+    {
+      "path": "docs/evidence/hierarchy-backend-validation-summary.json",
+      "sha256": "9e485568819c2c719b309e5a6a65b3545f47d764e8ba287fc9b6de14ef735282"
+    },
+    {
+      "path": "docs/evidence/hierarchy-cleanup-observed.json",
+      "sha256": "7f3b9a16571e04af11bd05bb601527492c60d0fdc9f1b5e0b75a335ca16d7deb"
+    },
+    {
+      "path": "docs/evidence/hierarchy-fixture-observed.json",
+      "sha256": "68f7667768831089bcecfd1d59483d86070453c6203ec1ff4ca74d0d3c8ec00f"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-build.json",
+      "sha256": "fc96198656742ba9512f33e6cdb31df0110011a66a6cd605c0566a1678fef864"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-build.log",
+      "sha256": "51c23fc9b34688289e37c77071ec7da18efda6283403941499314167aafd00e7"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-manual-ui-resume-1-failure.png",
+      "sha256": "7690a3110a7cc2ca06003bcaac02a652b694e4aacd28f704ff922d1c5c28051e"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-manual-ui-resume-1-overview-1440-light.png",
+      "sha256": "045fbff356bbc7b7f67e01c076dedbc4047f1da6f66d920f636fae1a2e39b3f5"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-manual-ui-resume-1-results.json",
+      "sha256": "d9c4b2aa119ef756f5b269e3f60f149e67a6c3699341eb7aaeb91759e024db5d"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-manual-ui-resume-2-offline-stale-disabled-exports.png",
+      "sha256": "7376a010d9f51d35cd1fdc20a93b838dfcffe9a9928606b11fff8fc88add433a"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-manual-ui-resume-2-overview-1440-light.png",
+      "sha256": "045fbff356bbc7b7f67e01c076dedbc4047f1da6f66d920f636fae1a2e39b3f5"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-manual-ui-resume-2-results.json",
+      "sha256": "f28fe59468ae0fe4e42b68011c5de3575a36139aba98291de6140a79b7740cd7"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-manual-ui-resume-2-usage-1440-dark.png",
+      "sha256": "a408f535394331cb800e52cdf2152110118faa7f481cf481c022e26b1b1bd399"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-manual-ui-resume-2-usage-1440-light.png",
+      "sha256": "82c7ac803e36f61534600be5964efb6858647c9e80a7dba27e68139b59df9a34"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-manual-ui-resume-2-usage-390-dark.png",
+      "sha256": "1737bd4d5890fdc08f9d3e8f879a580c61c93d83d63dc991123e7d5f76685d93"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-manual-ui-resume-2-usage-390-light.png",
+      "sha256": "642113ae6a6b05e1c540c99269c6d50c4f2a61120490ef820b791720f0ec2737"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-initial-failure.png",
+      "sha256": "871bcaf4aa4b4dcdb2423d1cebed93ba9428e7ccdd9b7783afcfb552d1d941dc"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-initial-overview-1440-light.png",
+      "sha256": "5f35f394829b16905da52fa7579b86259dd14d5d1f4306e2daea8f320b280a5b"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-initial-results.json",
+      "sha256": "d719f12afe7473680d41babd378373f629f6e3ffb5078a0880d51292fbb9d1bb"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-resume-1-overview-1440-light.png",
+      "sha256": "5f35f394829b16905da52fa7579b86259dd14d5d1f4306e2daea8f320b280a5b"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-resume-1-results.json",
+      "sha256": "4d4e6eee0caf3f3f0246897eea642fb576ade9fb27f2d40b80022fb655e54232"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-resume-1-usage-1440-dark.png",
+      "sha256": "648a8c3ba99eeda203936438b638ddcda56b968a15f21bcb03ad14fa296d8a70"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-resume-1-usage-1440-light.png",
+      "sha256": "f48e06b92d7d8301e275823dd6c5f8cb23c5114c8c192c2b0b806c2be7cd3baf"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-resume-1-usage-390-dark.png",
+      "sha256": "620a1f11fa8f25f10e88d7d1cc78c9b691fcf34b2d7761a0c2bec4dc0499dbe0"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-resume-1-usage-390-light.png",
+      "sha256": "095e889f8c7703a4aafeacfc0a76fed57aa381fcf8c43ba82ec2118ca83f59b7"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-resume-2-offline-stale-disabled-exports.png",
+      "sha256": "3ea69263b98d13db4c5d0e651a2bb606bc14479b6c1928295ea7626dd07dc8db"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-resume-2-overview-1440-light.png",
+      "sha256": "1f0f0aa5f5f135a6b74d0d43ace977f9fac295c939226b948427f24b6840ea12"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-resume-2-results.json",
+      "sha256": "75cb5b63262f990ed9c0236172409ffb45f38b2f2f4495c7dbbe6c5b66a208c2"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-resume-2-usage-1440-dark.png",
+      "sha256": "1acdfcc82e4ea578c742b8ee53841f474cff077aba1d0665bc16534d19cf6085"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-resume-2-usage-1440-light.png",
+      "sha256": "0ca98560c8ba1ef2ae8fe3792bf5953ddeef2c5327583a5f39d458bfe2835efd"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-resume-2-usage-390-dark.png",
+      "sha256": "61024b7a94a34d4ffe7bd28137fed58f086c514c010c3a046a1901795f72abd4"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-native-ui-resume-2-usage-390-light.png",
+      "sha256": "53f136a09c7d83653727b0534f02cda81de9f3d854e370356f77897dabee08c3"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-source-before.json",
+      "sha256": "f006c12dda233f080ccb38a5e52c111a1976223a27d99da71502a2500970a0a0"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-source-final.json",
+      "sha256": "f006c12dda233f080ccb38a5e52c111a1976223a27d99da71502a2500970a0a0"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-typecheck.json",
+      "sha256": "3e111b8bd4517262b480caf7e545c2886a191b2270e00f8318aa91e14c175b3e"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-typecheck.log",
+      "sha256": "d57a17a8597d305947430350c6d57305ba5ee4d1347ab60e06dc054e04180ad9"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-ui-resume-summary.json",
+      "sha256": "2a83824306fcfd42b7f2b38526863ec6ec3b0d1900b21c6e23dbe22c6181bac1"
+    },
+    {
+      "path": "docs/evidence/hierarchy-frontend-validation-summary.json",
+      "sha256": "3108e5abb742ae28d3d9659f7793210d45b568f1301615be6a22d32646771ca2"
+    },
+    {
+      "path": "docs/evidence/hierarchy-live-results.json",
+      "sha256": "59be030d7416a3d3d6fc21ceee175916991ac0a049069f34fd4af68404a54108"
+    },
+    {
+      "path": "docs/evidence/hierarchy-native-observed.json",
+      "sha256": "b69ddc899161fc9c72d46cada4debd0c9e3f47045627842c16ab69527ed885e6"
+    },
+    {
+      "path": "docs/evidence/hierarchy-qa-fix1-probes.json",
+      "sha256": "c884c806d62c4b4dd12c105f837b1cedbb911b468202678da0674feaa33799df"
+    },
+    {
+      "path": "docs/evidence/hierarchy-qa-fix1-probes.log",
+      "sha256": "7675afcbf0656da4d29291a330ffc7200eb716c466b0dd4338f6eecaa12bf6a4"
+    },
+    {
+      "path": "docs/evidence/hierarchy-qa-fix1-regression-host.json",
+      "sha256": "2cd8ff52866280bd6539918aecffe7a823f17840c010ac43292c71ca3e93bd77"
+    },
+    {
+      "path": "docs/evidence/hierarchy-qa-fix1-regression-host.log",
+      "sha256": "75c31601457488fe8c1722eba3ca857b9a2a73e8457211ccbc5d4c28bd635f68"
+    },
+    {
+      "path": "docs/evidence/hierarchy-qa-fix1-summary.json",
+      "sha256": "3271dcf2f739820c5212cccb5d18916657a71367997ae7b884b55fff65c173a2"
+    },
+    {
+      "path": "docs/evidence/hierarchy-qa-probes-retry.json",
+      "sha256": "81cc3a10ef112c1450a180248fadb17f15a1aa0826bfa7445ee32de850933195"
+    },
+    {
+      "path": "docs/evidence/hierarchy-qa-probes-retry.log",
+      "sha256": "cdb4d191d3e0a9e70d115b604593cb12ce7cdd9781c3d7c028d9fc4737c36fc0"
+    },
+    {
+      "path": "docs/evidence/hierarchy-qa-probes.log",
+      "sha256": "c28821bcd702907e25d6ae70df72569dd75624663a0b509ba718b5c7ce9e6295"
+    },
+    {
+      "path": "docs/evidence/hierarchy-qa-regression-host.log",
+      "sha256": "0cb53c8905932681ab2d7ca0cd5889ac09a4986fe75ddc6940939b07c8d0bc2e"
+    },
+    {
+      "path": "docs/evidence/hierarchy-qa-summary.json",
+      "sha256": "4290b4ec6af3451f34217156a8f121b4781773c8a194c321a978ac4cdc3e11f1"
+    },
+    {
+      "path": "docs/evidence/hierarchy-server-fixtures.log",
+      "sha256": "36e1063adbb19233c8a287da526c785ed5134981e5c9a5db7037c86829f98705"
+    },
+    {
+      "path": "docs/evidence/hierarchy-server-live-postfix.log",
+      "sha256": "83ccf4b44435db2468347a69464bc990a2deb00b5e61586c3af7bed3fe422c7d"
+    },
+    {
+      "path": "docs/evidence/hierarchy-static.json",
+      "sha256": "63b011b49a95b935e8889da4cb285f96642c980efe2c3d72709694b4d17cd55a"
+    },
+    {
+      "path": "docs/hierarchy-validation-report.md",
+      "sha256": "3b2fcaa30a7675fb44efc568d8a4ebc249b5108e643b24a765c37b0c4cfc0b14"
+    },
+    {
+      "path": "project.json",
+      "sha256": "0ef0a05f126f84b6d3b579c3c7b2f496314aee428ae195ac5a4b9b50fbbca4cb"
+    }
+  ]
+}

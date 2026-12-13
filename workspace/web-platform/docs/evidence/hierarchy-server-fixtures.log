@@ -1,0 +1,43 @@
+App Studio API: http://127.0.0.1:19765
+Login secret file (local operator only): /home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-validation/admin-token
+Ctrl+C stops only this launcher’s managed servers.
+INFO:     Started server process [45186]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:19765 (Press CTRL+C to quit)
+INFO:     127.0.0.1:60384 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "POST /api/apps HTTP/1.1" 201 Created
+INFO:     127.0.0.1:60390 - "PATCH /api/apps/4f59eade-d606-4d79-bb8a-54f95267e073/autonomy HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "GET /api/apps/4f59eade-d606-4d79-bb8a-54f95267e073/autonomy HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "POST /api/comparisons HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "POST /api/apps HTTP/1.1" 201 Created
+INFO:     127.0.0.1:60390 - "PATCH /api/apps/5b6380b5-f2e8-412e-8573-06f44a530f30/autonomy HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "PATCH /api/apps/5b6380b5-f2e8-412e-8573-06f44a530f30 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "GET /api/apps/5b6380b5-f2e8-412e-8573-06f44a530f30/orchestration HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "GET /api/apps/5b6380b5-f2e8-412e-8573-06f44a530f30/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "POST /api/apps HTTP/1.1" 201 Created
+INFO:     127.0.0.1:60390 - "PATCH /api/apps/5bd19d55-9f0a-47ed-a3bb-d2a3433409db/autonomy HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "PATCH /api/apps/5bd19d55-9f0a-47ed-a3bb-d2a3433409db HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "GET /api/apps/5bd19d55-9f0a-47ed-a3bb-d2a3433409db/orchestration HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "PUT /api/apps/5bd19d55-9f0a-47ed-a3bb-d2a3433409db/orchestration HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "GET /api/apps/5bd19d55-9f0a-47ed-a3bb-d2a3433409db/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "POST /api/apps HTTP/1.1" 201 Created
+INFO:     127.0.0.1:60390 - "PATCH /api/apps/7c7dc60d-c6d8-4fd2-9257-615dcc1d1e93/autonomy HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "PATCH /api/apps/7c7dc60d-c6d8-4fd2-9257-615dcc1d1e93 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "GET /api/apps/7c7dc60d-c6d8-4fd2-9257-615dcc1d1e93/orchestration HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "GET /api/apps/7c7dc60d-c6d8-4fd2-9257-615dcc1d1e93/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "POST /api/apps HTTP/1.1" 201 Created
+INFO:     127.0.0.1:60390 - "PATCH /api/apps/2e3b62d0-609f-4c86-8c09-ec0b2d76fe81/autonomy HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "PATCH /api/apps/2e3b62d0-609f-4c86-8c09-ec0b2d76fe81 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "GET /api/apps/2e3b62d0-609f-4c86-8c09-ec0b2d76fe81/orchestration HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "PUT /api/apps/2e3b62d0-609f-4c86-8c09-ec0b2d76fe81/orchestration HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "GET /api/apps/2e3b62d0-609f-4c86-8c09-ec0b2d76fe81/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "GET /api/apps/5bd19d55-9f0a-47ed-a3bb-d2a3433409db HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "GET /api/apps/7c7dc60d-c6d8-4fd2-9257-615dcc1d1e93 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "GET /api/apps/2e3b62d0-609f-4c86-8c09-ec0b2d76fe81 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60390 - "POST /api/comparisons/cce1b15c-87db-41a1-9d3a-9fff14362ce1/run HTTP/1.1" 403 Forbidden
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [45186]

@@ -72,6 +72,9 @@ def seed(directory, name, native_root=None, allow_git=False):
         # Deliberately exclude original config/auth values and original AGENTS.
         # The native role/model matrix itself is copied byte-for-byte above.
         write_new(target/'.codex/config.toml','sandbox_mode = "workspace-write"\napproval_policy = "on-request"\n[sandbox_workspace_write]\nnetwork_access = false\n')
+        # Native init creates one owned JSON here. Track the parent so Git reports
+        # that exact file rather than an untracked-directory summary (fail closed).
+        write_new(target/'docs/ai/orchestration/tasks/.gitkeep','')
     write_new(target/'AGENTS.md','# Isolated comparison policy\nChange currency.py only. Keep test_currency.py unchanged. Never alter credentials, Git history, original projects or deployment. Reviewer must use an independent read-only session.\n')
     git_env={key:value for key,value in os.environ.items() if key in {'PATH','LANG','LC_ALL','SYSTEMROOT'}}
     git_env.update(HOME=str(target),GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL=os.devnull,

@@ -1,0 +1,14 @@
+{
+  "status": "PASS_CLI_DOCTOR_ONLY",
+  "scope": "isolated copied profile, not original Portfolio",
+  "command": [
+    "/usr/bin/python3.12",
+    "scripts/orchestration/portfolio.py",
+    "doctor"
+  ],
+  "cwd": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-native-validation/benchmark-sources/native-contract-v1",
+  "exit_code": 0,
+  "observation_provenance": "Earlier exec tool result reported doctor status PASS and all 6 native roles plus quick_check. No model call.",
+  "source_sha256": "dc54e8d98ccb6b97cea1f2fe6b45a4d207b9d1930daf2ffcfd6ffc7666985e4e",
+  "native_model_execution": "NOT_TESTED"
+}

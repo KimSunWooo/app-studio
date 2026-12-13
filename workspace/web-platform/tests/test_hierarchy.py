@@ -524,3 +524,125 @@ def test_29_conflicting_history_copy_preserves_known_usage_and_marks_coverage_pa
     assert len(result['usage']) == 2 and developer['input_tokens'] == 10
     assert developer['usage_complete'] is False and 'NATIVE_ATTEMPT_METADATA_CONFLICT' in developer['issues']
     assert result['usage_coverage']['status'] == 'PARTIAL'
+
+
+@pytest.mark.parametrize('change', [
+    {'mode': []}, {'mode': {}}, {'mode': None}, {'version': True}, {'version': 0.0},
+    {'version': []}, {'version': '0'}, {'version': -1}, {'adapter_id': []},
+    {'contract_digest': {}}, {'role_mapping': []}, {'role_mapping': {'Developer': []}},
+])
+def test_30_configuration_bad_types_are_422_and_do_not_mutate(setup, change):
+    hierarchy, runner, app, root = setup
+    payload = dict(version=0, mode='MANUAL', role_mapping={}, confirmed=True)
+    payload.update(change)
+    with pytest.raises(HTTPException) as error:
+        hierarchy.configure(app, payload)
+    assert error.value.status_code == 422
+    assert hierarchy.config(app)['version'] == 0 and runner.calls == []
+
+
+@pytest.mark.parametrize('change', [
+    {'workflow': []}, {'difficulty': {}}, {'parent_task_id': []},
+    {'expected_paths': {}}, {'expected_paths': [42]}, {'goal': []},
+])
+def test_31_handoff_bad_types_are_422_without_task_or_execution(setup, change):
+    hierarchy, runner, app, root = setup
+    native(hierarchy, app)
+    payload = dict(goal='Bounded synthetic goal', expected_paths=['main.py'], confirmed=True)
+    payload.update(change)
+    with pytest.raises(HTTPException) as error:
+        hierarchy.submit(app, payload)
+    assert error.value.status_code == 422
+    assert hierarchy.tasks(app['id']) == [] and runner.calls == []
+
+
+@pytest.mark.parametrize('mode', ['PROJECT_NATIVE', 'STUDIO_MANAGED', 'MANUAL'])
+def test_32_prior_generation_cannot_adopt_completion_after_mode_confirmation(setup, mode):
+    hierarchy, runner, app, root = setup
+    native(hierarchy, app)
+    task = submit(hierarchy, app)
+    if mode == 'PROJECT_NATIVE':
+        native(hierarchy, app)
+    else:
+        hierarchy.configure(app, dict(version=1, mode=mode, confirmed=True))
+    saved_native_completion(root, task)
+    for _ in range(2):
+        result = asyncio.run(hierarchy.action(app, task['id'], 'sync'))
+        assert result['status'] == 'STALE' and result['verification']['complete'] is False
+        assert result['verification']['status'] != 'PASS' and 'completed_at' not in result
+    assert runner.calls == []
+
+
+def test_33_cancelled_prepared_handoff_remains_cancelled_and_cannot_resume(setup):
+    hierarchy, runner, app, root = setup
+    native(hierarchy, app)
+    task = submit(hierarchy, app)
+    cancelled = asyncio.run(hierarchy.action(app, task['id'], 'cancel'))
+    saved_native_completion(root, task)
+    for _ in range(2):
+        result = asyncio.run(hierarchy.action(app, task['id'], 'sync'))
+        assert result['status'] == 'CANCELLED'
+        assert result['verification']['complete'] is False and result['verification']['status'] == 'CANCELLED'
+        assert result['cancel_requested_at'] == cancelled['cancel_requested_at']
+        assert 'completed_at' not in result
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(hierarchy.action(app, task['id'], 'resume'))
+    assert error.value.status_code == 409 and runner.calls == []
+
+
+def completed_master_child(hierarchy, app, root):
+    native(hierarchy, app)
+    master = hierarchy.reserve_master(app, 'Master goal', ['main.py'], {'base_sha': BASE, 'source_fingerprint': 'fixture-source'})
+    task = hierarchy.submit(app, dict(goal='Child goal', expected_paths=['main.py'], workflow='develop', parent_task_id=master['id'], confirmed=True))
+    saved_native_completion(root, task)
+    assert asyncio.run(hierarchy.action(app, task['id'], 'sync'))['status'] == 'COMPLETED'
+    return master, task
+
+
+@pytest.mark.parametrize('change', ['cancel_child', 'cancel_master', 'generation', 'source_binding'])
+def test_34_completed_master_demotes_on_child_or_approval_invalidation_without_losing_usage(setup, change):
+    from backend.usage_ledger import UsageLedger
+    hierarchy, runner, app, root = setup
+    master, child = completed_master_child(hierarchy, app, root)
+    assert UsageLedger(hierarchy.store).collect(app['id'])['summary']['total_tokens'] == 24
+    if change == 'cancel_child':
+        asyncio.run(hierarchy.action(app, child['id'], 'cancel'))
+        assert hierarchy.task(app, master['id'])['status'] == 'NEEDS_REVIEW'
+    elif change == 'cancel_master':
+        asyncio.run(hierarchy.action(app, master['id'], 'cancel'))
+    elif change == 'generation':
+        native(hierarchy, app)
+    else:
+        stored = hierarchy.task(app, master['id'])
+        stored['source_fingerprint'] = 'different-master-source'
+        hierarchy.save(stored)
+    result = asyncio.run(hierarchy.action(app, child['id'], 'sync'))
+    parent = hierarchy.task(app, master['id'])
+    assert result['status'] != 'COMPLETED' and result['verification']['complete'] is False
+    assert result['verification']['status'] != 'PASS' and 'completed_at' not in result
+    assert parent['status'] != 'COMPLETED' and parent['verification']['complete'] is False
+    assert 'completed_at' not in parent and parent['usage'] == []
+    assert UsageLedger(hierarchy.store).collect(app['id'])['summary']['total_tokens'] == 24
+    assert all(row['review_status'] is None and row['quality_verification_status'] != 'PASS' for row in result['usage'])
+    assert runner.calls == []
+
+
+@pytest.mark.parametrize('change', ['missing_record', 'source_delta', 'source_sha', 'contract'])
+def test_35_previous_complete_flag_is_cleared_when_evidence_or_source_becomes_invalid(setup, monkeypatch, change):
+    hierarchy, runner, app, root = setup
+    native(hierarchy, app)
+    child = submit(hierarchy, app)
+    target, record = saved_native_completion(root, child)
+    assert asyncio.run(hierarchy.action(app, child['id'], 'sync'))['verification']['complete'] is True
+    if change == 'missing_record':
+        target.unlink()
+    elif change == 'source_delta':
+        (root / 'unexpected.py').write_text('unexpected = True\n')
+    elif change == 'source_sha':
+        monkeypatch.setattr('backend.hierarchy.git_info', lambda path: dict(available=True, changed_files=[], conflicts=[], log=[{'hash': 'b' * 40}]))
+    else:
+        (root / 'scripts/orchestration/permissions.py').write_text('# changed native contract\n')
+    result = asyncio.run(hierarchy.action(app, child['id'], 'sync'))
+    assert result['status'] in {'STALE', 'CONFLICT'}
+    assert result['verification']['complete'] is False and result['verification']['status'] != 'PASS'
+    assert 'completed_at' not in result and runner.calls == []

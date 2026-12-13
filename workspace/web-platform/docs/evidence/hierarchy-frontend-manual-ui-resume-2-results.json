@@ -1,0 +1,131 @@
+{
+  "status": "PASS",
+  "started_at": "2026-12-13T14:21:09.280894+00:00",
+  "finished_at": "2026-12-13T14:21:15.836918+00:00",
+  "duration_seconds": 6.556,
+  "app_id": "cbf4d4e0-2843-4163-b408-0658a17f82a7",
+  "mode": "MANUAL",
+  "phase": "complete",
+  "checks": [
+    "Actual counted Applications h1 confirms login reached the gallery",
+    "Real orchestration mode is shown; unverified hierarchy submit stays disabled",
+    "Direct Studio entry points respect real mode/ownership",
+    "Settings reflect applied mode without automatically saving a recommendation",
+    "Six standard responsibilities and separate native registry policy remain readable",
+    "Real server grouping, unknowns, empty results and both exports share applied filters",
+    "Draft filters stay unapplied; actual mode/role/UTC dates/day filter and downloaded JSON/CSV match",
+    "Comparison planning is separate from unexecuted benchmark results",
+    "Light/dark 1440/390 panel overflow and basic keyboard focus",
+    "Real offline fetch failure is shown, without fabricated fallback results",
+    "Offline stale exports are disabled and a real online refresh recovers"
+  ],
+  "page_errors": [],
+  "non_auth_mutations": [],
+  "screenshots": [
+    {
+      "path": "../docs/evidence/hierarchy-frontend-manual-ui-resume-2-overview-1440-light.png",
+      "sha256": "045fbff356bbc7b7f67e01c076dedbc4047f1da6f66d920f636fae1a2e39b3f5"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-manual-ui-resume-2-usage-1440-light.png",
+      "sha256": "82c7ac803e36f61534600be5964efb6858647c9e80a7dba27e68139b59df9a34"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-manual-ui-resume-2-usage-1440-dark.png",
+      "sha256": "a408f535394331cb800e52cdf2152110118faa7f481cf481c022e26b1b1bd399"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-manual-ui-resume-2-usage-390-light.png",
+      "sha256": "642113ae6a6b05e1c540c99269c6d50c4f2a61120490ef820b791720f0ec2737"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-manual-ui-resume-2-usage-390-dark.png",
+      "sha256": "1737bd4d5890fdc08f9d3e8f879a580c61c93d83d63dc991123e7d5f76685d93"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-manual-ui-resume-2-offline-stale-disabled-exports.png",
+      "sha256": "7376a010d9f51d35cd1fdc20a93b838dfcffe9a9928606b11fff8fc88add433a"
+    }
+  ],
+  "observations": [
+    {
+      "kind": "export",
+      "filter_set": "applied-phase-with-unapplied-draft",
+      "format": "json",
+      "filters": {
+        "app_id": "cbf4d4e0-2843-4163-b408-0658a17f82a7",
+        "group_by": "phase",
+        "since": null,
+        "until": null,
+        "mode": null,
+        "agent": null
+      },
+      "row_count": 0,
+      "download_bytes": 1943,
+      "sha256": "8e6868c8b1accdc7c7f76a365243a29186c3ec1fd7524f0b677ceabc5f30b0cf"
+    },
+    {
+      "kind": "export",
+      "filter_set": "applied-phase-with-unapplied-draft",
+      "format": "csv",
+      "filters": {
+        "app_id": "cbf4d4e0-2843-4163-b408-0658a17f82a7",
+        "group_by": "phase",
+        "since": null,
+        "until": null,
+        "mode": null,
+        "agent": null
+      },
+      "row_count": 0,
+      "download_bytes": 8,
+      "sha256": "7703741f562b3f2c276fc35a9aba6f2de114df21e80f56ebf257cdb5ea03115c"
+    },
+    {
+      "kind": "export",
+      "filter_set": "applied-mode-agent-utc-date-day",
+      "format": "json",
+      "filters": {
+        "app_id": "cbf4d4e0-2843-4163-b408-0658a17f82a7",
+        "group_by": "day",
+        "since": "2000-01-01",
+        "until": "2000-01-02",
+        "mode": "MANUAL",
+        "agent": "backend_developer"
+      },
+      "row_count": 0,
+      "download_bytes": 1976,
+      "sha256": "3b2b1aaf5a78214b96d48e30e3cf053c2be39cf3f51b8fbd848a63c688dda580"
+    },
+    {
+      "kind": "export",
+      "filter_set": "applied-mode-agent-utc-date-day",
+      "format": "csv",
+      "filters": {
+        "app_id": "cbf4d4e0-2843-4163-b408-0658a17f82a7",
+        "group_by": "day",
+        "since": "2000-01-01",
+        "until": "2000-01-02",
+        "mode": "MANUAL",
+        "agent": "backend_developer"
+      },
+      "row_count": 0,
+      "download_bytes": 8,
+      "sha256": "7703741f562b3f2c276fc35a9aba6f2de114df21e80f56ebf257cdb5ea03115c"
+    },
+    {
+      "kind": "filtered-empty-result",
+      "filters": {
+        "app_id": "cbf4d4e0-2843-4163-b408-0658a17f82a7",
+        "group_by": "day",
+        "since": "2000-01-01",
+        "until": "2000-01-02",
+        "mode": "MANUAL",
+        "agent": "backend_developer"
+      },
+      "row_count": 0,
+      "model_calls": null
+    }
+  ],
+  "exit_code": 0,
+  "harness_sha256": "5b9261b62509b77b4e3225e5c4f58e5e4a712f45195fcfdd9b4352925d6b3148"
+}

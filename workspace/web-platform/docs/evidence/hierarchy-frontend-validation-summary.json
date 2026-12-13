@@ -1,0 +1,16 @@
+{
+  "verified_at": "2026-12-13T06:48:45.720261+00:00",
+  "git_head": "96575279ded22821e3a72bcc458ddb1c101f1a07",
+  "tracked_files": 34,
+  "manifest_sha256": "f006c12dda233f080ccb38a5e52c111a1976223a27d99da71502a2500970a0a0",
+  "tracked_frontend_changes": [],
+  "build_generated_next_env": "Restored exact pre-command content after build rewrote .next/dev/types to .next/types; initial typecheck used original references.",
+  "evidence_sha256": {
+    "hierarchy-frontend-build.json": "fc96198656742ba9512f33e6cdb31df0110011a66a6cd605c0566a1678fef864",
+    "hierarchy-frontend-build.log": "51c23fc9b34688289e37c77071ec7da18efda6283403941499314167aafd00e7",
+    "hierarchy-frontend-source-before.json": "f006c12dda233f080ccb38a5e52c111a1976223a27d99da71502a2500970a0a0",
+    "hierarchy-frontend-source-final.json": "f006c12dda233f080ccb38a5e52c111a1976223a27d99da71502a2500970a0a0",
+    "hierarchy-frontend-typecheck.json": "3e111b8bd4517262b480caf7e545c2886a191b2270e00f8318aa91e14c175b3e",
+    "hierarchy-frontend-typecheck.log": "d57a17a8597d305947430350c6d57305ba5ee4d1347ab60e06dc054e04180ad9"
+  }
+}

@@ -1,3 +1,45 @@
+# HIER 검증 종료 — PARTIALLY_VERIFIED_NATIVE_BLOCKED
+
+사용자 “계층형 오케스트레이션 검증 진행” 및 “재개” 승인으로 후속 검증을 수행했다.
+기준 Git main 96575279ded22821e3a72bcc458ddb1c101f1a07, 시작 clean.
+후속 사용자 “깃허브 커밋 및 푸시” 지시로 이번 수정·검증 스냅샷의 게시를 명시 승인받았다.
+독립226 PASS 소스와 동일함을 재확인했으며 Native 차단 상태를 유지한다.
+최종 보고 docs/hierarchy-validation-report.md. 결과별 실제 UTC 시간/명령/exit/source hash는 evidence 참조.
+
+- 완료: 개발 target100/full218 PASS exit0, 독립 동일probe8/full226 PASS exit0(70.04초).
+  원래62/187PASS 및 QA5PASS3FAIL/초기fixtureERROR 이력도 보존했다.
+- 수정1/최대2회: QA01 oldgeneration완료승격 High, QA02 cancel부활 High,
+  QA03 mode=[]TypeError Medium 해소. backend/hierarchy.py·adapters.py와회귀2파일만제품수정.
+  hierarchy.py 5d0a1cf74ed8a3ae9929b8abb0d4918eb79bd557c2d8762c13eccb3033700bdd;
+  adapters.py 62c4adb7799851fc79693421f55dd3e5e4a034c4b002dd142e56b381807db7ac.
+- FE typecheck/build PASS(제품소스수정0), 실제PROJECT_NATIVE/MANUAL각11checksPASS,
+  pageerror0·non-auth mutation0·1440/390lightdark/filter/export/offline복구. 실제디바이스/전체a11y미검증.
+- 실제API: 등록·인수·세모드/role·auth/Origin/프로젝트경계·master-child/gateoff/cancel,
+  MANUALtest process exit0·로그분리, JSON/CSV·4arm plan, restart보존/no-replay PASS.
+  수정후HTTP mode[]422/cancelledsync불변·실OpenAPI저장PASS.
+- 비교fixture: 같은SHA/소스/oracle의A/B/C/D4개독립.git/등록app·모드분리·파일격리PASS.
+  baseline은NotImplementedError예상실패이며모델benchmark성공이아니다.
+- Native: 원본Portfolio읽기복사본doctorPASS, actualone-stage(최대1run/120초/no fallback)준비.
+  실제freshobserver가동일사용자3process cwd불명UNKNOWN→409로job제출전BLOCKED.
+  모델/nativejob0, source동일, 안전검사완화없음. 실제모델호환성·독립Reviewer·전체workflow/4arm은미검증.
+  data/hierarchy-native-validation의task c790b4ac-20c8-44c4-9244-5b133d0d971f와관측기록보존.
+- 계측: 검증불가토큰/비용/호출수/절감률/성능개선값은UNKNOWN/null. 개발서브agent사용량도미계측.
+- 정리PASS: data/hierarchy-validation(7apps/1종료testjob), data/hierarchy-native-validation(1app/jobs0),
+  activejobs0·모든실행권한회수/watch·modelsOFF·DB/fixture/evidence보존·19765/14000반환,
+  관측가능fixtureprocess0. 소유helperbackend모두종료. 원본Portfolio/운영/EC2/원격변경없음.
+- 담당: backend_developer hierarchy_fix_round1 수정/자체검증, qa_reviewer hierarchy_qa_resume 독립재검수,
+  mobile_developer hierarchy_ui_resume FE/브라우저, PM runtime·harness·실API·fixture/Native관측·최종상태.
+  QA는구현수정없음. 기존분석/설계재작성없음. 검증세션에서는commit/push수행없음;
+  후속사용자게시승인에따라수정과증거만기존origin/main에반영한다.
+- 블로커: 실제Native권한·프로세스소유권을증명할격리UID/컨테이너/host관측·공유lease준비필요.
+  이름만으로unknownprocess를CLEAR로취급하지말것. 원본Portfolio의다른작업/운영은건드리지말것.
+- 정확한재개: 본STATE/project/최종QA·validationreport·동결hash확인→Native차단task/권한/evidence검토→
+  실제소유권증명가능한격리방안확정후current-stage1회와실status/usage/독립검수검증.
+  기존통과226/브라우저는새소스·조건변경없으면이유없이반복하지말것.
+  4arm실측은동등품질/실측controls가준비된뒤별도진행하며완료·절감률을임의생성하지말것.
+
+## 이전 구현/게시 기록
+
 # HIER — IMPLEMENTED_PENDING_VERIFICATION
 
 후속 사용자 지시 **“깃허브 커밋 및 푸시”**에 따라 현재 구현 스냅샷의 commit/push를

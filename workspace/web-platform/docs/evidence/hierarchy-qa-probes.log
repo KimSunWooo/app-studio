@@ -1,0 +1,242 @@
+EEEEEEE.                                                                 [100%]
+==================================== ERRORS ====================================
+______ ERROR at setup of test_unknown_actual_role_rejected_without_calls _______
+
+tmp_path = PosixPath('/tmp/pytest-of-sw/pytest-12/test_unknown_actual_role_rejec0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76c28968dd00>
+
+    @pytest.fixture
+    def isolated(tmp_path, monkeypatch):
+        root = tmp_path / 'native'
+        shutil.copytree(FIXTURE, root)
+        store = Store(tmp_path / 'db')
+        calls = []
+        runner = SimpleNamespace(clean=lambda value, app_id=None: value, busy=lambda app_id: False,
+                                 submit=lambda *args: calls.append(args))
+        service = Hierarchy(store, runner)
+>       app = dict(id='qa-project', path=str(root), archived=False, settings=defaults({}))
+                                                                             ^^^^^^^^^^^^
+
+verification/qa_hierarchy_probe.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+analysis = {}
+
+    def defaults(analysis):
+>       return dict(dev_command=analysis['dev_command'], build_command=analysis['build_command'], test_command=analysis['test_command'],
+                                ^^^^^^^^^^^^^^^^^^^^^^^
+                    port=analysis['port'], preview_url=None, production_url=None,
+                    permissions={key: False for key in PERMISSIONS}, timeout_seconds=900,
+                    isolation='sandbox', allow_network=False, artifact_path='dist', max_processes=128,
+                    memory_limit_mb=2048, test_profiles={}, required_test_profiles=[], docker_build_command=[],
+                    agent_overrides={}, thumbnail_environment='development')
+E       KeyError: 'dev_command'
+
+backend/projects.py:139: KeyError
+______ ERROR at setup of test_mutable_mode_input_returns_validation_error ______
+
+tmp_path = PosixPath('/tmp/pytest-of-sw/pytest-12/test_mutable_mode_input_return0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76c28968d370>
+
+    @pytest.fixture
+    def isolated(tmp_path, monkeypatch):
+        root = tmp_path / 'native'
+        shutil.copytree(FIXTURE, root)
+        store = Store(tmp_path / 'db')
+        calls = []
+        runner = SimpleNamespace(clean=lambda value, app_id=None: value, busy=lambda app_id: False,
+                                 submit=lambda *args: calls.append(args))
+        service = Hierarchy(store, runner)
+>       app = dict(id='qa-project', path=str(root), archived=False, settings=defaults({}))
+                                                                             ^^^^^^^^^^^^
+
+verification/qa_hierarchy_probe.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+analysis = {}
+
+    def defaults(analysis):
+>       return dict(dev_command=analysis['dev_command'], build_command=analysis['build_command'], test_command=analysis['test_command'],
+                                ^^^^^^^^^^^^^^^^^^^^^^^
+                    port=analysis['port'], preview_url=None, production_url=None,
+                    permissions={key: False for key in PERMISSIONS}, timeout_seconds=900,
+                    isolation='sandbox', allow_network=False, artifact_path='dist', max_processes=128,
+                    memory_limit_mb=2048, test_profiles={}, required_test_profiles=[], docker_build_command=[],
+                    agent_overrides={}, thumbnail_environment='development')
+E       KeyError: 'dev_command'
+
+backend/projects.py:139: KeyError
+_ ERROR at setup of test_configuration_generation_change_prevents_old_completion_promotion _
+
+tmp_path = PosixPath('/tmp/pytest-of-sw/pytest-12/test_configuration_generation_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76c2894b3020>
+
+    @pytest.fixture
+    def isolated(tmp_path, monkeypatch):
+        root = tmp_path / 'native'
+        shutil.copytree(FIXTURE, root)
+        store = Store(tmp_path / 'db')
+        calls = []
+        runner = SimpleNamespace(clean=lambda value, app_id=None: value, busy=lambda app_id: False,
+                                 submit=lambda *args: calls.append(args))
+        service = Hierarchy(store, runner)
+>       app = dict(id='qa-project', path=str(root), archived=False, settings=defaults({}))
+                                                                             ^^^^^^^^^^^^
+
+verification/qa_hierarchy_probe.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+analysis = {}
+
+    def defaults(analysis):
+>       return dict(dev_command=analysis['dev_command'], build_command=analysis['build_command'], test_command=analysis['test_command'],
+                                ^^^^^^^^^^^^^^^^^^^^^^^
+                    port=analysis['port'], preview_url=None, production_url=None,
+                    permissions={key: False for key in PERMISSIONS}, timeout_seconds=900,
+                    isolation='sandbox', allow_network=False, artifact_path='dist', max_processes=128,
+                    memory_limit_mb=2048, test_profiles={}, required_test_profiles=[], docker_build_command=[],
+                    agent_overrides={}, thumbnail_environment='development')
+E       KeyError: 'dev_command'
+
+backend/projects.py:139: KeyError
+____ ERROR at setup of test_cancelled_handoff_does_not_reacquire_completion ____
+
+tmp_path = PosixPath('/tmp/pytest-of-sw/pytest-12/test_cancelled_handoff_does_no0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76c2894b0ce0>
+
+    @pytest.fixture
+    def isolated(tmp_path, monkeypatch):
+        root = tmp_path / 'native'
+        shutil.copytree(FIXTURE, root)
+        store = Store(tmp_path / 'db')
+        calls = []
+        runner = SimpleNamespace(clean=lambda value, app_id=None: value, busy=lambda app_id: False,
+                                 submit=lambda *args: calls.append(args))
+        service = Hierarchy(store, runner)
+>       app = dict(id='qa-project', path=str(root), archived=False, settings=defaults({}))
+                                                                             ^^^^^^^^^^^^
+
+verification/qa_hierarchy_probe.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+analysis = {}
+
+    def defaults(analysis):
+>       return dict(dev_command=analysis['dev_command'], build_command=analysis['build_command'], test_command=analysis['test_command'],
+                                ^^^^^^^^^^^^^^^^^^^^^^^
+                    port=analysis['port'], preview_url=None, production_url=None,
+                    permissions={key: False for key in PERMISSIONS}, timeout_seconds=900,
+                    isolation='sandbox', allow_network=False, artifact_path='dist', max_processes=128,
+                    memory_limit_mb=2048, test_profiles={}, required_test_profiles=[], docker_build_command=[],
+                    agent_overrides={}, thumbnail_environment='development')
+E       KeyError: 'dev_command'
+
+backend/projects.py:139: KeyError
+_____ ERROR at setup of test_wrong_native_request_binding_cannot_complete ______
+
+tmp_path = PosixPath('/tmp/pytest-of-sw/pytest-12/test_wrong_native_request_bind0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76c28968d3a0>
+
+    @pytest.fixture
+    def isolated(tmp_path, monkeypatch):
+        root = tmp_path / 'native'
+        shutil.copytree(FIXTURE, root)
+        store = Store(tmp_path / 'db')
+        calls = []
+        runner = SimpleNamespace(clean=lambda value, app_id=None: value, busy=lambda app_id: False,
+                                 submit=lambda *args: calls.append(args))
+        service = Hierarchy(store, runner)
+>       app = dict(id='qa-project', path=str(root), archived=False, settings=defaults({}))
+                                                                             ^^^^^^^^^^^^
+
+verification/qa_hierarchy_probe.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+analysis = {}
+
+    def defaults(analysis):
+>       return dict(dev_command=analysis['dev_command'], build_command=analysis['build_command'], test_command=analysis['test_command'],
+                                ^^^^^^^^^^^^^^^^^^^^^^^
+                    port=analysis['port'], preview_url=None, production_url=None,
+                    permissions={key: False for key in PERMISSIONS}, timeout_seconds=900,
+                    isolation='sandbox', allow_network=False, artifact_path='dist', max_processes=128,
+                    memory_limit_mb=2048, test_profiles={}, required_test_profiles=[], docker_build_command=[],
+                    agent_overrides={}, thumbnail_environment='development')
+E       KeyError: 'dev_command'
+
+backend/projects.py:139: KeyError
+_______ ERROR at setup of test_reviewer_prompt_tampering_cannot_complete _______
+
+tmp_path = PosixPath('/tmp/pytest-of-sw/pytest-12/test_reviewer_prompt_tampering0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76c28963f8c0>
+
+    @pytest.fixture
+    def isolated(tmp_path, monkeypatch):
+        root = tmp_path / 'native'
+        shutil.copytree(FIXTURE, root)
+        store = Store(tmp_path / 'db')
+        calls = []
+        runner = SimpleNamespace(clean=lambda value, app_id=None: value, busy=lambda app_id: False,
+                                 submit=lambda *args: calls.append(args))
+        service = Hierarchy(store, runner)
+>       app = dict(id='qa-project', path=str(root), archived=False, settings=defaults({}))
+                                                                             ^^^^^^^^^^^^
+
+verification/qa_hierarchy_probe.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+analysis = {}
+
+    def defaults(analysis):
+>       return dict(dev_command=analysis['dev_command'], build_command=analysis['build_command'], test_command=analysis['test_command'],
+                                ^^^^^^^^^^^^^^^^^^^^^^^
+                    port=analysis['port'], preview_url=None, production_url=None,
+                    permissions={key: False for key in PERMISSIONS}, timeout_seconds=900,
+                    isolation='sandbox', allow_network=False, artifact_path='dist', max_processes=128,
+                    memory_limit_mb=2048, test_profiles={}, required_test_profiles=[], docker_build_command=[],
+                    agent_overrides={}, thumbnail_environment='development')
+E       KeyError: 'dev_command'
+
+backend/projects.py:139: KeyError
+_ ERROR at setup of test_known_usage_survives_deleted_native_record_with_partial_coverage _
+
+tmp_path = PosixPath('/tmp/pytest-of-sw/pytest-12/test_known_usage_survives_dele0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76c2894b3c80>
+
+    @pytest.fixture
+    def isolated(tmp_path, monkeypatch):
+        root = tmp_path / 'native'
+        shutil.copytree(FIXTURE, root)
+        store = Store(tmp_path / 'db')
+        calls = []
+        runner = SimpleNamespace(clean=lambda value, app_id=None: value, busy=lambda app_id: False,
+                                 submit=lambda *args: calls.append(args))
+        service = Hierarchy(store, runner)
+>       app = dict(id='qa-project', path=str(root), archived=False, settings=defaults({}))
+                                                                             ^^^^^^^^^^^^
+
+verification/qa_hierarchy_probe.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+analysis = {}
+
+    def defaults(analysis):
+>       return dict(dev_command=analysis['dev_command'], build_command=analysis['build_command'], test_command=analysis['test_command'],
+                                ^^^^^^^^^^^^^^^^^^^^^^^
+                    port=analysis['port'], preview_url=None, production_url=None,
+                    permissions={key: False for key in PERMISSIONS}, timeout_seconds=900,
+                    isolation='sandbox', allow_network=False, artifact_path='dist', max_processes=128,
+                    memory_limit_mb=2048, test_profiles={}, required_test_profiles=[], docker_build_command=[],
+                    agent_overrides={}, thumbnail_environment='development')
+E       KeyError: 'dev_command'
+
+backend/projects.py:139: KeyError
+=========================== short test summary info ============================
+ERROR verification/qa_hierarchy_probe.py::test_unknown_actual_role_rejected_without_calls
+ERROR verification/qa_hierarchy_probe.py::test_mutable_mode_input_returns_validation_error
+ERROR verification/qa_hierarchy_probe.py::test_configuration_generation_change_prevents_old_completion_promotion
+ERROR verification/qa_hierarchy_probe.py::test_cancelled_handoff_does_not_reacquire_completion
+ERROR verification/qa_hierarchy_probe.py::test_wrong_native_request_binding_cannot_complete
+ERROR verification/qa_hierarchy_probe.py::test_reviewer_prompt_tampering_cannot_complete
+ERROR verification/qa_hierarchy_probe.py::test_known_usage_survives_deleted_native_record_with_partial_coverage
+1 passed, 7 errors in 0.35s

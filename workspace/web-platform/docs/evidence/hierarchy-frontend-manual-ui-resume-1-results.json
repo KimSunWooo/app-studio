@@ -1,0 +1,27 @@
+{
+  "status": "FAIL",
+  "started_at": "2026-12-13T14:19:46.482183+00:00",
+  "finished_at": "2026-12-13T14:20:09.304796+00:00",
+  "duration_seconds": 22.823,
+  "app_id": "cbf4d4e0-2843-4163-b408-0658a17f82a7",
+  "mode": "MANUAL",
+  "phase": "direct-entry-guards",
+  "checks": [
+    "Actual counted Applications h1 confirms login reached the gallery",
+    "Real orchestration mode is shown; unverified hierarchy submit stays disabled"
+  ],
+  "page_errors": [],
+  "non_auth_mutations": [],
+  "screenshots": [
+    {
+      "path": "../docs/evidence/hierarchy-frontend-manual-ui-resume-1-overview-1440-light.png",
+      "sha256": "045fbff356bbc7b7f67e01c076dedbc4047f1da6f66d920f636fae1a2e39b3f5"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-manual-ui-resume-1-failure.png",
+      "sha256": "7690a3110a7cc2ca06003bcaac02a652b694e4aacd28f704ff922d1c5c28051e"
+    }
+  ],
+  "harness_sha256": "2df2678c15803c39a26a02a4ca65f00ac15fe5631ec7e167beceea29ad2bcd39",
+  "error": "TimeoutError: Locator.select_option: Timeout 20000ms exceeded.\nCall log:\n  - waiting for get_by_label(\"작업 방식\", exact=True)\n"
+}

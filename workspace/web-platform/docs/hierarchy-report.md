@@ -1,5 +1,9 @@
 # HIER 최종 구현 기록
 
+후속 검증 결과: **PARTIALLY_VERIFIED_NATIVE_BLOCKED**.
+[검증 보고서](hierarchy-validation-report.md)에서 3건 수정·독립226 PASS·실제API/UI와
+Native 실행 차단을 구분한다. 아래는9657527 구현 종료 당시의 미검증 기록이다.
+
 **IMPLEMENTED_PENDING_VERIFICATION — 2026-12-13. 검증 직전에 중단.**
 
 사용자 이번 범위는 소스 분석·설계·구현·테스트 코드·후속 계획까지다. 새 테스트·모델/native

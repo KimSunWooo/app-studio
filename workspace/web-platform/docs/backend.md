@@ -409,3 +409,27 @@ compileall and 52-route FastAPI import both pass, exit 0.
 The previously disclosed Starlette/httpx deprecation warning remains. Implementation
 is frozen after the final run pending QA's independent helper and prior boundary
 rechecks; developer tests do not label the independent feedback resolved in QA's report.
+
+## Hierarchy validation follow-up — 2026-12-13
+
+At source `96575279ded22821e3a72bcc458ddb1c101f1a07`, deferred hierarchy/usage/comparison
+tests **PASS: 62 passed, exit 0, 1.38s**. Full regression including the legacy CLI and
+autonomy QA probes **PASS: 187 passed, exit 0, 68.18s**, using explicitly approved
+host execution after restricted TestClient startup stalled (BLOCKED, timeout exit 124).
+No backend/test implementation changed. Commands, log hashes, API/operation references,
+source inventory and limits are recorded in
+[hierarchy-backend-validation.md](hierarchy-backend-validation.md).
+This developer result does not complete independent QA or actual native/model validation.
+
+## Hierarchy independent-QA rework round 1 — 2026-12-13
+
+HIER-QA-01/02/03 developer correction now checks current generation/mode/contract and
+master/child binding before completion adoption, preserves cancellation, demotes
+invalid completed parent/quality flags, and returns 422 for malformed related field
+types. Synthetic measured usage remains accountable. Developer target plus unchanged
+QA probes: **100 PASS, exit 0, 2.58s**. Full approved-host regression including legacy
+CLI/autonomy: **218 PASS, exit 0, 69.33s**. No native/model/production operation was
+performed by this developer. PM must restart the existing isolated backend to load
+the correction and obtain independent re-QA. API behavior, commands, source/log hashes
+and limits: [hierarchy-backend-validation.md](hierarchy-backend-validation.md),
+[fix1 evidence summary](evidence/hierarchy-backend-fix1-summary.json).

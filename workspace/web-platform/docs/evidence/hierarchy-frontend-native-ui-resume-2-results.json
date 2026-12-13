@@ -1,0 +1,131 @@
+{
+  "status": "PASS",
+  "started_at": "2026-12-13T14:21:24.931531+00:00",
+  "finished_at": "2026-12-13T14:21:31.705330+00:00",
+  "duration_seconds": 6.774,
+  "app_id": "d2bd67b2-a0c9-48d9-ad5b-a0a277118779",
+  "mode": "PROJECT_NATIVE",
+  "phase": "complete",
+  "checks": [
+    "Actual counted Applications h1 confirms login reached the gallery",
+    "Real orchestration mode is shown; unverified hierarchy submit stays disabled",
+    "Direct Studio entry points respect real mode/ownership",
+    "Settings reflect applied mode without automatically saving a recommendation",
+    "Six standard responsibilities and separate native registry policy remain readable",
+    "Real server grouping, unknowns, empty results and both exports share applied filters",
+    "Draft filters stay unapplied; actual mode/role/UTC dates/day filter and downloaded JSON/CSV match",
+    "Comparison planning is separate from unexecuted benchmark results",
+    "Light/dark 1440/390 panel overflow and basic keyboard focus",
+    "Real offline fetch failure is shown, without fabricated fallback results",
+    "Offline stale exports are disabled and a real online refresh recovers"
+  ],
+  "page_errors": [],
+  "non_auth_mutations": [],
+  "screenshots": [
+    {
+      "path": "../docs/evidence/hierarchy-frontend-native-ui-resume-2-overview-1440-light.png",
+      "sha256": "1f0f0aa5f5f135a6b74d0d43ace977f9fac295c939226b948427f24b6840ea12"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-native-ui-resume-2-usage-1440-light.png",
+      "sha256": "0ca98560c8ba1ef2ae8fe3792bf5953ddeef2c5327583a5f39d458bfe2835efd"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-native-ui-resume-2-usage-1440-dark.png",
+      "sha256": "1acdfcc82e4ea578c742b8ee53841f474cff077aba1d0665bc16534d19cf6085"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-native-ui-resume-2-usage-390-light.png",
+      "sha256": "53f136a09c7d83653727b0534f02cda81de9f3d854e370356f77897dabee08c3"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-native-ui-resume-2-usage-390-dark.png",
+      "sha256": "61024b7a94a34d4ffe7bd28137fed58f086c514c010c3a046a1901795f72abd4"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-native-ui-resume-2-offline-stale-disabled-exports.png",
+      "sha256": "3ea69263b98d13db4c5d0e651a2bb606bc14479b6c1928295ea7626dd07dc8db"
+    }
+  ],
+  "observations": [
+    {
+      "kind": "export",
+      "filter_set": "applied-phase-with-unapplied-draft",
+      "format": "json",
+      "filters": {
+        "app_id": "d2bd67b2-a0c9-48d9-ad5b-a0a277118779",
+        "group_by": "phase",
+        "since": null,
+        "until": null,
+        "mode": null,
+        "agent": null
+      },
+      "row_count": 2,
+      "download_bytes": 5567,
+      "sha256": "440e2eed8dcc8729b508d54c8b44275db6fac694063001f9f9eeb0bb6e3e5d91"
+    },
+    {
+      "kind": "export",
+      "filter_set": "applied-phase-with-unapplied-draft",
+      "format": "csv",
+      "filters": {
+        "app_id": "d2bd67b2-a0c9-48d9-ad5b-a0a277118779",
+        "group_by": "phase",
+        "since": null,
+        "until": null,
+        "mode": null,
+        "agent": null
+      },
+      "row_count": 2,
+      "download_bytes": 1176,
+      "sha256": "a705e429d3678d368c5a13cd4b9fd6d9ca203ec7bb64d1b0ee94dd3ba697c742"
+    },
+    {
+      "kind": "export",
+      "filter_set": "applied-mode-agent-utc-date-day",
+      "format": "json",
+      "filters": {
+        "app_id": "d2bd67b2-a0c9-48d9-ad5b-a0a277118779",
+        "group_by": "day",
+        "since": "2000-01-01",
+        "until": "2000-01-02",
+        "mode": "PROJECT_NATIVE",
+        "agent": "orchestrator"
+      },
+      "row_count": 0,
+      "download_bytes": 1979,
+      "sha256": "14b17b72176adb33b25a1bdd70d90061462e69df89f8f4199a572e57439c1c4c"
+    },
+    {
+      "kind": "export",
+      "filter_set": "applied-mode-agent-utc-date-day",
+      "format": "csv",
+      "filters": {
+        "app_id": "d2bd67b2-a0c9-48d9-ad5b-a0a277118779",
+        "group_by": "day",
+        "since": "2000-01-01",
+        "until": "2000-01-02",
+        "mode": "PROJECT_NATIVE",
+        "agent": "orchestrator"
+      },
+      "row_count": 0,
+      "download_bytes": 8,
+      "sha256": "7703741f562b3f2c276fc35a9aba6f2de114df21e80f56ebf257cdb5ea03115c"
+    },
+    {
+      "kind": "filtered-empty-result",
+      "filters": {
+        "app_id": "d2bd67b2-a0c9-48d9-ad5b-a0a277118779",
+        "group_by": "day",
+        "since": "2000-01-01",
+        "until": "2000-01-02",
+        "mode": "PROJECT_NATIVE",
+        "agent": "orchestrator"
+      },
+      "row_count": 0,
+      "model_calls": null
+    }
+  ],
+  "exit_code": 0,
+  "harness_sha256": "5b9261b62509b77b4e3225e5c4f58e5e4a712f45195fcfdd9b4352925d6b3148"
+}

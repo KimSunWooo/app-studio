@@ -9,7 +9,7 @@
   ],
   "name": "App Studio Web Platform",
   "purpose": "Existing CLI control plane with persistent local web development workspaces",
-  "web_milestone": "HIER-M0–M5 implementation authored; HIER-M6 execution/independent verification intentionally deferred",
+  "web_milestone": "HIER-M6 local tests/API/UI/independent QA passed after round1; native E2E and four-arm model execution blocked",
   "authorization": {
     "source": "2026-12-13 user implementation request sections 3,8,10,14",
     "scope": "local web frontend/backend implementation and isolated verification; no production changes, push, account changes or paid API",
@@ -55,19 +55,29 @@
       "source": "Follow-up user message: 깃허브 커밋 및 푸시",
       "scope": "Commit and push current App Studio hierarchy implementation snapshot to existing origin/main; no merge, deployment, Portfolio writes or execution verification.",
       "supersedes": "Earlier hierarchy task restriction on commit/push only; NOT TESTED status and other restrictions remain."
+    },
+    "hierarchy_verification": {
+      "approved": true,
+      "source": "User: 계층형 오케스트레이션 검증 진행",
+      "scope": "Local unit/regression/typecheck/build, isolated API/UI/process/recovery checks, necessary scoped fixes and independent QA. Original Portfolio remains read-only; no production, paid API, remote infrastructure or new main-repository Git publication."
+    },
+    "hierarchy_verification_git_publication": {
+      "approved": true,
+      "source": "User follow-up after validation briefing: 깃허브 커밋 및 푸시",
+      "scope": "Commit and push the verified hierarchy corrections, regression tests, validation harnesses and evidence to existing origin/main. Preserve PARTIALLY_VERIFIED_NATIVE_BLOCKED; no deployment or native execution."
     }
   },
-  "web_status": "IMPLEMENTED_PENDING_VERIFICATION",
+  "web_status": "PARTIALLY_VERIFIED_NATIVE_BLOCKED",
   "legacy_stage_applicable": false,
   "verification": {
     "core_scenarios": "A–E PASS within isolated fixture scope",
-    "independent_qa": "Current HIER: NOT TESTED; final independent implementation QA expressly deferred. Historical AUTO report retained separately.",
+    "independent_qa": "PASS_LOCAL_SCOPED after rework round1; original QA01/02 High and QA03 Medium resolved. Actual native E2E remains BLOCKED.",
     "full_scope": "Incomplete remaining features; no production release acceptance",
     "report": "docs/integration.md",
-    "final_report": "docs/hierarchy-report.md",
-    "regression": "Current HIER: NOT TESTED by user scope. Previous AUTO 125-pass evidence remains historical in verification.autonomy.",
+    "final_report": "docs/hierarchy-validation-report.md",
+    "regression": "Round1 developer100 target/218 full PASS exit0; independent8 probes/226 full PASS exit0; final QA source hashes match.",
     "git_boundary": "Completed independent probe artifacts plus final actual API/browser PASS",
-    "commit_readiness": "User explicitly authorized committing/pushing the IMPLEMENTED_PENDING_VERIFICATION snapshot. Tests and independent QA remain NOT TESTED; publication does not imply runtime acceptance.",
+    "commit_readiness": "Final independent226 PASS source hashes match; user explicitly authorized publishing this corrections/evidence snapshot. Native E2E and real comparison remain BLOCKED/NOT TESTED.",
     "autonomy": {
       "status": "PASS_LOCAL_SCOPED",
       "maintenance": "7 tests PASS exit 0",
@@ -91,23 +101,32 @@
     },
     "pre_auto_final_report": "docs/FINAL-REPORT.md",
     "hierarchy": {
-      "status": "IMPLEMENTED_PENDING_VERIFICATION",
-      "tests": "NOT TESTED",
-      "frontend_typecheck_build_browser": "NOT TESTED",
-      "native_models_benchmark": "NOT TESTED",
-      "independent_qa": "NOT TESTED",
+      "status": "PARTIALLY_VERIFIED_NATIVE_BLOCKED",
+      "tests": "Developer target100/full218 PASS exit0; independent probes8/full226 PASS exit0",
+      "frontend_typecheck_build_browser": "Typecheck/build PASS; native/manual UI each11 checks PASS; device/full accessibility NOT TESTED",
+      "native_models_benchmark": "BLOCKED before native job submission: 3 same-user process cwd observations UNKNOWN. Four independent fixtures prepared and verified; real model benchmarks NOT TESTED.",
+      "independent_qa": "PASS_LOCAL_SCOPED after round1; three reproduced defects fixed and verified; native E2E BLOCKED",
       "static_only": "Source AST/JSON and git diff whitespace; not runtime verification",
-      "report": "docs/hierarchy-report.md",
+      "report": "docs/hierarchy-validation-report.md",
       "plan": "docs/hierarchy-verification.md",
       "static_evidence": "docs/evidence/hierarchy-static.json",
-      "next": "Execute the deferred offline tests/regression and FE checks only in an authorized verification session; real native/model comparison requires isolated fixtures and pinned host grants."
+      "next": "Resolve native process ownership with demonstrable isolation/host observation. Preserve policy; inspect recorded blocked task before any retry. Do not rerun passed checks absent a new source or environment change.",
+      "developer_tests": "Target62/full187 PASS on 9657527; does not cover forthcoming fixes",
+      "rework_round": 1,
+      "cleanup": "PASS: private app8 execution permissions revoked, watch/models disabled, activejobs0, ports19765/14000 released"
     }
   },
   "blockers": [
     {
-      "id": "HIER-VERIFY-DEFERRED",
+      "id": "HIER-NATIVE-OWNERSHIP",
+      "status": "BLOCKED",
+      "reason": "Actual disposable native handoff stopped before job submission: fresh host observer cannot inspect cwd of 3 same-user processes. Gate was not relaxed.",
+      "evidence": "docs/evidence/hierarchy-native-observed.json"
+    },
+    {
+      "id": "HIER-FOUR-ARM-LIVE",
       "status": "NOT TESTED",
-      "reason": "User explicitly requires stopping before tests, model/native benchmark execution and final independent QA."
+      "reason": "Independent fixture preparation passed; actual four-arm model execution, common quality evidence and comparable observed controls remain unmeasured."
     }
   ],
   "resolved_findings": [
@@ -165,6 +184,33 @@
         "docs/autonomy-followup.md",
         "docs/autonomy-qa.md",
         "docs/evidence/autonomy-resume-results.json"
+      ]
+    },
+    {
+      "id": "HIER-QA-01",
+      "scope": "Old generation completion promotion blocked",
+      "observed_status": "PASS_LOCAL_SCOPED_ROUND1",
+      "evidence": [
+        "docs/hierarchy-qa.md",
+        "docs/evidence/hierarchy-qa-fix1-summary.json"
+      ]
+    },
+    {
+      "id": "HIER-QA-02",
+      "scope": "Cancelled handoff cannot reacquire completion",
+      "observed_status": "PASS_LOCAL_SCOPED_ROUND1",
+      "evidence": [
+        "docs/hierarchy-qa.md",
+        "docs/evidence/hierarchy-qa-fix1-summary.json"
+      ]
+    },
+    {
+      "id": "HIER-QA-03",
+      "scope": "Malformed mode and related fields return422",
+      "observed_status": "PASS_LOCAL_SCOPED_ROUND1",
+      "evidence": [
+        "docs/hierarchy-qa.md",
+        "docs/evidence/hierarchy-qa-fix1-summary.json"
       ]
     }
   ],

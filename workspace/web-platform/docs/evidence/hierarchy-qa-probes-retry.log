@@ -1,0 +1,69 @@
+.FFF....                                                                 [100%]
+=================================== FAILURES ===================================
+_______________ test_mutable_mode_input_returns_validation_error _______________
+
+isolated = (<backend.hierarchy.Hierarchy object at 0x7e3db076a7b0>, {'id': 'qa-project', 'path': '/tmp/pytest-of-sw/pytest-0/test...-of-sw/pytest-0/test_mutable_mode_input_return0/native'), [], <function isolated.<locals>.configure at 0x7e3daf77cfe0>)
+
+    def test_mutable_mode_input_returns_validation_error(isolated):
+        service, app, root, calls, configure = isolated
+        with pytest.raises(HTTPException) as error:
+>           service.configure(app, dict(version=1, mode=[], role_mapping={}, confirmed=True))
+
+verification/qa_hierarchy_probe.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <backend.hierarchy.Hierarchy object at 0x7e3db076a7b0>
+app = {'id': 'qa-project', 'path': '/tmp/pytest-of-sw/pytest-0/test_mutable_mode_input_return0/native', 'archived': False, 'settings': {'dev_command': [], 'build_command': [], 'test_command': [], 'port': None, ...}}
+payload = {'version': 1, 'mode': [], 'role_mapping': {}, 'confirmed': True}
+
+    def configure(self, app, payload):
+        if set(payload) - {'version', 'mode', 'adapter_id', 'role_mapping', 'confirmed', 'contract_digest'} or payload.get('confirmed') is not True:
+            fail('Explicit confirmation and supported orchestration fields required', 422)
+        old = self.config(app)
+        if payload.get('version') != old['version']:
+            fail('Orchestration configuration version changed', 409)
+        if self.runner.busy(app['id']) or any(t['status'] in ACTIVE for t in self.tasks(app['id'])):
+            fail('Execution ownership must be released before changing modes', 409)
+        mode = payload.get('mode')
+        mapping = payload.get('role_mapping', {})
+>       if mode not in MODES or not isinstance(mapping, dict) or set(mapping) - set(DEFAULT_MAPPING) or any(not isinstance(v, str) for v in mapping.values()):
+           ^^^^^^^^^^^^^^^^^
+E       TypeError: unhashable type: 'list'
+
+backend/hierarchy.py:121: TypeError
+____ test_configuration_generation_change_prevents_old_completion_promotion ____
+
+isolated = (<backend.hierarchy.Hierarchy object at 0x7e3daf759af0>, {'id': 'qa-project', 'path': '/tmp/pytest-of-sw/pytest-0/test...-of-sw/pytest-0/test_configuration_generation_0/native'), [], <function isolated.<locals>.configure at 0x7e3daee04c20>)
+
+    def test_configuration_generation_change_prevents_old_completion_promotion(isolated):
+        service, app, root, calls, configure = isolated
+        child = task(service, app)
+        assert child['status'] == 'BLOCKED'
+        configure()  # Explicitly creates generation 2; original child is generation 1.
+        saved_native_completion(root, child)
+        result = asyncio.run(service.action(app, child['id'], 'sync'))
+>       assert result['status'] in {'STALE', 'CONFLICT'}, result
+E       AssertionError: {'id': '8fe9448e-1af6-47a3-9a40-e67d4c6f69de', 'app_id': 'qa-project', 'parent_task_id': None, 'child_task_id': None, ...}
+E       assert 'COMPLETED' in {'CONFLICT', 'STALE'}
+
+verification/qa_hierarchy_probe.py:73: AssertionError
+_____________ test_cancelled_handoff_does_not_reacquire_completion _____________
+
+isolated = (<backend.hierarchy.Hierarchy object at 0x7e3daf787050>, {'id': 'qa-project', 'path': '/tmp/pytest-of-sw/pytest-0/test...-of-sw/pytest-0/test_cancelled_handoff_does_no0/native'), [], <function isolated.<locals>.configure at 0x7e3daee05300>)
+
+    def test_cancelled_handoff_does_not_reacquire_completion(isolated):
+        service, app, root, calls, configure = isolated
+        child = task(service, app)
+        asyncio.run(service.action(app, child['id'], 'cancel'))
+        saved_native_completion(root, child)
+        result = asyncio.run(service.action(app, child['id'], 'sync'))
+>       assert result['status'] != 'COMPLETED', result
+E       AssertionError: {'id': '2ac2b588-8aec-44b3-a6aa-77b9a1d2378f', 'app_id': 'qa-project', 'parent_task_id': None, 'child_task_id': None, ...}
+E       assert 'COMPLETED' != 'COMPLETED'
+
+verification/qa_hierarchy_probe.py:84: AssertionError
+=========================== short test summary info ============================
+FAILED verification/qa_hierarchy_probe.py::test_mutable_mode_input_returns_validation_error
+FAILED verification/qa_hierarchy_probe.py::test_configuration_generation_change_prevents_old_completion_promotion
+FAILED verification/qa_hierarchy_probe.py::test_cancelled_handoff_does_not_reacquire_completion
+3 failed, 5 passed in 0.45s

@@ -36,6 +36,33 @@ class Hierarchy:
         task['updated_at'] = now()
         return self.store.put('hierarchy_tasks', self.runner.clean(task, task['app_id']))
 
+    def current_binding(self, app, task):
+        config = self.config(app)
+        return (config['mode'] == task.get('mode') == 'PROJECT_NATIVE'
+                and task.get('config_version') == config['version']
+                and task.get('contract_digest') == config['contract_digest']
+                and task.get('adapter_id', config['adapter_id']) == config['adapter_id'])
+
+    def parent_binding(self, app, task):
+        if not task.get('parent_task_id'):
+            return True
+        master = self.task(app, task['parent_task_id'])
+        return (master.get('execution_owner') == 'studio_master' and self.current_binding(app, master)
+                and not master.get('cancel_requested_at') and master['status'] != 'CANCELLED'
+                and task['id'] in master.get('child_task_ids', []) and not set(task['scope']) - set(master['scope'])
+                and all(task.get(key) == master.get(key) for key in ('base_sha', 'source_fingerprint', 'config_version', 'contract_digest')))
+
+    def invalidate_completion(self, task):
+        """Quality is task-bound; immutable usage observations remain accountable."""
+        verification = dict(task.get('verification', {}))
+        reason = task.get('stop_reason') or 'Task is not currently completed'
+        verification.update(status=task['status'], complete=False,
+                            partial_reasons=list(dict.fromkeys(verification.get('partial_reasons', []) + [reason])))
+        task['verification'] = verification
+        task.pop('completed_at', None)
+        for row in task.get('usage', []):
+            row.update(verification_status=task['status'], quality_verification_status=task['status'], review_status=None)
+
     def roles(self, app, config=None):
         config = config or self.config(app)
         if config['mode'] == 'PROJECT_NATIVE':
@@ -109,17 +136,21 @@ class Hierarchy:
                     execution_availability='BLOCKED' if not self.trusted_execution.get('enabled') or conflicts else 'NOT_TESTED')
 
     def configure(self, app, payload):
-        if set(payload) - {'version', 'mode', 'adapter_id', 'role_mapping', 'confirmed', 'contract_digest'} or payload.get('confirmed') is not True:
+        if not isinstance(payload, dict) or set(payload) - {'version', 'mode', 'adapter_id', 'role_mapping', 'confirmed', 'contract_digest'} or payload.get('confirmed') is not True:
             fail('Explicit confirmation and supported orchestration fields required', 422)
+        mode = payload.get('mode')
+        mapping = payload.get('role_mapping', {})
+        if (type(payload.get('version')) is not int or payload['version'] < 0
+                or not isinstance(mode, str) or mode not in MODES
+                or not isinstance(mapping, dict) or set(mapping) - set(DEFAULT_MAPPING)
+                or any(not isinstance(v, str) for v in mapping.values())
+                or any(payload.get(k) is not None and not isinstance(payload[k], str) for k in ('adapter_id', 'contract_digest'))):
+            fail('Invalid configuration version, mode, adapter, contract or role mapping', 422)
         old = self.config(app)
         if payload.get('version') != old['version']:
             fail('Orchestration configuration version changed', 409)
         if self.runner.busy(app['id']) or any(t['status'] in ACTIVE for t in self.tasks(app['id'])):
             fail('Execution ownership must be released before changing modes', 409)
-        mode = payload.get('mode')
-        mapping = payload.get('role_mapping', {})
-        if mode not in MODES or not isinstance(mapping, dict) or set(mapping) - set(DEFAULT_MAPPING) or any(not isinstance(v, str) for v in mapping.values()):
-            fail('Invalid mode or role mapping', 422)
         detected = self.registry.detect(app['path'])
         adapter_id, contract = None, None
         if mode == 'PROJECT_NATIVE':
@@ -148,8 +179,13 @@ class Hierarchy:
         return self.runner.clean(result, app['id'])
 
     def plan(self, app, payload):
-        if not isinstance(payload.get('goal'), str) or not 1 <= len(payload['goal'].strip()) <= 16000:
+        if not isinstance(payload, dict) or not isinstance(payload.get('goal'), str) or not 1 <= len(payload['goal'].strip()) <= 16000:
             fail('A bounded goal is required', 422)
+        scope = payload.get('expected_paths', [])
+        if not isinstance(scope, list) or len(scope) > 64 or any(not isinstance(path, str) for path in scope):
+            fail('Expected paths must be a bounded list of file path strings', 422)
+        if any(payload.get(k) is not None and not isinstance(payload[k], str) for k in ('workflow', 'difficulty', 'parent_task_id')):
+            fail('Workflow, difficulty and parent task must be strings', 422)
         config = self.config(app)
         native = config['mode'] == 'PROJECT_NATIVE'
         adapter = self.registry.get(config['adapter_id']) if native else None
@@ -242,7 +278,7 @@ class Hierarchy:
         return adapter
 
     def submit(self, app, payload):
-        if payload.get('confirmed') is not True:
+        if not isinstance(payload, dict) or payload.get('confirmed') is not True:
             fail('Native handoff requires explicit confirmation', 422)
         prepared = self.plan(app, payload)
         if prepared['mode'] != 'PROJECT_NATIVE':
@@ -264,7 +300,7 @@ class Hierarchy:
         git = git_info(app['path'])
         task_id = uid()
         task = dict(id=task_id, app_id=app['id'], parent_task_id=parent, child_task_id=None,
-                    mode=config['mode'], execution_owner='project_native', scope=scope, goal=payload['goal'], status='BLOCKED',
+                    mode=config['mode'], adapter_id=config['adapter_id'], execution_owner='project_native', scope=scope, goal=payload['goal'], status='BLOCKED',
                     native_task_id='studio-' + task_id, job_id=None, base_sha=git['log'][0]['hash'] if git['log'] else None,
                     source_fingerprint=source_fingerprint(app), contract_digest=config['contract_digest'], config_version=config['version'],
                     checkpoint={'step': 'prepared', 'process_ended': True}, evidence=[], verification={'status': 'NOT_TESTED'},
@@ -290,7 +326,7 @@ class Hierarchy:
 
     def reserve_master(self, app, goal, scope, base_binding):
         """Reserve a Studio DAG envelope only; no model, native file, or process writes."""
-        if not isinstance(goal, str) or not goal.strip() or len(goal) > 16000 or not isinstance(scope, list) or not scope or len(scope) > 64:
+        if not isinstance(goal, str) or not goal.strip() or len(goal) > 16000 or not isinstance(scope, list) or not scope or len(scope) > 64 or any(not isinstance(path, str) for path in scope):
             fail('Master requires a bounded goal and exact file scope', 422)
         for path in scope:
             parts(path)
@@ -301,7 +337,7 @@ class Hierarchy:
         if not head or not fingerprint or not isinstance(base_binding, dict) or base_binding.get('base_sha') != head or base_binding.get('source_fingerprint') != fingerprint:
             fail('Master reservation requires the exact current source binding', 409)
         task = dict(id=uid(), app_id=app['id'], parent_task_id=None, child_task_id=None, child_task_ids=[],
-                    mode=config['mode'], execution_owner='studio_master', scope=scope, goal=goal, status='PLANNED',
+                    mode=config['mode'], adapter_id=config['adapter_id'], execution_owner='studio_master', scope=scope, goal=goal, status='PLANNED',
                     native_task_id=None, job_id=None, base_sha=head, source_fingerprint=fingerprint,
                     contract_digest=config['contract_digest'], config_version=config['version'],
                     checkpoint={'step': 'master_reserved', 'process_ended': True}, evidence=[], verification={'status': 'NOT_TESTED'},
@@ -355,14 +391,28 @@ class Hierarchy:
 
     async def action(self, app, task_id, action):
         task = self.task(app, task_id)
+        if action in ('sync', 'resume') and task.get('execution_owner') != 'project_native':
+            fail('Only native child tasks support sync/resume', 409)
         if action == 'cancel':
             job = self.store.get('jobs', task.get('job_id')) if task.get('job_id') else None
             if job and job.get('hierarchy_task_id') == task['id'] and job['status'] in {'queued', 'running'}:
                 await self.runner.cancel(job)
             never_submitted = not task.get('job_id') and task['checkpoint']['step'] == 'prepared'
             task.update(status='CANCELLED' if never_submitted else 'NEEDS_REVIEW',
+                        cancel_requested_at=task.get('cancel_requested_at') or now(),
                         stop_reason='Prepared handoff cancelled before execution' if never_submitted else 'Owned Studio process stopped only; native child/lease cancellation is UNSUPPORTED')
         elif action == 'sync':
+            # Cancelled consent and old generations cannot adopt newly saved completion.
+            if task['status'] == 'CANCELLED' or task.get('cancel_requested_at') or not self.current_binding(app, task):
+                if task['status'] != 'CANCELLED' and task.get('cancel_requested_at'):
+                    task.update(status='NEEDS_REVIEW', stop_reason='Cancelled handoff requires explicit operator review; completion adoption is blocked')
+                elif task['status'] != 'CANCELLED':
+                    task.update(status='STALE', stop_reason='Native mode, configuration generation or contract approval changed')
+                self.invalidate_completion(task)
+                saved = self.save(task)
+                if saved.get('parent_task_id'):
+                    self.reconcile_master(app, saved)
+                return saved
             adapter = self.registry.get(self.config(app)['adapter_id'])
             try:
                 result = adapter.collect_result(app['path'], task)
@@ -378,7 +428,9 @@ class Hierarchy:
                 def outside_scope(path):
                     return path not in task['scope'] and not any(path == p or path.startswith(p + '/') for p in metadata)
                 changes = [p for p in set(hashes) | set(baseline or {}) if outside_scope(p) and hashes.get(p) != (baseline or {}).get(p)]
-                if truncated or baseline is None or changes:
+                if not self.parent_binding(app, task):
+                    task.update(status='CONFLICT', stop_reason='Master/child task binding or approval changed')
+                elif truncated or baseline is None or changes:
                     task.update(status='CONFLICT', stop_reason='Unverifiable or out-of-scope source delta', conflicts=task['conflicts'] + changes[:64])
                 elif detected['contract_digest'] != task['contract_digest'] or head != task['base_sha']:
                     task.update(status='STALE', stop_reason='Source SHA or native contract changed')
@@ -405,6 +457,8 @@ class Hierarchy:
                 task.update(status='CONFLICT', stop_reason='Native record/evidence unavailable or unsafe', usage=prior,
                             usage_coverage=dict(status='PARTIAL', unknown=1, basis='Native saved record unavailable; prior observations retained'))
         elif action == 'resume':
+            if task['status'] == 'CANCELLED' or task.get('cancel_requested_at'):
+                fail('Cancelled handoff cannot resume; create a newly approved task', 409)
             self.execution_guard(app, task)
             previous = self.store.get('jobs', task['job_id']) if task.get('job_id') else None
             if self.runner.busy(app['id']) or (previous and previous['status'] in {'queued', 'running'}):
@@ -419,8 +473,10 @@ class Hierarchy:
             task.update(job_id=job['id'], previous_job_id=previous_job, status='QUEUED')
         else:
             fail('Unsupported task action', 422)
+        if task['status'] != 'COMPLETED':
+            self.invalidate_completion(task)
         saved = self.save(task)
-        if action == 'sync' and saved.get('parent_task_id'):
+        if action in ('sync', 'cancel') and saved.get('parent_task_id'):
             self.reconcile_master(app, saved)
         return saved
 
@@ -428,18 +484,26 @@ class Hierarchy:
         """Reflect child evidence only; parent envelopes create no jobs or usage."""
         master = self.task(app, child['parent_task_id'])
         if master.get('execution_owner') != 'studio_master' or child['id'] not in master.get('child_task_ids', []):
+            if master.get('execution_owner') == 'studio_master':
+                master.update(status='CONFLICT', stop_reason='Master/child ownership relation changed')
+                self.invalidate_completion(master)
+                self.save(master)
             fail('Master/child ownership relation changed', 409)
         children = [self.task(app, task_id) for task_id in master['child_task_ids']]
-        bindings = all(c.get('parent_task_id') == master['id'] and c['base_sha'] == master['base_sha']
+        bindings = all(c.get('execution_owner') == 'project_native' and c.get('parent_task_id') == master['id'] and c['base_sha'] == master['base_sha']
+                       and c['source_fingerprint'] == master['source_fingerprint']
+                       and self.current_binding(app, c) and not c.get('cancel_requested_at')
                        and c['config_version'] == master['config_version'] and c['contract_digest'] == master['contract_digest'] for c in children)
         coverage = {p for c in children for p in c['scope']} == set(master['scope'])
-        complete = bool(children) and bindings and coverage and all(c['status'] == 'COMPLETED' and c.get('verification', {}).get('complete')
+        complete = bool(children) and self.current_binding(app, master) and not master.get('cancel_requested_at') and bindings and coverage and all(c['status'] == 'COMPLETED' and c.get('verification', {}).get('complete')
                         and c['verification']['status'] == 'PASS' for c in children)
-        master.update(status='COMPLETED' if complete else 'NEEDS_REVIEW',
+        master.update(status='COMPLETED' if complete else 'CANCELLED' if master['status'] == 'CANCELLED' else 'NEEDS_REVIEW',
                       stop_reason=None if complete else 'Native children are partial, unverified, stale, or do not cover the master scope',
                       verification=dict(status='PASS' if complete else 'NEEDS_REVIEW', complete=complete,
                                         children=[dict(id=c['id'], status=c['status'], verification=c.get('verification', {}).get('status')) for c in children]),
                       checkpoint={**master['checkpoint'], 'step': 'children_synced', 'process_ended': True})
+        if not complete:
+            self.invalidate_completion(master)
         return self.save(master)
 
     def job_finished(self, app, job):

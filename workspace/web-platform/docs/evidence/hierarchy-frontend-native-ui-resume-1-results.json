@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "started_at": "2026-12-13T14:19:31.117029+00:00",
+  "finished_at": "2026-12-13T14:19:38.028460+00:00",
+  "duration_seconds": 6.911,
+  "app_id": "d2bd67b2-a0c9-48d9-ad5b-a0a277118779",
+  "mode": "PROJECT_NATIVE",
+  "phase": "complete",
+  "checks": [
+    "Actual counted Applications h1 confirms login reached the gallery",
+    "Real orchestration mode is shown; unverified hierarchy submit stays disabled",
+    "Direct Studio entry points respect real mode/ownership",
+    "Settings reflect applied mode without automatically saving a recommendation",
+    "Six standard responsibilities and separate native registry policy remain readable",
+    "Real server grouping, unknowns, empty results and both exports share applied filters",
+    "Comparison planning is separate from unexecuted benchmark results",
+    "Light/dark 1440/390 panel overflow and basic keyboard focus",
+    "Real offline fetch failure is shown, without fabricated fallback results"
+  ],
+  "page_errors": [],
+  "non_auth_mutations": [],
+  "screenshots": [
+    {
+      "path": "../docs/evidence/hierarchy-frontend-native-ui-resume-1-overview-1440-light.png",
+      "sha256": "5f35f394829b16905da52fa7579b86259dd14d5d1f4306e2daea8f320b280a5b"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-native-ui-resume-1-usage-1440-light.png",
+      "sha256": "f48e06b92d7d8301e275823dd6c5f8cb23c5114c8c192c2b0b806c2be7cd3baf"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-native-ui-resume-1-usage-1440-dark.png",
+      "sha256": "648a8c3ba99eeda203936438b638ddcda56b968a15f21bcb03ad14fa296d8a70"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-native-ui-resume-1-usage-390-light.png",
+      "sha256": "095e889f8c7703a4aafeacfc0a76fed57aa381fcf8c43ba82ec2118ca83f59b7"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-native-ui-resume-1-usage-390-dark.png",
+      "sha256": "620a1f11fa8f25f10e88d7d1cc78c9b691fcf34b2d7761a0c2bec4dc0499dbe0"
+    }
+  ],
+  "harness_sha256": "2df2678c15803c39a26a02a4ca65f00ac15fe5631ec7e167beceea29ad2bcd39"
+}

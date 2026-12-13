@@ -1,0 +1,43 @@
+{
+  "status": "PASS_DEVELOPER_LOCAL_SCOPED",
+  "at": "2026-12-13T14:30:20.427042+00:00",
+  "source_inventory_sha256": "9ac8c5e80af3f0c519c9d1a3c322b6ec9a54ede24edba38dfddc85f56a68c35b",
+  "changed_source_files": [
+    "backend/adapters.py",
+    "backend/hierarchy.py",
+    "tests/test_backend.py",
+    "tests/test_hierarchy.py"
+  ],
+  "qa_probe_unchanged": true,
+  "target": {
+    "status": "PASS",
+    "exit_code": 0,
+    "pytest_result": "100 passed, 1 warning in 2.58s",
+    "wall_seconds": 2.7740264049999723,
+    "source_stable": true
+  },
+  "regression": {
+    "status": "PASS",
+    "exit_code": 0,
+    "pytest_result": "218 passed, 2 warnings",
+    "pytest_seconds": 69.33,
+    "source_stable": true
+  },
+  "independent_reqa": "NOT TESTED by developer; PM must delegate",
+  "native_models": "NOT TESTED by developer; synthetic test records only",
+  "product_servers": "No service started/stopped by developer; PM restart needed for changed modules",
+  "whitespace_check": {
+    "status": "PASS",
+    "command": "git diff --check -- backend tests docs/backend.md docs/hierarchy-backend-validation.md",
+    "exit_code": 0
+  },
+  "evidence_sha256": {
+    "docs/evidence/hierarchy-backend-fix1-target.json": "aac64fe56c4c555d036552d101db8318305f7db52be14a617ec339e6ea7ee1ac",
+    "docs/evidence/hierarchy-backend-fix1-target.log": "d2842ef2c1a93b19b2f7d0f1b05802b9240ad557133e1aee5d464ae0051b3e94",
+    "docs/evidence/hierarchy-backend-fix1-regression-host.json": "a5079b56dad621716144d1885a66996c1fd59d12e08082600aaec6749ba79646",
+    "docs/evidence/hierarchy-backend-fix1-regression-host.log": "f8d10673a06f4503f0e14aefe62acc9612298752511152651a72bcd6634d01f7",
+    "docs/evidence/hierarchy-backend-fix1-source-before.json": "73010e22e24a1516a3ceaf0e139e78addacb7e35968ae93288692c78d81a2ae2",
+    "docs/evidence/hierarchy-backend-fix1-source-final.json": "be7dda2c09a50e4c03685a8a0d7af31bc61041186dcd8ad66dabe20755e17a65",
+    "docs/hierarchy-backend-validation.md": "8789b809a4affa91e0f059752cc10e4fa3a5a777d15ab99731e4cd69c919e7ea"
+  }
+}

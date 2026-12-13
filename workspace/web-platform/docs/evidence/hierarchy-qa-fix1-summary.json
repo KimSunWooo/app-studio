@@ -1,0 +1,185 @@
+{
+  "recorded_at_utc": "2026-12-13T15:03:02.290854+00:00",
+  "status": "PASS_LOCAL_SCOPED",
+  "overall": "PARTIALLY_VERIFIED",
+  "release_acceptance": "BLOCKED_UNVERIFIED_REQUIRED_SCOPE",
+  "automatic_rework_round": 1,
+  "max_automatic_rework_rounds": 2,
+  "implementation_changed_by_qa": false,
+  "qa_probe_requirements_relaxed": false,
+  "product_native_or_model_execution_by_qa": false,
+  "findings": [
+    {
+      "id": "HIER-QA-01",
+      "original_severity": "High",
+      "status": "PASS",
+      "resolution": "reproduction blocked"
+    },
+    {
+      "id": "HIER-QA-02",
+      "original_severity": "High",
+      "status": "PASS",
+      "resolution": "reproduction blocked"
+    },
+    {
+      "id": "HIER-QA-03",
+      "original_severity": "Medium",
+      "status": "PASS",
+      "resolution": "HTTP422 validation"
+    }
+  ],
+  "independent_probe": {
+    "status": "PASS",
+    "exit_code": 0,
+    "passed": 8,
+    "pytest_elapsed_seconds": 0.37,
+    "wrapper_elapsed_seconds": 0.604,
+    "meta": "docs/evidence/hierarchy-qa-fix1-probes.json"
+  },
+  "independent_full": {
+    "status": "PASS",
+    "exit_code": 0,
+    "passed": 226,
+    "warnings": 2,
+    "pytest_elapsed_seconds": 70.04,
+    "meta": "docs/evidence/hierarchy-qa-fix1-regression-host.json"
+  },
+  "source_hashes_stable": true,
+  "source_hashes_final": {
+    "backend/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend/adapters.py": "62c4adb7799851fc79693421f55dd3e5e4a034c4b002dd142e56b381807db7ac",
+    "backend/autonomy.py": "8b88987ba5fae579117df1d0cce19030fe779e5ddb597b8ef4e66234aec694c4",
+    "backend/comparisons.py": "30da6805aca5e652e19b08bef4dbf4800fd113c54579711a308b9041d944e2fb",
+    "backend/execution.py": "32cc1641bc825859285748eca9ca2866cbc52bcdf0cc19ef4431e68d2c265b8f",
+    "backend/git_boundary.py": "23fcf420ebd702c9ac306f4976fccccb1a3f71f532a721eb1e0e0adfa5c3eea6",
+    "backend/hierarchy.py": "5d0a1cf74ed8a3ae9929b8abb0d4918eb79bd557c2d8762c13eccb3033700bdd",
+    "backend/images.py": "6cef6995ba6e5b1a51537e6d4b236bab9024b73187fc25fb0b1119d69e2a24c3",
+    "backend/main.py": "e2078d635aacf0625d2ade3fe6805bd506d4f1554c2391a47e6e60b2750d2735",
+    "backend/metrics.py": "5d6e42a683572248d4eb0b407aa24513cfeb44011388e569cc45b6c72eed73b5",
+    "backend/projects.py": "867c7cf93cd9f0f7226b35d08a9cd1f57545e0a3aa393c3cd8caa0d9a49cb8e1",
+    "backend/runner.py": "7822cf62774520573797eb8312057dc49993af88d8b9af000f1bc84a9ea18d1b",
+    "backend/security.py": "f8592b1466e6efda7ac00e6998093f71790045e828ed3678df7662decae1b706",
+    "backend/store.py": "5ab1423574574dae31b50fbf5a953823c8f5f73336bb4aa8a122aaac4efb6e2e",
+    "backend/usage_ledger.py": "5bb31c94f8b0550051376f8b83f9437eaf6566621e415c34af247a1133b3b049",
+    "tests/fixtures/hierarchy/native-profile/.codex/agents/architect.toml": "e29015a4ba3a818a4dccf9f57d9dd0e7c5899f57da4126ba9816efe8f2a9a116",
+    "tests/fixtures/hierarchy/native-profile/.codex/agents/backend-reviewer.toml": "aac9dc64a3446d805c60aa20019ba9065d9ef367ee879a2e53be58de45be7e38",
+    "tests/fixtures/hierarchy/native-profile/.codex/agents/developer.toml": "e9586c3b70e02b22c4f30f939813a57a1b83fe350e223841079b3c16776ade83",
+    "tests/fixtures/hierarchy/native-profile/.codex/agents/inspector.toml": "712c030ae9f05c4c6d9afcea88f84bbec42e74fdb229ea32a8cfe6e3610f4c50",
+    "tests/fixtures/hierarchy/native-profile/.codex/agents/plan.toml": "9b6d9e1c068ed477b82feb219de9d5c6ce36c790f87309c89cf7c363016a5957",
+    "tests/fixtures/hierarchy/native-profile/.codex/agents/publisher.toml": "ffb7256602125b57fccff5ea96996b8c47373c1542ab228167d4202aa328622b",
+    "tests/fixtures/hierarchy/native-profile/.codex/agents/reviewer.toml": "73e497cc588122d58365b394a9751a5fe5d5c15eb8622b37e70023341ef26938",
+    "tests/fixtures/hierarchy/native-profile/.codex/config.toml": "680889e5bcd6e38e9ad9ad1cc911f0ce7d3929be52e6bcbee94e95fd51e0808d",
+    "tests/fixtures/hierarchy/native-profile/AGENTS.md": "785f09dd8e7788a16386416cea035c4afbcb54703015b917e43df114a31616f8",
+    "tests/fixtures/hierarchy/native-profile/main.py": "585c93666fcb046b7b264d3fa73202aa2a38254ae82a4b3ba19e873c2d5a9886",
+    "tests/fixtures/hierarchy/native-profile/prompts/orchestration/START.md": "01e8b40a0ef44d14602207eafaa239e90e8843ddcb23af3c45d5704a0554b186",
+    "tests/fixtures/hierarchy/native-profile/scripts/orchestration/permissions.py": "3c7cc1ed5aadabf7dc3c66e0b723c2c4b9e2b0c643b87eda2e2f15bb0b21ee80",
+    "tests/fixtures/hierarchy/native-profile/scripts/orchestration/policy.json": "504b902856de20b2ef73b5e88b4c4053d8d9ca2f43f67912f124e35eb2a0bad4",
+    "tests/fixtures/hierarchy/native-profile/scripts/orchestration/portfolio.py": "d5fb21d62b6eb3ae9f8ff63ddeab895c80c250eb52e1fdf4937dfdfb1a4e3945",
+    "tests/fixtures/hierarchy/native-profile/scripts/orchestration/telemetry.py": "6ba31a648f75a6129db12416a0bee3acd581fe95b6706ae19c77bee4d1683e6c",
+    "tests/test_additions.py": "107a23f6d0690d261f9807613fad628f915e538cf2785a571667488bcae2354b",
+    "tests/test_autonomy.py": "fe2ae50995763034305ded4497e3eba85c819890d5b4d37bb93b46bec0994cb6",
+    "tests/test_backend.py": "cb7a5be822d469051fa92b03089f14f4a4f0a091769be455fc878ce11887a596",
+    "tests/test_comparisons.py": "019e78588f53c790f0598e484b61665f88d5fd530a6b578e2d378659fd24e274",
+    "tests/test_concurrency.py": "ece1880e23d9fa67a5715f55d71f0d5cc2ab9bc70ff01d2b003e8761b6097ca1",
+    "tests/test_git_boundary.py": "573c7942a4fef17a9be8d587acee390db2160bfbb3818bc5a2fb76ddb31d2f5a",
+    "tests/test_hierarchy.py": "9682741c473211239fe04aeba5b1577d70a98728827553bf7433814b474c0975",
+    "tests/test_maintenance.py": "11a14dc223affaa314866951f870cbb092419f4febc79f33902abff24c648c3f",
+    "tests/test_usage_ledger.py": "ca7f9f6b9a9ca6983865408f2e40f4d7c25e7e5be5c838a6f2382edf40d78010",
+    "verification/autonomy_qa_probe.py": "61e47f2a023ab471fcba6d6699dd515e2764d2e49318e38c05d2e6f8efbfd978",
+    "verification/qa_hierarchy_probe.py": "2d5c3ef85cfb8694a4576e8bd5c45308f545622d50a5d8d122b4a11683f439cd",
+    "verification/test_legacy_cli.py": "cfbdaca5180bbae5f36a3fe5e14ed3e0b9497b94ff2142a0e714adc8b9617a14"
+  },
+  "cross_review": {
+    "ui": {
+      "status": "PASS_LOCAL_SCOPED",
+      "checks": 22,
+      "page_errors": 0,
+      "independently_rerun_by_qa": false,
+      "screenshot_sha256_matches": 12
+    },
+    "postfix_http": {
+      "status": "PASS",
+      "mode_list_status": 422,
+      "cancelled_sync": "CANCELLED",
+      "completion": false
+    },
+    "four_arm_fixture": {
+      "status": "PASS_PREPARATION_ONLY",
+      "actual_benchmark": "BLOCKED_GATE_OFF",
+      "savings": null
+    },
+    "native": {
+      "status": "BLOCKED_BEFORE_JOB_SUBMISSION",
+      "reason": "trusted observer UNKNOWN for three same-user process cwd identities",
+      "jobs": 0,
+      "active_jobs_after_close": 0,
+      "source_unchanged": true,
+      "permissions_revoked": true
+    },
+    "cleanup": {
+      "status": "PASS_CLEANUP",
+      "records": [
+        {
+          "data_dir": "data/hierarchy-validation",
+          "apps": 7,
+          "jobs": 1,
+          "active_jobs": 0,
+          "execution_permissions_revoked": true,
+          "watch_and_models_disabled": true,
+          "sqlite_preserved": true
+        },
+        {
+          "data_dir": "data/hierarchy-native-validation",
+          "apps": 1,
+          "jobs": 0,
+          "active_jobs": 0,
+          "execution_permissions_revoked": true,
+          "watch_and_models_disabled": true,
+          "sqlite_preserved": true
+        }
+      ],
+      "ports_released": [
+        19765,
+        14000
+      ],
+      "observable_fixture_processes": [],
+      "note": "Unreadable unrelated process cwd remains UNKNOWN and caused native execution blocking; it is not classified as idle.",
+      "source_fixtures_preserved": true,
+      "original_portfolio_modified": false,
+      "production_or_remote_actions": false
+    }
+  },
+  "remaining": {
+    "lint": "BLOCKED: lint script unavailable/config unverified",
+    "full_accessibility": "NOT TESTED",
+    "physical_device": "NOT TESTED",
+    "other_browser_engines": "NOT TESTED",
+    "native_e2e": "BLOCKED",
+    "actual_four_arm_model_quality": "BLOCKED/NOT TESTED",
+    "payments": "NOT TESTED: out of scope"
+  },
+  "historical_failures_preserved": true,
+  "report": "docs/hierarchy-qa.md",
+  "report_sha256": "328291333d6075fdafb5d2cd553c959858f46359b9df5213452bfc80c2cc4862",
+  "evidence_sha256": {
+    "docs/evidence/hierarchy-qa-fix1-probes.json": "c884c806d62c4b4dd12c105f837b1cedbb911b468202678da0674feaa33799df",
+    "docs/evidence/hierarchy-qa-fix1-probes.log": "7675afcbf0656da4d29291a330ffc7200eb716c466b0dd4338f6eecaa12bf6a4",
+    "docs/evidence/hierarchy-qa-fix1-regression-host.json": "2cd8ff52866280bd6539918aecffe7a823f17840c010ac43292c71ca3e93bd77",
+    "docs/evidence/hierarchy-qa-fix1-regression-host.log": "75c31601457488fe8c1722eba3ca857b9a2a73e8457211ccbc5d4c28bd635f68",
+    "docs/evidence/hierarchy-qa-probes-retry.json": "81cc3a10ef112c1450a180248fadb17f15a1aa0826bfa7445ee32de850933195",
+    "docs/evidence/hierarchy-qa-probes-retry.log": "cdb4d191d3e0a9e70d115b604593cb12ce7cdd9781c3d7c028d9fc4737c36fc0",
+    "docs/evidence/hierarchy-qa-probes.log": "c28821bcd702907e25d6ae70df72569dd75624663a0b509ba718b5c7ce9e6295",
+    "docs/evidence/hierarchy-qa-regression-host.log": "0cb53c8905932681ab2d7ca0cd5889ac09a4986fe75ddc6940939b07c8d0bc2e",
+    "docs/evidence/hierarchy-qa-summary.json": "4290b4ec6af3451f34217156a8f121b4781773c8a194c321a978ac4cdc3e11f1",
+    "docs/evidence/hierarchy-frontend-ui-resume-summary.json": "2a83824306fcfd42b7f2b38526863ec6ec3b0d1900b21c6e23dbe22c6181bac1",
+    "docs/evidence/hierarchy-frontend-native-ui-resume-2-results.json": "75cb5b63262f990ed9c0236172409ffb45f38b2f2f4495c7dbbe6c5b66a208c2",
+    "docs/evidence/hierarchy-frontend-manual-ui-resume-2-results.json": "f28fe59468ae0fe4e42b68011c5de3575a36139aba98291de6140a79b7740cd7",
+    "docs/evidence/hierarchy-frontend-typecheck.json": "3e111b8bd4517262b480caf7e545c2886a191b2270e00f8318aa91e14c175b3e",
+    "docs/evidence/hierarchy-frontend-build.json": "fc96198656742ba9512f33e6cdb31df0110011a66a6cd605c0566a1678fef864",
+    "docs/evidence/hierarchy-live-results.json": "59be030d7416a3d3d6fc21ceee175916991ac0a049069f34fd4af68404a54108",
+    "docs/evidence/hierarchy-fixture-observed.json": "68f7667768831089bcecfd1d59483d86070453c6203ec1ff4ca74d0d3c8ec00f",
+    "docs/evidence/hierarchy-native-observed.json": "b69ddc899161fc9c72d46cada4debd0c9e3f47045627842c16ab69527ed885e6",
+    "docs/evidence/hierarchy-backend-fix1-summary.json": "3f9f43b1744588b2e7fb1fc255473dc3fa72558bebd37f5cc167345ddd3cf70d",
+    "docs/evidence/hierarchy-cleanup-observed.json": "7f3b9a16571e04af11bd05bb601527492c60d0fdc9f1b5e0b75a335ca16d7deb"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "status": "BLOCKED",
+  "fixture": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-native-validation/benchmark-sources/native-contract-v2",
+  "app_id": "c74aa5cd-ff18-4dfd-8fcc-088aaefde302",
+  "task_id": "c790b4ac-20c8-44c4-9244-5b133d0d971f",
+  "base_sha": "5475d9add951755f18cf8ba90d5f9a198e240909",
+  "contract_digest": "beb92a74e4eddd2c4b367d61cfe04538fc42850014a233ae11a8c142b57f4d8a",
+  "model_policy": "native_inherited_no_fallback",
+  "source_fingerprint_before": "v2:230c6ae390945bdc11861584ab5444f245b391e472a0ca622d5c834bd8972515",
+  "billing": "ChatGPT login; no API keys passed",
+  "execution_budget": {
+    "max_stage_runs": 1,
+    "max_seconds": 120,
+    "max_rework": 0,
+    "max_fallback": 0
+  },
+  "product_model_usage": "UNKNOWN until actually reported",
+  "quality": "NOT_TESTED",
+  "observer_events": [
+    {
+      "observed_at": 1797174006.0962172,
+      "status": "UNKNOWN",
+      "conflicts": [
+        "same-user process cwd unavailable",
+        "same-user process cwd unavailable",
+        "same-user process cwd unavailable"
+      ],
+      "lease_count": 0
+    }
+  ],
+  "error": "409: CONFLICT: external Codex/native lease or process ownership is UNKNOWN",
+  "remaining_owned_processes": 0,
+  "active_jobs_after_close": 0,
+  "execution_permissions_revoked": true,
+  "source_files_unchanged": true,
+  "model_execution": "BLOCKED_BEFORE_JOB_SUBMISSION",
+  "job_count": 0
+}

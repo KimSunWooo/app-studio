@@ -1,5 +1,11 @@
 # HIER 후속 검증 계획 — 이번 세션 실행 금지
 
+후속 사용자 검증 승인으로 아래 계획의 로컬 실행을 수행했다. 결과는
+[hierarchy-validation-report.md](hierarchy-validation-report.md), 최종 QA는
+[hierarchy-qa.md](hierarchy-qa.md)에 있다. 로컬 독립226 PASS, Native 모델 종단은
+소유권 UNKNOWN으로 BLOCKED다. 아래 실행 금지 문구는 최초 구현 세션의 역사적 제한이다.
+다음 세션은 STATE의 차단 지점부터 재개하며 이미 완료한 분석·검증을 반복하지 않는다.
+
 상태 **IMPLEMENTED_PENDING_VERIFICATION**. 작성한 test/fixture/harness는 모두 NOT TESTED.
 아래는 다음 검증 세션의 절차이며 이번에 실행한 명령 목록이 아니다.
 기존 AUTO 125 PASS와 이전 WEB 검증은 이 변경의 근거가 아니다.

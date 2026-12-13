@@ -1,0 +1,53 @@
+{
+  "status": "PASS_FIXTURE_PREPARATION",
+  "comparison_id": "cce1b15c-87db-41a1-9d3a-9fff14362ce1",
+  "source_app_id": "4f59eade-d606-4d79-bb8a-54f95267e073",
+  "arms": [
+    {
+      "arm": "A:1",
+      "app_id": "5b6380b5-f2e8-412e-8573-06f44a530f30",
+      "path": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-validation/comparisons/cce1b15c-87db-41a1-9d3a-9fff14362ce1/A/1",
+      "git_sha": "5475d9add951755f18cf8ba90d5f9a198e240909",
+      "source_fingerprint": "v2:230c6ae390945bdc11861584ab5444f245b391e472a0ca622d5c834bd8972515",
+      "oracle_sha256": "d184d86ee39fdfe334cef876191183fc0a5890856b587870817b7e59081fb014",
+      "mode": "STUDIO_MANAGED"
+    },
+    {
+      "arm": "B:1",
+      "app_id": "5bd19d55-9f0a-47ed-a3bb-d2a3433409db",
+      "path": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-validation/comparisons/cce1b15c-87db-41a1-9d3a-9fff14362ce1/B/1",
+      "git_sha": "5475d9add951755f18cf8ba90d5f9a198e240909",
+      "source_fingerprint": "v2:230c6ae390945bdc11861584ab5444f245b391e472a0ca622d5c834bd8972515",
+      "oracle_sha256": "d184d86ee39fdfe334cef876191183fc0a5890856b587870817b7e59081fb014",
+      "mode": "PROJECT_NATIVE"
+    },
+    {
+      "arm": "C:1",
+      "app_id": "7c7dc60d-c6d8-4fd2-9257-615dcc1d1e93",
+      "path": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-validation/comparisons/cce1b15c-87db-41a1-9d3a-9fff14362ce1/C/1",
+      "git_sha": "5475d9add951755f18cf8ba90d5f9a198e240909",
+      "source_fingerprint": "v2:230c6ae390945bdc11861584ab5444f245b391e472a0ca622d5c834bd8972515",
+      "oracle_sha256": "d184d86ee39fdfe334cef876191183fc0a5890856b587870817b7e59081fb014",
+      "mode": "STUDIO_MANAGED"
+    },
+    {
+      "arm": "D:1",
+      "app_id": "2e3b62d0-609f-4c86-8c09-ec0b2d76fe81",
+      "path": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-validation/comparisons/cce1b15c-87db-41a1-9d3a-9fff14362ce1/D/1",
+      "git_sha": "5475d9add951755f18cf8ba90d5f9a198e240909",
+      "source_fingerprint": "v2:230c6ae390945bdc11861584ab5444f245b391e472a0ca622d5c834bd8972515",
+      "oracle_sha256": "d184d86ee39fdfe334cef876191183fc0a5890856b587870817b7e59081fb014",
+      "mode": "PROJECT_NATIVE"
+    }
+  ],
+  "baseline_acceptance": {
+    "status": "FAIL_EXPECTED",
+    "exit_code": 1,
+    "reason": "Identical unimplemented starting snapshot"
+  },
+  "cross_fixture_source_isolation": true,
+  "model_jobs_submitted": 0,
+  "benchmark_execution": "BLOCKED_GATE_OFF",
+  "savings": null,
+  "quality": "NOT_TESTED: actual four-arm model execution/independent results not produced"
+}

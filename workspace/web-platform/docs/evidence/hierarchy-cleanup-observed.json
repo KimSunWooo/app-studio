@@ -1,0 +1,32 @@
+{
+  "status": "PASS_CLEANUP",
+  "records": [
+    {
+      "data_dir": "data/hierarchy-validation",
+      "apps": 7,
+      "jobs": 1,
+      "active_jobs": 0,
+      "execution_permissions_revoked": true,
+      "watch_and_models_disabled": true,
+      "sqlite_preserved": true
+    },
+    {
+      "data_dir": "data/hierarchy-native-validation",
+      "apps": 1,
+      "jobs": 0,
+      "active_jobs": 0,
+      "execution_permissions_revoked": true,
+      "watch_and_models_disabled": true,
+      "sqlite_preserved": true
+    }
+  ],
+  "ports_released": [
+    19765,
+    14000
+  ],
+  "observable_fixture_processes": [],
+  "note": "Unreadable unrelated process cwd remains UNKNOWN and caused native execution blocking; it is not classified as idle.",
+  "source_fixtures_preserved": true,
+  "original_portfolio_modified": false,
+  "production_or_remote_actions": false
+}

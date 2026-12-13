@@ -161,6 +161,8 @@ class PortfolioAdapter:
         return result
 
     def plan(self, root, payload):
+        if any(payload.get(k) is not None and not isinstance(payload[k], str) for k in ('workflow', 'difficulty')):
+            fail('Native workflow/difficulty must be strings', 422)
         workflow = payload.get('workflow') or 'complex'
         difficulty = payload.get('difficulty') or 'AUTO'
         if workflow not in self.workflows or difficulty not in {'AUTO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'}:

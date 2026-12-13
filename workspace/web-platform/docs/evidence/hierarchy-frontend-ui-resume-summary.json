@@ -1,0 +1,66 @@
+{
+  "verified_at": "2026-12-13T14:22:37.015848+00:00",
+  "status": "PASS_LOCAL_SCOPED",
+  "tracked_frontend_files_in_baseline": 34,
+  "changed_since_initial_typecheck_build": [
+    "frontend/verification/hierarchy_ui.py"
+  ],
+  "unchanged_product_files": 33,
+  "product_source_changes": [],
+  "harness_sha256": "5b9261b62509b77b4e3225e5c4f58e5e4a712f45195fcfdd9b4352925d6b3148",
+  "runs": {
+    "native-ui-initial": {
+      "status": "FAIL",
+      "exit_code": 1,
+      "duration_seconds": 25.921,
+      "sha256": "d719f12afe7473680d41babd378373f629f6e3ffb5078a0880d51292fbb9d1bb",
+      "checks": 5,
+      "page_errors": 0,
+      "non_auth_mutations": 0
+    },
+    "native-ui-resume-1": {
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 6.911,
+      "sha256": "4d4e6eee0caf3f3f0246897eea642fb576ade9fb27f2d40b80022fb655e54232",
+      "checks": 9,
+      "page_errors": 0,
+      "non_auth_mutations": 0
+    },
+    "manual-ui-resume-1": {
+      "status": "FAIL",
+      "exit_code": 1,
+      "duration_seconds": 22.823,
+      "sha256": "d9c4b2aa119ef756f5b269e3f60f149e67a6c3699341eb7aaeb91759e024db5d",
+      "checks": 2,
+      "page_errors": 0,
+      "non_auth_mutations": 0
+    },
+    "manual-ui-resume-2": {
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 6.556,
+      "sha256": "f28fe59468ae0fe4e42b68011c5de3575a36139aba98291de6140a79b7740cd7",
+      "checks": 11,
+      "page_errors": 0,
+      "non_auth_mutations": 0
+    },
+    "native-ui-resume-2": {
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_seconds": 6.774,
+      "sha256": "75cb5b63262f990ed9c0236172409ffb45f38b2f2f4495c7dbbe6c5b66a208c2",
+      "checks": 11,
+      "page_errors": 0,
+      "non_auth_mutations": 0
+    }
+  },
+  "not_tested": [
+    "physical devices",
+    "full accessibility/screen-reader/all keyboard flows",
+    "other browser engines",
+    "theme button/persistence",
+    "responsive behavior of every app screen",
+    "product model/native execution and benchmark by this owner"
+  ]
+}

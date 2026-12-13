@@ -478,3 +478,19 @@ def test_restart_marks_historical_deployment_not_currently_healthy(tmp_path):
         assert deployment['status'] == 'interrupted'
         assert deployment['healthy'] is False and deployment['last_known_healthy'] is True
         assert deployment['runtime_status'] == 'stopped'
+
+
+def test_hierarchy_malformed_configuration_and_plan_fields_return_http_422(fixture):
+    client, app, item, root = fixture
+    prefix = f'/api/apps/{item["id"]}/orchestration'
+    for change in ({'mode': []}, {'version': True}, {'adapter_id': []}, {'contract_digest': {}}, {'role_mapping': {'Developer': []}}):
+        payload = dict(version=0, mode='MANUAL', role_mapping={}, confirmed=True)
+        payload.update(change)
+        response = client.put(prefix, json=payload)
+        assert response.status_code == 422, response.text
+    for change in ({'workflow': []}, {'difficulty': {}}, {'expected_paths': [7]}, {'parent_task_id': []}):
+        response = client.post(prefix + '/plan', json=dict(goal='Synthetic validation', **change))
+        assert response.status_code == 422, response.text
+    assert client.get(prefix).json()['config']['version'] == 0
+    assert client.get(prefix + '/tasks').json() == []
+    assert app.state.store.items('jobs', item['id']) == []

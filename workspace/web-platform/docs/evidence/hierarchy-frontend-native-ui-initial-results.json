@@ -1,0 +1,30 @@
+{
+  "status": "FAIL",
+  "started_at": "2026-12-13T07:19:58.875989+00:00",
+  "finished_at": "2026-12-13T07:20:24.797318+00:00",
+  "duration_seconds": 25.921,
+  "app_id": "d2bd67b2-a0c9-48d9-ad5b-a0a277118779",
+  "mode": "PROJECT_NATIVE",
+  "phase": "metrics-and-export",
+  "checks": [
+    "Actual counted Applications h1 confirms login reached the gallery",
+    "Real orchestration mode is shown; unverified hierarchy submit stays disabled",
+    "Direct Studio entry points respect real mode/ownership",
+    "Settings reflect applied mode without automatically saving a recommendation",
+    "Six standard responsibilities and separate native registry policy remain readable"
+  ],
+  "page_errors": [],
+  "non_auth_mutations": [],
+  "screenshots": [
+    {
+      "path": "../docs/evidence/hierarchy-frontend-native-ui-initial-overview-1440-light.png",
+      "sha256": "5f35f394829b16905da52fa7579b86259dd14d5d1f4306e2daea8f320b280a5b"
+    },
+    {
+      "path": "../docs/evidence/hierarchy-frontend-native-ui-initial-failure.png",
+      "sha256": "871bcaf4aa4b4dcdb2423d1cebed93ba9428e7ccdd9b7783afcfb552d1d941dc"
+    }
+  ],
+  "harness_sha256": "f500f47f20f17ce5cb1b6524dbaf2019d154bacb0af89e17c5595f5e8b41f599",
+  "error": "TimeoutError: Locator.select_option: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"#hierarchy-metrics\").get_by_label(\"묶기\", exact=True)\n"
+}
