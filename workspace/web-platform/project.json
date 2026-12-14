@@ -75,6 +75,10 @@
       "approved": true,
       "source": "사용자: 커밋 및 푸시하고 다음단계 브리핑",
       "scope": "Commit/push verified local follow-up and Portfolio readiness evidence. Register Portfolio in the local registry for verification."
+    },
+    "portfolio_isolated_shop": {
+      "source": "사용자 +승인",
+      "scope": "격리 Portfolio의 /shop 검색어와 카테고리 URL 지속 및 복원. 지정한 두 파일, 실제 테스트 및 Native 독립 검수."
     }
   },
   "web_status": "LOCAL_FOLLOWUP_VERIFIED",
@@ -150,6 +154,35 @@
         "Native/external ownership unknown and dirty worktree",
         "Monorepo command discovery incomplete and permissions disabled"
       ]
+    },
+    "portfolio_real_use": {
+      "status": "PARTIALLY_VERIFIED",
+      "report": "docs/portfolio-real-use.md",
+      "intake": "PASS isolated 8 documents and source fingerprint",
+      "runtime": "PASS loopback MySQL/Redis/Spring and App Studio Next.js Preview/Chromium",
+      "shop_change": "PASS scoped Native code changes, TypeScript, 6 unit entries, 1 actual browser E2E and separate native review",
+      "original_native_handoff": "BLOCKED at Native Developer timeout; Studio master and child NEEDS_REVIEW",
+      "git_publication": "NOT TESTED"
+    },
+    "agent_response_and_composer": {
+      "status": "PASS_LOCAL_SCOPED",
+      "report": "docs/portfolio-response-qa.md",
+      "live": "docs/portfolio-response-live.md",
+      "regression": "247 PASS; final TypeScript, production build and Chromium PASS",
+      "restart": "PASS with synthetic active job and stream disconnected before shutdown",
+      "limitations": [
+        "Physical IME and actual model session resume NOT TESTED",
+        "Code and full diagnostics accessible through Code, Git and Logs"
+      ]
+    },
+    "historical_job_responses": {
+      "status": "PASS_LOCAL_SCOPED",
+      "report": "docs/job-history.md",
+      "independent_qa": "docs/job-history-qa.md",
+      "regression": "252 PASS exit 0; independent focused 81 PASS",
+      "browser": "PASS 7 original rows, 3 legacy Codex jobs, 1,003-row history, approval and restart",
+      "persistence": "PASS original job/event row digest unchanged in read-only backup verification; no model calls",
+      "publication": "Local production-mode App Studio restarted and verified with the same SQLite; 7 saved jobs and event rows preserved"
     }
   },
   "blockers": [
@@ -157,6 +190,11 @@
       "id": "HIER-CONTROLLED-BENCHMARK",
       "status": "NOT TESTED",
       "reason": "Four measured single-run pilots passed. Cache, observed model/effort and effective context are not sufficiently controlled for savings or causal claims."
+    },
+    {
+      "id": "PORTFOLIO-NATIVE-RESUME",
+      "status": "BLOCKED",
+      "reason": "Native Developer exceeded its execution window and bundled CLI refuses result transitions from BLOCKED. Exact source was independently reviewed in a separate read-only workflow."
     }
   ],
   "resolved_findings": [

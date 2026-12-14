@@ -1,0 +1,33 @@
+{
+  "outcome": "PASS",
+  "evidence_source": "Independent ASGI requests and SQLite fixtures in a disposable directory. The original SQLite data was inspected in read-only mode for aggregate record shapes only.",
+  "original_storage_observation": {
+    "jobs_total": 7,
+    "jobs_without_saved_projected_messages": 7,
+    "jobs_with_reported_usage": 3,
+    "codex_item_completed_events": 34
+  },
+  "probe": {
+    "exit_code": 0,
+    "mixed_phase_and_failure_preserved": true,
+    "mixed_raw_and_no_invented_results": true,
+    "original_logs_and_project_boundary": true,
+    "native_attempt_attributed_to_saved_job": true,
+    "persisted_rows_unchanged": true,
+    "reopened_database": true,
+    "submit_or_spawn_invocations": 0,
+    "history_records": 1000,
+    "source_output_chars_per_record": 64000,
+    "history_response_bytes": 1407891,
+    "history_requests_ms": [102.47, 105.68, 103.76]
+  },
+  "pytest": {
+    "exit_code": 0,
+    "passed": 81,
+    "failed": 0,
+    "warnings": 1,
+    "elapsed_seconds": 2.57,
+    "files": ["tests/test_job_response.py", "tests/test_hierarchy.py", "verification/test_legacy_cli.py"]
+  },
+  "working_tree_diff_check_exit_code": 0
+}

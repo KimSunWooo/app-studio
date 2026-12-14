@@ -1,0 +1,5 @@
+PASS authenticated logs, SSE payload shaping, Last-Event-ID and stored cursor continuity
+PASS default response omission: embedded event JSON
+PASS default response omission: unrequested shell command
+PASS default response omission: error details
+PASS default response omission: local absolute path

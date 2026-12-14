@@ -24,6 +24,19 @@ Source evidence: `docs/m0-inventory.md`, `docs/prd.md`, `docs/design.md`,
 `docs/architecture.md`, `docs/api-contract.md`, `docs/security.md`,
 `docs/integration.md`, `docs/qa.md`, `docs/api-additions.md`.
 
+## Portfolio 로컬 인수 후속
+
+| 작업 | 현재 판정 |
+| --- | --- |
+| 격리 인수 및 멀티모듈 Preview | PASS · 격리 등록, 문서 8종, 브라우저 및 실제 API. 기본 Gradle Runner의 파일 한도는 별도 실행 경로로 보완. |
+| 승인된 `/shop` 변경 | PASS · 허용된 두 파일의 실제 코드 변경과 타입·단위·E2E, 별도 Native Reviewer 완료. |
+| Portfolio Native 전체 계층형 완료 | BLOCKED · Developer 시간 제한 후 Native CLI 재개 전환 미지원. Studio 상위·하위 `NEEDS_REVIEW`. |
+| 개발 응답 및 공통 입력 | PASS · 파서·원본 보존·세 모드·공통 입력, 실제 Codex와 Chromium, 독립 247건, 합성 재시작 복구. |
+| 기존 작업 응답 소급 | PASS · 과거 단계·Native 증거 복원, 원본 로그 보존, 기존 SQLite 사본의 재시작·Chromium 및 1,003건 목록 검증. 전체 회귀 252건. |
+| 다음 검증 | 로컬 Native 재개 계약, 실제 OS IME 및 지원 환경, 브라우저 연결 유지 중 종료. 원격 운영 범위는 후속 과제로 유지. |
+
+검증과 재개 지점은 [Portfolio 인수 보고서](docs/portfolio-real-use.md)와 [독립 QA](docs/portfolio-response-qa.md)에 있다.
+
 ## Recovery
 
 Read `project.json`, `STATE.md`, this file and `docs/qa.md` (when available), then inspect

@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "scope": "Authenticated UI tested separately; stored actual Native evidence projected by the same backend function",
+  "messages": 1,
+  "raw_saved": true,
+  "raw_event_markers_omitted": true,
+  "native_status": "BLOCKED"
+}

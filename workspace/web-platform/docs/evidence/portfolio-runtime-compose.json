@@ -1,0 +1,48 @@
+{
+  "baseline": "6fe9b3e",
+  "scope": "owned local development infrastructure only",
+  "compose_config_exit": 0,
+  "compose_up_exit": 0,
+  "project": "studio-portfolio-intake",
+  "mysql": {
+    "container": "studio-portfolio-intake-mysql",
+    "image": "mysql:8.4",
+    "published": "127.0.0.1:13307",
+    "storage": "tmpfs",
+    "initial_schema": "portfolio_verify",
+    "baseline_tables_after_owned_recreate_before_flyway": 0,
+    "tcp_query_exit": 0,
+    "initial_boot_failure": {
+      "prior_schema_tables_before_boot": 18,
+      "reason": "The V4 schema fixture had been pre-seeded, conflicting with V1 creation of cart_sync_requests",
+      "sqlstate": "42S01",
+      "error_code": 1050,
+      "flyway_history": [["0", true], ["1", false]],
+      "private_log": "data/portfolio-intake-infra/spring-verify-initial-failed.log"
+    },
+    "recovery": {
+      "command": "docker compose --env-file /dev/null -p studio-portfolio-intake -f workspace/web-platform/data/portfolio-intake-infra/compose.json up -d --pull never --no-build --no-deps --force-recreate verify-mysql",
+      "exit": 0,
+      "preseed_mount_removed": true,
+      "scope": "owned verify-mysql temporary storage only",
+      "spring_flyway_applied": 14,
+      "flyway_history_read_check": {
+        "exit": 0,
+        "rows": 14,
+        "failed_rows": 0,
+        "max_version": 14
+      }
+    }
+  },
+  "redis": {
+    "container": "studio-portfolio-intake-redis",
+    "image": "redis:7-alpine",
+    "published": "127.0.0.1:16380",
+    "storage": "tmpfs",
+    "ping": "PONG",
+    "ping_exit": 0
+  },
+  "existing_verify_mysql_observed": "portfolio-verify-mysql at 127.0.0.1:3307",
+  "registry_ui": "see parent integration evidence",
+  "sensitive_values_included": false
+}

@@ -44,7 +44,7 @@ export function Autonomy({ app }: { app: Application }) {
   const guard = useStudioGuard(app.id);
   const root = `/api/apps/${app.id}/autonomy`;
   const state = useResource<AutonomyState>(root, 4000);
-  const jobs = useResource<Job[]>(`/api/apps/${app.id}/jobs`, 4000);
+  const jobs = useResource<Job[]>(`/api/apps/${app.id}/jobs?view=history`, 4000);
   const [documentVersion, setDocumentVersion] = useState('');
   const versionKey = documentVersion || state.data?.analysis?.current?.published_version || state.data?.roadmap?.version || '';
   const documents = useResource<Artifact[]>(`${root}/documents${versionKey ? `?version=${encodeURIComponent(versionKey)}` : ''}`, 8000);

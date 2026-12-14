@@ -1,6 +1,19 @@
 export type Data = Record<string, any>;
 export type Application = Data & { id: string; name: string; path: string; description: string; stack: string[]; settings: Data };
-export type Job = Data & { id: string; kind: string; status: string; created_at: string; output?: string };
+export type JobResponseMessage = { text: string; agent: string | null; phase: string | null };
+export type JobResponse = {
+  status: string;
+  phase: string | null;
+  agents: string[];
+  messages: JobResponseMessage[];
+  changed_count: number;
+  test_status: string;
+  review_status: string;
+  error_summary: string | null;
+  next_action: string;
+  needs_approval: boolean;
+};
+export type Job = Data & { id: string; kind: string; status: string; created_at: string; output?: string; user_response?: JobResponse };
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 export async function api<T = Data>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, { ...options, credentials: 'include', cache: 'no-store', headers: { ...(options?.body instanceof Blob ? {} : { 'Content-Type': 'application/json' }), ...options?.headers } });

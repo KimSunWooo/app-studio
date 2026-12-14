@@ -74,7 +74,7 @@ export function TestProfileFields({ commands, onCommands, required, onRequired, 
 export function ProjectTests({ app }: { app: Application }) {
   const guard = useStudioGuard(app.id, true);
   const current = useResource<Application>(`/api/apps/${app.id}`, 7000);
-  const jobsState = useResource<Job[]>(`/api/apps/${app.id}/jobs`, 2500);
+  const jobsState = useResource<Job[]>(`/api/apps/${app.id}/jobs?view=history`, 2500);
   const [selected, setSelected] = useState<string | null>(null);
   const [profile, setProfile] = useState('');
   const [left, setLeft] = useState('');

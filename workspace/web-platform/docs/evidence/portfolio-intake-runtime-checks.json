@@ -1,0 +1,34 @@
+[
+  {
+    "kind": "test",
+    "profile": "unit",
+    "status": "succeeded",
+    "exit_code": 0,
+    "error": null,
+    "source_fingerprint": "v2:41fab47682d6b7235cf03a1587307188048d42ca13d48684327c7449557622d8"
+  },
+  {
+    "kind": "test",
+    "profile": "static",
+    "status": "succeeded",
+    "exit_code": 0,
+    "error": null,
+    "source_fingerprint": "v2:3e1a0a2e556c3609a6f55166e1eed8b41c336752988c1c36d5ffd260edfba8ed"
+  },
+  {
+    "kind": "test",
+    "profile": "integration",
+    "status": "failed",
+    "exit_code": 1,
+    "error": null,
+    "source_fingerprint": "v2:3e1a0a2e556c3609a6f55166e1eed8b41c336752988c1c36d5ffd260edfba8ed"
+  },
+  {
+    "kind": "build",
+    "profile": null,
+    "status": "failed",
+    "exit_code": 1,
+    "error": null,
+    "source_fingerprint": "v2:3e1a0a2e556c3609a6f55166e1eed8b41c336752988c1c36d5ffd260edfba8ed"
+  }
+]

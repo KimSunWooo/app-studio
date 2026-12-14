@@ -433,3 +433,33 @@ performed by this developer. PM must restart the existing isolated backend to lo
 the correction and obtain independent re-QA. API behavior, commands, source/log hashes
 and limits: [hierarchy-backend-validation.md](hierarchy-backend-validation.md),
 [fix1 evidence summary](evidence/hierarchy-backend-fix1-summary.json).
+
+## 작업 응답과 실행 로그 — 2026-12-14
+
+작업 응답은 Codex JSONL의 `agent_message`에서 읽는다. Runner는 바이트 단위 청크를 줄 단위로 재조립한 다음 UTF-8을 해석한다. 완결된 메시지와 텍스트가 포함된 진행 스냅샷을 단계·턴·항목별로 저장하며, 같은 항목의 중복 이벤트는 새 말풍선을 만들지 않는다. 파싱할 수 없는 레코드와 도구 출력은 기존 마스킹 및 출력 한도 안에서 로그로 보존한다. `turn.completed`는 기존 토큰 계측을 사용하고 도구 종료 코드는 작업 및 검수 판정의 근거를 대신하지 않는다.
+
+| API | 계약 |
+| --- | --- |
+| `GET /api/apps/{app_id}/jobs`, `GET /api/apps/{app_id}/jobs/{job_id}` | 기존 응답에 `user_response`를 추가한다. `messages` 항목은 text, agent, phase이며 최근 30개까지 제공한다. 메시지·검증·승인 상태와 변경 파일 수, 문제 요약 및 다음 작업을 포함한다. |
+| `GET /api/apps/{app_id}/events?view=summary` | 작업 생명주기와 단계 변경, `job.response`를 빈 이벤트 데이터와 함께 전달한다. 메시지 변경 알림을 받으면 작업을 다시 조회한다. 기존 `after`와 Last-Event-ID 재접속 형식을 사용한다. |
+| `GET /api/apps/{app_id}/events`, `GET /api/apps/{app_id}/logs`, `/logs/download` | 기존 권한과 마스킹을 적용한 실행 로그를 제공한다. 작업 조회의 기존 `output` 및 단계 근거도 호환성을 위해 유지한다. |
+
+테스트 성공은 실제 성공으로 저장된 테스트 실행의 종료 코드로 판정한다. 독립 검수는 기존 검증·승인 상태를 표시한다. 실행이 실패하면 확인 가능한 인증, 호출 한도, 문맥 한도, 시간 초과, 연결 문제를 한국어로 안내한다. Studio의 사람 대상 개발 및 검수 프롬프트에 한국어 보고 지침을 적용한다. 분석 및 자율 검수의 기계용 JSON 계약은 그대로 사용한다. 원본 로그와 변경사항은 사용자 요청 시 상세 화면, Logs, Code 및 Git에서 확인할 수 있다.
+
+Portfolio의 Native 결과는 해당 프로젝트와 작업에 연결된 기존 완료 시도 기록에서 가져온다. 현재 작업에 승인된 경로의 원본 해시, 세션 연결 및 스트림 완결성을 확인하고 저장된 자연어 응답만 표시한다. 모델·권한·역할 및 검수 정책은 프로젝트 Native 실행기를 따른다. 별도의 요약 모델 호출은 없다. 이전 Studio 단일 Codex 작업의 응답은 원본 JSONL에서 복원하며, 단계 경계를 확인할 수 없는 이전 혼합 stdout과 현재 미확인 Native 결과에는 구조화된 작업 상태만 표시한다.
+
+개발 환경 실행 방식은 기존 로컬 실행 가이드를 따른다. 별도 의존성이나 서버 설정은 필요 없다. 개발자 변경 범위 검증은 `workspace/web-platform`에서 수행했다.
+
+```bash
+timeout 35s .venv/bin/python -m pytest -q tests/test_job_response.py tests/test_runner_interruption.py tests/test_usage_ledger.py tests/test_hierarchy.py -o faulthandler_timeout=10
+```
+
+**PASS** 90건, 종료 코드 0, 4.53초. 신규 9건에서 기본 텍스트 추출, 중복 억제, 구조화 오류의 자연어 안내, Native 근거 격리, 검증 상태, 인증 API, SSE 알림 및 실제 fixture 프로세스의 부분 UTF-8/JSONL 처리와 토큰·원본 로그 보존을 확인했다. 기존 hierarchy 테스트의 빈 정규식 경고 1건이 발생했다. **NOT TESTED** 이 개발자 검증에서 실제 모델·Native 위임과 브라우저·독립 검수는 미실행 상태이며, 전체 연동 판정은 별도 검증 근거를 따른다.
+
+## 기존 작업 이력의 응답 조회
+
+작업 상세 `GET /api/apps/{app_id}/jobs/{job_id}`는 신규 저장 응답과 과거 실행 기록을 같은 `user_response` 형식으로 제공한다. 이전 작업은 저장된 이벤트의 작업·단계 경계와 Codex JSON/JSONL을 조회 시점에 읽는다. 작업 상태·테스트 결과·토큰은 기존 관측값을 사용하며 조회 과정에서 모델이나 작업 실행기를 호출하지 않는다. 기존 레코드·로그에 대한 마이그레이션은 없다.
+
+- `GET /api/apps/{app_id}/jobs?view=history`는 목록에 필요한 작업과 단계 정보를 반환한다. 원본 출력이나 응답 복원은 상세에서 조회한다. 쿼리 없는 기존 목록 계약도 지원한다.
+- `GET /api/apps/{app_id}/logs?job_id={jobId}`는 해당 작업의 최신 로그 최대 500개를 보여 준다. `GET /api/apps/{app_id}/logs/download?job_id={jobId}`는 시작 시점까지 저장된 해당 작업의 원본 이벤트를 JSONL로 제공한다. 두 요청 모두 프로젝트와 작업 소유권을 확인한다.
+- 구조화된 기록에서 응답을 확인할 수 없는 작업은 미확인으로 표시된다. 과거 검수 판정과 현재 재검증 안내를 함께 확인할 수 있다.

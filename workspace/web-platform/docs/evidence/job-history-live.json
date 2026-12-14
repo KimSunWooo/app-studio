@@ -1,0 +1,19 @@
+{
+  "response_hash": "be0dfb2e280140ae65e62ae86e25010c152a41d64f74bc338b435f704ca4ef18",
+  "recent_job_event_count": 39,
+  "archived_approval_state_visible": true,
+  "archive_size": 1003,
+  "history_response_bytes": 522861,
+  "history_latency_ms": [
+    277.5,
+    290.5,
+    137.3
+  ],
+  "result": "PASS",
+  "original_jobs": 7,
+  "legacy_ai_jobs": 3,
+  "restart_consistent": true,
+  "job_and_event_rows_unchanged": true,
+  "new_job_submissions": 0,
+  "archive_fixture_raw_bytes": 145000000
+}

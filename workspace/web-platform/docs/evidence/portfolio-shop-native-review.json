@@ -1,0 +1,160 @@
+{
+  "source_sha": "6fe9b3eec965aebc51817acf30f335a7baa3e4a3",
+  "approved_scope": [
+    "frontend/src/app/shop/page.tsx",
+    "frontend/e2e/product-network.spec.ts"
+  ],
+  "acceptance": {
+    "status": "PASS",
+    "source_hashes": {
+      "frontend/src/app/shop/page.tsx": "c9e73f1b4ba6c258ab66f257e70d8b292a7908fa4f7bab8b0844a798dcdfcba2",
+      "frontend/e2e/product-network.spec.ts": "a4ebecca409ad346d57259ee9394ca9cf8b2c7e78cf941dddcc2850ffc63b9b9"
+    },
+    "command": "npm --prefix frontend run typecheck -- --incremental false && npm --prefix frontend test && frontend/node_modules/.bin/playwright test --config data/shop-playwright.config.ts product-network.spec.ts --grep 'shop URL filters' && git diff --check",
+    "typecheck_exit_code": 0,
+    "unit_test_exit_code": 0,
+    "unit_test_passed": 6,
+    "browser_exit_code": 0,
+    "browser_test_passed": 1,
+    "browser_wall_seconds": 1.6,
+    "backend_http_status": 200,
+    "preview_managed_healthy": true,
+    "database": "disposable verify MySQL",
+    "git_diff_check_exit_code": 0
+  },
+  "handoff": {
+    "status": "BLOCKED",
+    "native_status": "BLOCKED",
+    "studio_task_status": "NEEDS_REVIEW",
+    "studio_master_status": "NEEDS_REVIEW",
+    "active_jobs": 0,
+    "execution": [
+      {
+        "step": "studio_inspector",
+        "status": "succeeded",
+        "exit_code": 0
+      },
+      {
+        "step": "inspection_preserved_source",
+        "exit_code": 0
+      },
+      {
+        "step": "inspector_result",
+        "exit_code": 0
+      },
+      {
+        "step": "inspector_next",
+        "exit_code": 0
+      },
+      {
+        "step": "developer_native_run",
+        "exit_code": 1
+      },
+      {
+        "step": "developer_timeout_recorded",
+        "exit_code": 2
+      }
+    ],
+    "developer_attempt": {
+      "exit_code": 124,
+      "stream_complete": false,
+      "native_reason": "config",
+      "result_transition_rejected": true
+    },
+    "usage": {
+      "observations": 3,
+      "accountable_observations": 2,
+      "known_sums": {
+        "input_tokens": 94229,
+        "output_tokens": 1810,
+        "cached_input_tokens": 76756,
+        "reasoning_tokens": null,
+        "total_tokens": 96039,
+        "model_calls": null
+      },
+      "coverage": {
+        "input_tokens": {
+          "reported": 1,
+          "expected": 2
+        },
+        "output_tokens": {
+          "reported": 1,
+          "expected": 2
+        },
+        "cached_input_tokens": {
+          "reported": 1,
+          "expected": 2
+        },
+        "reasoning_tokens": {
+          "reported": 0,
+          "expected": 2
+        },
+        "total_tokens": {
+          "reported": 1,
+          "expected": 2
+        },
+        "model_calls": {
+          "reported": 0,
+          "expected": 2
+        }
+      },
+      "cost": null,
+      "currency": null,
+      "model_calls": null,
+      "duplicate_model_calls": null,
+      "usage_complete": false,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cached_input_tokens": null,
+      "reasoning_tokens": null,
+      "total_tokens": null,
+      "sessions": 2,
+      "cli_invocations": 2,
+      "duration_seconds": 163.922,
+      "duration_basis": "sum_of_disjoint_observed_execution_durations; not project wall clock",
+      "review_attempts": null,
+      "final_review_result": null,
+      "first_review_pass_rate": null,
+      "rework_tokens": null,
+      "issues": [
+        "NATIVE_ATTEMPT_STREAM_OR_USAGE_PARTIAL"
+      ],
+      "duplicate_usage_records_removed": 0
+    }
+  },
+  "source_bound_independent_review": {
+    "status": "PASS",
+    "steps": [
+      {
+        "step": "init",
+        "exit_code": 0
+      },
+      {
+        "step": "review",
+        "exit_code": 0
+      },
+      {
+        "step": "result",
+        "exit_code": 0
+      },
+      {
+        "step": "next",
+        "exit_code": 0
+      }
+    ],
+    "source_hashes": {
+      "frontend/src/app/shop/page.tsx": "c9e73f1b4ba6c258ab66f257e70d8b292a7908fa4f7bab8b0844a798dcdfcba2",
+      "frontend/e2e/product-network.spec.ts": "a4ebecca409ad346d57259ee9394ca9cf8b2c7e78cf941dddcc2850ffc63b9b9"
+    },
+    "tokens": {
+      "input_tokens": 41938,
+      "output_tokens": 771,
+      "cached_input_tokens": 18952,
+      "reasoning_tokens": null
+    },
+    "cost": null,
+    "completed_turns": 1,
+    "duration_ms": 23112,
+    "production_changes": false
+  }
+}

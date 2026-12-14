@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "gallery_card_to_workspace": true,
+  "preview_iframe_loaded": true,
+  "preview_url": "http://127.0.0.1:13001",
+  "read_only_file_updated_content": true,
+  "git_branch": "feat/autonomous-ax-m1",
+  "native_adapter_detected": true,
+  "browser_writes_to_source": 0
+}

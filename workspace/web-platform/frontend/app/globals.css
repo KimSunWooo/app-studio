@@ -195,3 +195,41 @@
 .autonomy-limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media(max-width:1100px){.autonomy-phases{grid-template-columns:1fr}.autonomy-phase{border-right:0;border-bottom:1px solid var(--border)}.autonomy-phase:last-child{border-bottom:0}}
 @media(max-width:760px){.autonomy-workspace>.panel{padding:16px}.autonomy-workspace .form-columns,.autonomy-limits{grid-template-columns:1fr}.autonomy-task>summary{flex-direction:column;gap:8px}.autonomy-approval,.autonomy-resume{padding:16px}.autonomy-workspace .panel-heading>label{margin-left:0;width:100%}.autonomy-workspace .panel-heading select{width:100%}.autonomy-workspace .actions>.button{max-width:100%;white-space:normal}.autonomy-workspace .metadata{grid-template-columns:90px minmax(0,1fr)}}
+.ai-composer{display:block;width:100%;min-height:84px;max-height:260px;overflow-y:auto;resize:none;line-height:1.55}
+.prompt-input.ai-composer{min-height:96px;resize:none;padding-bottom:6px}
+.ai-composer:focus-visible{outline:2px solid var(--border-strong);outline-offset:2px}
+.composer-keys{margin:4px 0 12px;color:var(--muted);font-size:11px}
+.job-detail{min-width:0}
+.response-modes{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 16px;padding:3px;width:fit-content;min-width:0;border:1px solid var(--border);border-radius:7px;background:var(--raised)}
+.response-modes legend{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.response-modes label{position:relative;display:block;cursor:pointer;padding:6px 9px;border:1px solid transparent;border-radius:5px;color:var(--muted);font-size:11px;font-weight:600;line-height:1.25}
+.response-modes label.selected{background:var(--surface);color:var(--text);border-color:var(--border)}
+.response-modes label:focus-within{outline:2px solid var(--border-strong);outline-offset:1px}
+.response-modes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.response-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;margin:0 0 16px;padding:14px;border:1px solid var(--border);border-radius:7px;background:var(--raised)}
+.response-facts div{min-width:0;overflow-wrap:anywhere}
+.response-facts dt,.response-message-header small{color:var(--muted);font-size:11px}
+.response-facts dd{font-size:12px;font-weight:600;margin:3px 0 0}
+.response-status{margin:12px 0;font-weight:600;font-size:12px}
+.response-thread{display:grid;gap:12px;min-width:0;margin:12px 0;line-height:1.65}
+.response-message{min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:14px 16px;overflow-wrap:anywhere}
+.response-message-header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.response-prose{font-size:13px;min-width:0}
+.response-prose p,.response-prose ul,.response-prose ol,.response-prose h4,.response-prose h5{margin:10px 0 0}
+.response-prose ol,.response-prose ul{padding-left:22px}
+.response-prose ol{list-style:decimal}
+.response-prose ul{list-style:disc}
+.response-prose em{font-style:italic}
+.response-prose code{padding:1px 4px;border-radius:3px;background:var(--raised);white-space:break-spaces}
+.response-table-scroll{overflow-x:auto;max-width:100%;margin-top:10px}
+.response-table-scroll table{width:max-content;min-width:100%;border-collapse:collapse}
+.response-table-scroll td,.response-table-scroll th{padding:6px 9px;text-align:left;border:1px solid var(--border)}
+.response-table-scroll th{background:var(--raised)}
+.response-next{margin:12px 0;padding:12px 14px;background:var(--raised);border-radius:6px;font-size:12px}
+.response-next p{margin:4px 0 0}
+.response-links{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.response-links a,.response-file-list a{text-decoration:underline;text-underline-offset:3px;font-size:12px}
+.response-development-details,.response-raw{border-top:1px solid var(--border);margin-top:14px;padding-top:12px}
+.response-file-list{display:flex;gap:6px 14px;flex-wrap:wrap;list-style:none;padding:0;overflow-wrap:anywhere}
+.review-attestation>summary{cursor:pointer;font-weight:600}
+@media(max-width:760px){.response-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.response-message{padding:10px 12px}}

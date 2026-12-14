@@ -1,4 +1,22 @@
-# HIER 로컬 후속 작업 — LOCAL_FOLLOWUP_VERIFIED
+# 기존 작업 응답 소급 적용 — PASS_LOCAL_SCOPED
+
+- 저장된 과거 Codex JSON/JSONL과 단계 이벤트를 조회 시 복원한다. Native는 해당 실행의 검증 근거를 대조하며 기존 작업 상태·테스트·검수·사용량과 원본 로그를 보존한다. 스키마 변경·재실행·모델 호출 0.
+- Develop 및 공통 작업 상세에 적용했다. 목록은 원문을 제외하고 작업을 펼쳐볼 수 있으며, 로그 화면에서 작업별 원본을 조회·다운로드한다. 변경은 `backend/job_response.py`, `main.py`, `store.py`, 공통 프런트 작업 화면, 테스트 및 검증 문서다.
+- 전체 회귀 252건, 독립 회귀 81건, 생산 빌드·TypeScript PASS. 실제 DB 복사본의 기존 작업 7건, AI 응답 3건, Chromium, 재시작 및 원본 행 불변을 확인했다. 합성 이력을 더한 1,003건 목록도 검증했다.
+- 사용자 지시에 따라 로컬 production 서버를 새 빌드로 재시작했다. 동일 SQLite에서 앱·작업 7건·이벤트 행의 해시가 일치했고, Chromium에서 과거 AI 응답과 원본 로그를 확인했다. Portfolio 백엔드 프로세스는 그대로 유지했다. 결과·한계·재현은 [기존 작업 이력 보고서](docs/job-history.md)를 참조한다.
+- 사용자 지시로 App Studio 소스와 검증 자료의 GitHub `main` 게시를 승인받았다. 로컬 DB·자격 증명·생성된 Next 타입 파일·격리 Portfolio 복사본은 게시 범위에서 제외한다. 검증 자료에서 로컬 절대경로와 내부 작업 ID를 제거했으며 원본은 로컬에 보존한다.
+
+## 이전 기록 · Portfolio 격리 인수와 App Studio 입력 개선 — PARTIALLY_VERIFIED
+
+- 2026-12-14 기준 App Studio `40d7bf0`, 원본 Portfolio `6fe9b3e`. 작업 시작 전에 있던 App Studio `frontend/next-env.d.ts` 변경을 보존했다. 원본 Portfolio 소스 및 기존 운영 서비스는 읽기 대상으로 유지했다.
+- 원본의 422는 생성물과 용량 경계에서 재현했다. 독립 Git 복사본을 등록하여 지문 및 8종 문서 생성 PASS. MySQL·Redis·Spring·Next를 루프백 개발 환경으로 분리했고 갤러리, 파일·Git·Native 감지, iframe, 실제 상품 API를 확인했다. App Studio 기본 Gradle Runner는 파일 한도로 BLOCKED, 별도 격리 Gradle 테스트 5건 및 JAR PASS.
+- 사용자 `+승인`의 작업 범위는 `/shop` 검색어와 카테고리 복원, 지정 Portfolio 파일 두 개다. Native Inspector 완료, Developer 파일 변경 관측. TypeScript·Node 6개·Chromium 1개·diff 확인 PASS. 별도 Native `review` 워크플로가 같은 소스 해시 및 증거를 확인해 PASS했다.
+- 원래 Native 개발 실행은 120초 제한으로 종료됐고 `BLOCKED`에서 결과 기록이 거부됐다. App Studio 상위·하위 작업 상태는 `NEEDS_REVIEW`로 동기화했다. 활성 작업 0, 격리 Native 쓰기 권한 회수. 다음 작업은 근거 보존을 전제로 해당 Native 재개 계약 검토다.
+- 사용자 응답과 실행 로그 분리, 세 표시 모드, 공통 AI 입력 구현. 실제 Codex 읽기 검수와 Chromium에서 Enter 단일 제출, 한국어 응답, 로그, 토큰 사용량 PASS. 독립 백엔드 247건, 프런트 빌드·타입 및 브라우저 PASS. 한글 조합은 Chromium 이벤트로 검증했다. 실기기 IME, 실제 모델 세션 재개, 채팅의 코드 전문 인라인 표시를 완료 처리하지 않았다.
+- 실제 백엔드 재시작에서 합성 작업 중단 및 응답·원본·표시 모드 복원 PASS. 활성 SSE 연결을 유지한 첫 검증은 종료 대기에서 차단돼 성공 검증에서 연결을 먼저 닫았다. 기존 로컬 App Studio 빌드와 새 작업 트리의 격리 빌드는 별도다.
+- 변경 파일은 백엔드 `job_response.py`, `main.py`, `runner.py`, 프런트 공통 composer·응답·작업 화면, 테스트와 검증 문서다. 재개 시 `project.json`, `ROADMAP.md` 및 `docs/portfolio-real-use.md`를 먼저 읽는다. Git 커밋·푸시·병합 및 운영 배포 미실행.
+
+## 이전 기록 · HIER 로컬 후속 작업 — LOCAL_FOLLOWUP_VERIFIED
 
 후속 사용자 요청에 따라 로컬 검증 스냅샷의 커밋·푸시를 승인받았다. 실제 Portfolio를 기본 로컬 등록부에 읽기 전용으로 등록했다. 파일·Git·역할 조회 PASS. 자동 인수는 소스 스냅샷 HTTP 422, AI 쓰기는 작업 트리 충돌 HTTP 409로 차단됐다. 실행 권한과 감시는 OFF, 활성 작업 0이다. 다음은 생성물 범위와 멀티모듈 실행 프로필을 구성해 기존 작업과 격리하는 것이다. 자세한 검수 결과는 docs/portfolio-local-readiness.md에 있다.
 

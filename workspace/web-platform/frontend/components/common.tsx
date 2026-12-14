@@ -53,7 +53,9 @@ export function Loading({ label = '실제 프로젝트 정보를 불러오는 �
 export function Empty({ title, description, children }: { title: string; description: string; children?: React.ReactNode }) { return <div className="empty"><Box size={28} strokeWidth={1.3} /><h3>{title}</h3><p>{description}</p>{children}</div>; }
 export function Badge({ value, prefix }: { value: any; prefix?: string }) {
   const labels: Record<string, string> = { queued: '대기', running: '실행 중', succeeded: '종료 성공', failed: '실패', cancelled: '취소', interrupted: '중단', blocked: '차단', unknown: '미확인', idle: '대기', stopped: '중지', development: '개발 중', not_deployed: '배포 기록 없음', REVERIFY_REQUIRED: '검증 갱신 필요', invalidated: '승인 무효' };
-  const label = value == null ? '미확인' : labels[String(value)] || String(value);
+  const key = String(value);
+  const label = value == null ? '미확인' : ['approval_wait', 'awaiting_approval'].includes(key.toLowerCase())
+    ? '승인 대기' : labels[key] || key;
   const kind = ['succeeded', 'running', 'healthy', 'PASS', 'deployed'].includes(value) ? 'good' : ['failed', 'blocked', 'FAIL', 'error'].includes(value) ? 'bad' : '';
   return <span className={`badge ${kind}`}>{prefix && <span className="muted">{prefix} </span>}<i />{label}</span>;
 }

@@ -400,3 +400,7 @@ in the observed regression scope. Full product/release acceptance is still incom
 linked/shared worktrees are explicitly unsupported, broader feature gaps remain, and
 the final independent agent reporting step was blocked. No production approval, remote
 push or full hostile multi-user security guarantee is granted by this consolidation.
+
+## 과거 작업 응답 소급 적용 독립 검수
+
+현재 변경 범위의 판정과 명령, 독립 ASGI·SQLite 근거는 [과거 작업 응답 소급 적용 독립 검수](job-history-qa.md)에 있다.

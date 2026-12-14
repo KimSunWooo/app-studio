@@ -1,0 +1,61 @@
+Timeout (0:00:40)!
+Thread 0x00007dd4e26966c0 (most recent call first):
+  File "/usr/lib/python3.12/selectors.py", line 468 in select
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 1949 in _run_once
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 641 in run_forever
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 674 in run_until_complete
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118 in run
+  File "./.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 2621 in run
+  File "./.venv/lib/python3.12/site-packages/anyio/_core/_eventloop.py", line 83 in run
+  File "./.venv/lib/python3.12/site-packages/anyio/from_thread.py", line 639 in run_blocking_portal
+  File "/usr/lib/python3.12/threading.py", line 1010 in run
+  File "/usr/lib/python3.12/threading.py", line 1073 in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1030 in _bootstrap
+
+Thread 0x00007dd4e6f17080 (most recent call first):
+  File "/usr/lib/python3.12/threading.py", line 355 in wait
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 451 in result
+  File "./.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 2853 in run_sync_from_thread
+  File "./.venv/lib/python3.12/site-packages/anyio/from_thread.py", line 119 in run_sync
+  File "./.venv/lib/python3.12/site-packages/anyio/from_thread.py", line 310 in _spawn_task_from_thread
+  File "./.venv/lib/python3.12/site-packages/anyio/from_thread.py", line 485 in start_task_soon
+  File "./.venv/lib/python3.12/site-packages/starlette/testclient.py", line 571 in __enter__
+  File "./tests/test_backend.py", line 29 in fixture
+  File "./.venv/lib/python3.12/site-packages/_pytest/fixtures.py", line 1067 in call_fixture_func
+  File "./.venv/lib/python3.12/site-packages/_pytest/fixtures.py", line 1407 in pytest_fixture_setup
+  File "./.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "./.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "./.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "./.venv/lib/python3.12/site-packages/_pytest/fixtures.py", line 1301 in execute
+  File "./.venv/lib/python3.12/site-packages/_pytest/fixtures.py", line 797 in _get_active_fixturedef
+  File "./.venv/lib/python3.12/site-packages/_pytest/fixtures.py", line 701 in getfixturevalue
+  File "./.venv/lib/python3.12/site-packages/_pytest/fixtures.py", line 877 in _fillfixtures
+  File "./.venv/lib/python3.12/site-packages/_pytest/python.py", line 1801 in setup
+  File "./.venv/lib/python3.12/site-packages/_pytest/runner.py", line 536 in setup
+  File "./.venv/lib/python3.12/site-packages/_pytest/runner.py", line 170 in pytest_runtest_setup
+  File "./.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "./.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "./.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "./.venv/lib/python3.12/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "./.venv/lib/python3.12/site-packages/_pytest/runner.py", line 361 in from_call
+  File "./.venv/lib/python3.12/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "./.venv/lib/python3.12/site-packages/_pytest/runner.py", line 132 in runtestprotocol
+  File "./.venv/lib/python3.12/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "./.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "./.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "./.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "./.venv/lib/python3.12/site-packages/_pytest/main.py", line 411 in pytest_runtestloop
+  File "./.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "./.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "./.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "./.venv/lib/python3.12/site-packages/_pytest/main.py", line 387 in _main
+  File "./.venv/lib/python3.12/site-packages/_pytest/main.py", line 333 in wrap_session
+  File "./.venv/lib/python3.12/site-packages/_pytest/main.py", line 380 in pytest_cmdline_main
+  File "./.venv/lib/python3.12/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "./.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "./.venv/lib/python3.12/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "./.venv/lib/python3.12/site-packages/_pytest/config/__init__.py", line 262 in _main
+  File "./.venv/lib/python3.12/site-packages/_pytest/config/__init__.py", line 286 in _console_main
+  File "./.venv/lib/python3.12/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main

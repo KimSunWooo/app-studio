@@ -1,0 +1,74 @@
+{
+  "checks": {
+    "chatgpt_login_with_api_keys_absent": true,
+    "enter_submission_http_202": true,
+    "codex_reported_thread": true,
+    "readonly_reviewer": true,
+    "raw_command_event": true,
+    "raw_exact_fixture_content": true,
+    "single_browser_request": true,
+    "usage_matches_reported": true,
+    "korean_message_without_reload": true,
+    "summary_hides_raw_json_command_session": true,
+    "ui_unexecuted_tests_and_unattested_review": true,
+    "summary_sse_payload_free": true,
+    "summary_sse_response_event": true,
+    "detailed_mode_separates_raw": true,
+    "raw_view_matches_saved_log": true,
+    "raw_mode_persists_after_reload": true,
+    "natural_answer_persists_after_reload": true,
+    "raw_logs_menu_filters_real_job": true,
+    "disposable_project_clean": true,
+    "fixture_source_unchanged": true,
+    "owned_servers_stopped": true,
+    "no_listener_on_both_verification_ports": true,
+    "both_agent_message_texts_contain_korean": true
+  },
+  "submitted": true,
+  "billing": "existing ChatGPT Codex login, API keys absent",
+  "backend_port": 20765,
+  "frontend_port": 15000,
+  "external_portfolio_touched": false,
+  "fixture_sha": "21b2ef950801f8d54bc0817831d6e473a425027b",
+  "codex_cli": "codex-cli 0.177.4",
+  "status": "succeeded",
+  "exit_code": 0,
+  "submissions": [
+    "review"
+  ],
+  "duration_seconds": 8.414,
+  "codex_event_types": {
+    "item.completed": 3,
+    "item.started": 1,
+    "thread.started": 1,
+    "turn.completed": 1,
+    "turn.started": 1
+  },
+  "tool_items": 1,
+  "raw_output_sha256": "e423346219484a61ad7431bbbf3f929fc902173f9c828fdb0181adf72487f8e2",
+  "allowed_job_review_status": "NEEDS_REVIEW",
+  "test_status": "NOT_TESTED",
+  "changed_file_count": 0,
+  "known_failure_reason": null,
+  "usage": {
+    "input_tokens": 30259,
+    "output_tokens": 181,
+    "cached_input_tokens": 20811
+  },
+  "usage_complete": true,
+  "public_messages": 2,
+  "summary_sse_types": [
+    "job.finished",
+    "job.queued",
+    "job.response",
+    "job.running",
+    "phase.finish",
+    "phase.start"
+  ],
+  "outcome": "PASS",
+  "subscription_session_corroboration": {
+    "matching_scoped_sessions": 1,
+    "assistant_output_messages": 2,
+    "korean_assistant_output_messages": 2
+  }
+}

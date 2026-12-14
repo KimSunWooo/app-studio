@@ -1,0 +1,2 @@
+PASS plain editor Enter is a newline; xterm terminal Enter is terminal input
+PASS denied and offline submissions retain the draft; successful retry alone clears it

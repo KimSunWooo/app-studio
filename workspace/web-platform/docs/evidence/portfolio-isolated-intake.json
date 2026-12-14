@@ -1,0 +1,26 @@
+{
+  "status": "PASS_READ_ONLY_INTAKE",
+  "original_source_boundary": {
+    "status": 422,
+    "reason": "Project tree exceeds verification file/byte limits"
+  },
+  "root": "data/portfolio-intake-6fe9b3e/workspace",
+  "git_sha": "6fe9b3eec965aebc51817acf30f335a7baa3e4a3",
+  "source_fingerprint": "v2:41fab47682d6b7235cf03a1587307188048d42ca13d48684327c7449557622d8",
+  "documents": [
+    "ARCHITECTURE",
+    "CURRENT_STATE",
+    "DEVELOPMENT_HISTORY",
+    "NEXT_ACTION",
+    "PROJECT_CONTEXT",
+    "ROADMAP",
+    "TECHNICAL_DEBT",
+    "VERIFICATION"
+  ],
+  "analysis_status": "awaiting_permission",
+  "native_detected": "portfolio-cli-v1",
+  "native_execution": "BLOCKED",
+  "read_only": true,
+  "app_jobs": 0,
+  "source_approval_state": "PENDING"
+}

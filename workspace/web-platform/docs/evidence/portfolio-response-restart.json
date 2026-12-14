@@ -1,0 +1,45 @@
+{
+  "outcome": "PASS",
+  "provenance": "synthetic Codex-format subprocess, actual backend, production-build frontend and Chromium",
+  "model_calls": 0,
+  "checks": {
+    "fixture_sha_reused": true,
+    "live_summary_before_stop": true,
+    "active_before_signal": true,
+    "first_backend_shutdown_graceful": true,
+    "backend_pid_replaced": true,
+    "interrupted_job_and_phase": true,
+    "raw_and_natural_preserved": true,
+    "partial_usage_preserved_with_incomplete_flag": true,
+    "session_not_duplicated": true,
+    "browser_restore_raw_after_real_backend_restart": true,
+    "browser_restore_natural_and_interruption": true,
+    "browser_logs_after_restart": true,
+    "isolated_fixture_clean": true,
+    "services_stopped": true,
+    "fixture_child_stopped": true
+  },
+  "asgi_grace_period_expired": false,
+  "status_before": "running",
+  "status_after": "interrupted",
+  "phase_after": [
+    "interrupted"
+  ],
+  "usage_after": {
+    "input_tokens": 9,
+    "output_tokens": 2
+  },
+  "usage_complete_after": false,
+  "initial_attempt": {
+    "result": "FAIL",
+    "condition": "browser summary SSE open, default Uvicorn shutdown wait",
+    "verification_wait_seconds": 22,
+    "observed": "backend still waiting for active connections",
+    "services_stopped": true,
+    "fixture_child_stopped": true
+  },
+  "completed_attempt": {
+    "browser_stream_closed_before_shutdown": true,
+    "configured_grace_seconds": 6
+  }
+}

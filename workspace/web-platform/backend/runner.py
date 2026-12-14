@@ -20,6 +20,7 @@ import psutil
 from .projects import agents, artifact_fingerprint, file_snapshot, git_info, source_fingerprint, upgrade_settings
 from .security import fail, redact
 from .execution import TOKEN_FIELDS, aggregate_usage, configured_command, observe_usage_event
+from .job_response import USER_RESPONSE_POLICY, machine_response, observe_problem, observe_response
 from .git_boundary import GitBoundaryError, repository_identity, safe_git_env
 from .store import now, uid
 
@@ -328,7 +329,7 @@ class Runner:
                 fail('Session does not belong to this project or is still active', 403)
         job = dict(id=uid(), app_id=app['id'], kind=kind, agent=payload.get('agent'), prompt=self.clean(payload.get('prompt') or '', app['id']),
                    status='queued', created_at=now(), started_at=None, finished_at=None, exit_code=None, output='',
-                   session_id=payload.get('session_id'), changed_files=[], usage={}, error=None, phases=[])
+                   session_id=payload.get('session_id'), changed_files=[], usage={}, error=None, phases=[], response_messages=[])
         job.update(profile=payload.get('profile'), command=selected_command or None, retry_of=payload.get('retry_of'),
                    retry_root=(retry.get('retry_root') or retry['id']) if retry else None,
                    retry_attempt=1 + sum(j.get('retry_root') == (retry.get('retry_root') or retry['id']) for j in self.store.items('jobs', app['id'])) if retry else 0,
@@ -418,28 +419,57 @@ class Runner:
                 await process.stdin.drain()
                 process.stdin.close()
             async def read():
-                byte_count = 0
-                while chunk := await process.stdout.readline():
-                    byte_count += len(chunk)
-                    if byte_count > 4 * 1024 * 1024:
-                        raise RuntimeError('Job output limit exceeded (4 MiB)')
-                    line = self.clean(chunk.decode(errors='replace'), app['id'])
+                def clean(value):
+                    return self.clean(value, app['id'])
+
+                def record(raw):
+                    line = clean(raw.decode(errors='replace'))
                     job['output'] = (job['output'] + line)[-200000:]
+                    response_changed = False
                     if ai:
                         try:
                             event = json.loads(line)
-                            if not isinstance(event, dict):
-                                continue
-                            observe_usage_event(job, event)
-                            if event.get('type') == 'thread.started':
-                                job['session_id'] = event.get('thread_id')
-                            model = event.get('model')
-                            if model:
-                                job['observed_model'] = model
-                        except (ValueError, AttributeError):
+                            if isinstance(event, dict) and isinstance(event.get('type'), str):
+                                observe_usage_event(job, event)
+                                if event['type'] == 'thread.started' and isinstance(event.get('thread_id'), str):
+                                    job['session_id'] = event['thread_id']
+                                model = event.get('model')
+                                if model and isinstance(model, str):
+                                    job['observed_model'] = model
+                                observe_problem(job, event)
+                                response_changed = observe_response(job, event, clean)
+                        except (ValueError, AttributeError, RecursionError):
                             pass
                     self.store.put('jobs', job)
                     self.event(app['id'], 'output', {'text': line}, job['id'])
+                    if response_changed:
+                        self.event(app['id'], 'job.response', {}, job['id'])
+
+                # Reassemble complete JSONL records before decoding UTF-8 or parsing.
+                # At EOF preserve even a malformed or unterminated final record.
+                output_limit = 4 * 1024 * 1024
+                pending = bytearray()
+                byte_count = 0
+                while chunk := await process.stdout.read(16384):
+                    remaining = output_limit - byte_count
+                    byte_count += len(chunk)
+                    pending.extend(chunk[:remaining])
+                    start = 0
+                    while (line_end := pending.find(b'\n', start)) >= 0:
+                        record(bytes(pending[start:line_end+1]))
+                        start = line_end + 1
+                    del pending[:start]
+                    if byte_count > output_limit:
+                        if pending:
+                            # The boundary may be inside structured data. Keep it
+                            # observable in Logs without interpreting it as a reply.
+                            line = clean(bytes(pending).decode(errors='replace'))
+                            job['output'] = (job['output'] + line)[-200000:]
+                            self.store.put('jobs', job)
+                            self.event(app['id'], 'output', {'text': line, 'truncated': True}, job['id'])
+                        raise RuntimeError('Job output limit exceeded (4 MiB)')
+                if pending:
+                    record(bytes(pending))
                 return await process.wait()
             code = await asyncio.wait_for(read(), timeout=app['settings']['timeout_seconds'])
             if resource_task.done() and not resource_task.cancelled() and resource_task.exception():
@@ -480,6 +510,8 @@ class Runner:
         prompt = SAFETY + '\nRole: ' + (role or 'default inherited agent') + '\n' + instructions + '\nTask:\n' + job['prompt']
         if readonly:
             prompt += '\nIndependent review only. Do not edit implementation. Return findings with file/line/severity and unverified checks.'
+        if not machine_response(job):
+            prompt += '\n' + USER_RESPONSE_POLICY
         return args, prompt
 
     async def run_job(self, job_id):
@@ -522,6 +554,7 @@ class Runner:
                     phases = [(kind, job.get('agent') or (self.resolve_role(app, 'Reviewer') if kind == 'review' else None))]
                 exit_code = 0
                 for phase, role in phases:
+                    job.pop('_response_problem', None)
                     phase_kind, _, phase_profile = phase.partition(':')
                     record = dict(name=phase_kind, profile=phase_profile or job.get('profile') if phase_kind in {'test','build'} else None, agent=role, status='running', started_at=now(), exit_code=None, ai=phase_kind not in {'test','build'})
                     if record['ai']:
@@ -537,6 +570,7 @@ class Runner:
                         if not record['source_fingerprint_start']:
                             fail('BLOCKED: review source tree is unverifiable', 422)
                     job['phases'].append(record)
+                    self.store.put('jobs', job)
                     self.event(app['id'], 'phase.start', record, job_id)
                     if phase_kind in {'test', 'build'}:
                         argv = configured_command(app['settings'], phase_kind, record['profile'])
@@ -556,6 +590,7 @@ class Runner:
                     elif phase_kind == 'test':
                         record['source_fingerprint'] = await asyncio.to_thread(source_fingerprint, app)
                     record.update(status='succeeded' if exit_code == 0 else 'failed', exit_code=exit_code, finished_at=now())
+                    self.store.put('jobs', job)
                     self.event(app['id'], 'phase.finish', record, job_id)
                     if exit_code:
                         break

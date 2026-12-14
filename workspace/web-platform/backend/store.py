@@ -8,6 +8,28 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+HISTORY_FIELDS = (
+    'id', 'app_id', 'kind', 'agent', 'prompt', 'status', 'created_at', 'started_at', 'finished_at',
+    'exit_code', 'duration_seconds', 'session_id', 'profile', 'autonomy_run_id', 'workflow_phase',
+    'hierarchy_task_id', 'usage', 'usage_complete', 'usage_source', 'verification_status',
+    'source_fingerprint', 'requested_model', 'observed_model',
+)
+HISTORY_PHASE_FIELDS = (
+    'name', 'kind', 'agent', 'role', 'profile', 'status', 'started_at', 'finished_at', 'exit_code',
+    'duration_seconds', 'usage', 'usage_source', 'requested_model', 'model_source', 'observed_model',
+)
+
+
+def _json_fields(column, fields):
+    values = []
+    for key in fields:
+        extract = f"json_extract({column}, '$.{key}')"
+        if key == 'usage_complete':
+            extract = f"CASE json_type({column}, '$.{key}') WHEN 'true' THEN json('true') WHEN 'false' THEN json('false') END"
+        values.append(f"'{key}', {extract}")
+    return ', '.join(values)
+
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -62,6 +84,21 @@ class Store:
         rows = self.query(f'SELECT data FROM {table}' + (' WHERE app_id=?' if app_id else ''), (app_id,) if app_id else ())
         return [json.loads(row['data']) for row in rows]
 
+    def job_history(self, app_id):
+        """Project the list fields inside SQLite; do not ship or parse historic output tails."""
+        jobs = _json_fields('jobs.data', HISTORY_FIELDS)
+        phases = _json_fields('phase.value', HISTORY_PHASE_FIELDS)
+        rows = self.query(f'''
+            SELECT json_object({jobs}, 'phases', (
+                SELECT json_group_array(json_object({phases}))
+                FROM json_each(jobs.data, '$.phases') AS phase
+                WHERE phase.type='object'
+            )) AS data
+            FROM jobs WHERE app_id=?
+            ORDER BY json_extract(jobs.data, '$.created_at') DESC, id DESC
+        ''', (app_id,))
+        return [json.loads(row['data']) for row in rows]
+
     def get(self, table, item_id):
         assert table in {'apps', 'jobs', 'approvals', 'deployments', 'hierarchy_tasks'}
         rows = self.query(f'SELECT data FROM {table} WHERE id=?', (item_id,))
@@ -87,6 +124,48 @@ class Store:
     def events(self, app_id, after=0, limit=500):
         rows = self.query('SELECT * FROM events WHERE app_id=? AND id>? ORDER BY id LIMIT ?', (app_id, after, limit))
         return [{**row, 'data': json.loads(row['data'])} for row in rows]
+
+    def job_events(self, app_id, job_id, *, after=0, through=None, newest=False, limit=500, search=''):
+        clauses = ['app_id=?', 'job_id=?', 'id>?']
+        args = [app_id, job_id, after]
+        if through is not None:
+            clauses.append('id<=?')
+            args.append(through)
+        if search:
+            clauses.append("instr(lower(data || ' ' || type || ' ' || created_at || ' ' || app_id || ' ' || job_id), ?) > 0")
+            args.append(json.dumps(search.lower())[1:-1])
+        order = 'DESC' if newest else 'ASC'
+        rows = self.query(f"SELECT * FROM events WHERE {' AND '.join(clauses)} ORDER BY id {order} LIMIT ?",
+                          (*args, limit))
+        if newest:
+            rows.reverse()
+        return [{**row, 'data': json.loads(row['data'])} for row in rows]
+
+    def response_journal(self, app_id, job_id):
+        """Read a bounded suffix of saved phase and output events for one detail view."""
+        remaining = 4 * 1024 * 1024
+        selected = []
+        with self.lock:
+            rows = self.db.execute('''
+                SELECT type, CAST(data AS BLOB) FROM events
+                WHERE app_id=? AND job_id=? AND type IN ('phase.start', 'phase.finish', 'output')
+                ORDER BY id DESC LIMIT 20000
+            ''', (app_id, job_id))
+            try:
+                for kind, data in rows:
+                    remaining -= len(data)
+                    if remaining < 0:
+                        break
+                    selected.append((kind, data))
+            finally:
+                rows.close()
+        journal = []
+        for kind, data in reversed(selected):
+            try:
+                journal.append((kind, json.loads(data)))
+            except (ValueError, UnicodeError, RecursionError):
+                journal.append(('gap', None))
+        return journal
 
     def audit(self, app_id, operation, data):
         self.execute('INSERT INTO audits VALUES(?,?,?,?,?)', (uid(), app_id, operation, json.dumps(data), now()))

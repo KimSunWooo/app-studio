@@ -32,6 +32,7 @@ from .images import normalize_image
 from .runner import Runner, TERMINAL, available_port
 from .terminal_sessions import TerminalSession, revokes_terminal
 from .autonomy import Autonomy
+from .job_response import response_view, summary_event
 from .hierarchy import Hierarchy
 from .usage_ledger import UsageLedger
 from .comparisons import Comparisons
@@ -236,7 +237,7 @@ def create_app(data_dir=None, testing=False):
 
     reverify_notice = 'Fingerprint algorithm upgraded to v2. Historical execution is preserved; rerun tests/build/independent review and request a new approval before relying on this evidence.'
 
-    def job_view(job):
+    def job_view(job, *, with_response=False, with_journal=False):
         value = dict(job)
         owner=store.get('apps',value['app_id'])
         try:
@@ -256,6 +257,21 @@ def create_app(data_dir=None, testing=False):
             value['verification_invalid_reason'] = reverify_notice
             value['historical_verification_status'] = value.get('verification_status')
             value['verification_status'] = 'REVERIFY_REQUIRED'
+        if with_response:
+            task_id = value.get('hierarchy_task_id')
+            task = store.get('hierarchy_tasks', task_id) if task_id and value.get('kind') == 'native' else None
+            if task and (task.get('app_id') != value['app_id'] or
+                         (task.get('job_id') != value['id'] and value.get('execution_owner') != 'project_native')):
+                task = None
+            journal = ()
+            if (with_journal and 'response_messages' not in value and value.get('kind') in ('ai', 'review', 'orchestrate')
+                    and not (value.get('kind') == 'review' and value.get('autonomy_run_id'))):
+                journal = store.response_journal(value['app_id'], value['id'])
+            value['user_response'] = response_view(value, lambda field: runner.clean(field, value['app_id']),
+                                                  task, owner['path'] if owner else None, journal)
+        # Persistence-only identity/dedup fields are not part of the response.
+        value.pop('response_messages', None)
+        value.pop('_response_problem', None)
         return value
 
     async def bounded_read_command(argv, cwd=None, timeout=12):
@@ -913,9 +929,11 @@ def create_app(data_dir=None, testing=False):
         return {'action': action, 'exit_code': code, 'output': runner.clean(output, app_id), 'status': 'succeeded' if code == 0 else 'failed'}
 
     @app.get('/api/apps/{app_id}/jobs')
-    async def jobs(app_id: str):
+    async def jobs(app_id: str, view: str = 'full'):
         get_app(app_id)
-        return [job_view(job) for job in sorted(store.items('jobs', app_id), key=lambda x: x['created_at'], reverse=True)]
+        if view == 'history':
+            return store.job_history(app_id)
+        return [job_view(job, with_response=True) for job in sorted(store.items('jobs', app_id), key=lambda x: x['created_at'], reverse=True)]
 
     @app.get('/api/apps/{app_id}/tests/compare')
     async def compare_tests(app_id: str, left: str, right: str):
@@ -934,7 +952,7 @@ def create_app(data_dir=None, testing=False):
 
     @app.get('/api/apps/{app_id}/jobs/{job_id}')
     async def job(app_id: str, job_id: str):
-        return job_view(get_job(app_id, job_id))
+        return job_view(get_job(app_id, job_id), with_response=True, with_journal=True)
 
     @app.post('/api/apps/{app_id}/jobs/{job_id}/cancel')
     async def cancel(app_id: str, job_id: str):
@@ -967,8 +985,10 @@ def create_app(data_dir=None, testing=False):
         return record
 
     @app.get('/api/apps/{app_id}/events')
-    async def events(app_id: str, request: Request, after: int = 0):
+    async def events(app_id: str, request: Request, after: int = 0, view: str = 'raw'):
         get_app(app_id)
+        if view not in {'raw', 'summary'}:
+            fail('Unsupported event view', 422)
         cursor = max(after, 0)
         header_cursor = request.headers.get('last-event-id', '')
         if header_cursor.isdigit():
@@ -979,25 +999,48 @@ def create_app(data_dir=None, testing=False):
                 if not auth.valid(request.cookies.get(COOKIE)):
                     break
                 rows = store.events(app_id, cursor)
+                sent = False
                 for row in rows:
                     cursor = row['id']
-                    yield f'id: {cursor}\ndata: {json.dumps(row)}\n\n'
-                if not rows:
+                    event = summary_event(row) if view == 'summary' else row
+                    if event is not None:
+                        yield f'id: {cursor}\ndata: {json.dumps(event)}\n\n'
+                        sent = True
+                if not sent:
                     yield ': heartbeat\n\n'
                 await asyncio.sleep(.5)
         return StreamingResponse(stream(), media_type='text/event-stream', headers={'X-Accel-Buffering': 'no'})
 
     @app.get('/api/apps/{app_id}/logs/download')
-    async def logs_download(app_id: str):
+    async def logs_download(app_id: str, job_id: str | None = None):
         get_app(app_id)
+        headers = {'Content-Disposition': 'attachment; filename="studio-logs.jsonl"'}
+        if job_id is not None:
+            get_job(app_id, job_id)
+            latest = store.job_events(app_id, job_id, newest=True, limit=1)
+            through = latest[0]['id'] if latest else 0
+
+            async def stream_job_logs():
+                cursor = 0
+                while cursor < through:
+                    rows = store.job_events(app_id, job_id, after=cursor, through=through, limit=100)
+                    if not rows:
+                        break
+                    cursor = rows[-1]['id']
+                    yield ''.join(json.dumps(row) + '\n' for row in rows)
+
+            return StreamingResponse(stream_job_logs(), media_type='text/plain', headers=headers)
         rows = store.events(app_id, 0, 10000)
-        return Response('\n'.join(json.dumps(row) for row in rows), media_type='text/plain', headers={'Content-Disposition': 'attachment; filename="studio-logs.jsonl"'})
+        return Response('\n'.join(json.dumps(row) for row in rows), media_type='text/plain', headers=headers)
 
     @app.get('/api/apps/{app_id}/logs')
-    async def logs(app_id: str, q: str = ''):
+    async def logs(app_id: str, q: str = '', job_id: str | None = None):
         get_app(app_id)
         if len(q) > 200:
             fail('Query too long', 422)
+        if job_id is not None:
+            get_job(app_id, job_id)
+            return store.job_events(app_id, job_id, newest=True, search=q)
         return [row for row in store.events(app_id, 0, 5000) if q.lower() in json.dumps(row).lower()][-500:]
 
     @app.get('/api/apps/{app_id}/usage')

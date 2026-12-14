@@ -71,10 +71,11 @@ export function AgentRuns({ app, role, jobs, onChanged }: { app: Application; ro
     <div className="panel-heading"><h3>이 역할의 실제 실행 이력</h3><span>{history.length}개 기록</span></div>
     {history.length ? <>
       <div className="rows">{history.slice(0, 8).map(item => <button className="data-row clickable" key={item.id} onClick={() => setSelected(item.id)}>
-        <span><strong>{item.prompt || item.kind}</strong><small>{item.id.slice(0, 8)} · {date(item.created_at)}</small></span>
+        <span><strong>{item.prompt || item.kind}</strong><small>{date(item.created_at)}</small></span>
         <Badge value={item.status} /><span>{duration(item.duration_seconds)}</span>
       </button>)}</div>
-      {job && <><JobPhases job={job} /><RetryJob key={job.id} app={app} job={job} onRetried={onChanged} /></>}
+      {job && <><Link className="button small" href={`/apps/${app.id}/develop?job=${encodeURIComponent(job.id)}`}>작업 응답 보기</Link>
+        <JobPhases job={job} /><RetryJob key={job.id} app={app} job={job} onRetried={onChanged} /></>}
     </> : <p className="muted">이 역할로 실행한 실제 기록이 없습니다.</p>}
   </div>;
 }
