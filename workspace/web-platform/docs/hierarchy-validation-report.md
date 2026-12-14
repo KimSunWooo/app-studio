@@ -1,5 +1,7 @@
 # 계층형 오케스트레이션 검증 결과
 
+이 문서는 첫 검증 기록이다. 후속 작업에서 격리된 복사본의 Native 종단 실행과 A/B/C/D 단일 파일럿을 확인했다. [후속 결과](hierarchy-local-followup.md)
+
 최종 상태: **PARTIALLY_VERIFIED_NATIVE_BLOCKED**. 로컬 코드·회귀·실제 API/UI 범위는 PASS.
 실제 Native 모델 단계와 4방식 모델 비교는 BLOCKED/NOT TESTED로 남는다.
 검증 승인: 사용자 “계층형 오케스트레이션 검증 진행”, 후속 “재개”.

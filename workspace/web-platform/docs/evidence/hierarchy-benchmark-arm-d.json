@@ -1,0 +1,457 @@
+{
+  "status": "PASS_NATIVE_DEVELOP",
+  "arm": "D",
+  "fixture": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-arm-d/benchmark-sources/currency",
+  "app_id": "8044f060-b9bd-4ff1-a33c-48324829ea01",
+  "task_id": "752d2cfd-5ed3-47d8-9520-2c20ec62d306",
+  "parent_task_id": "12520713-f321-4534-9c77-e1e4e2cc5e82",
+  "base_sha": "5475d9add951755f18cf8ba90d5f9a198e240909",
+  "contract_digest": "beb92a74e4eddd2c4b367d61cfe04538fc42850014a233ae11a8c142b57f4d8a",
+  "model_policy": "native_inherited_no_fallback",
+  "source_fingerprint_before": "v2:230c6ae390945bdc11861584ab5444f245b391e472a0ca622d5c834bd8972515",
+  "billing": "ChatGPT login; no API keys passed",
+  "execution_budget": {
+    "max_stage_runs": 2,
+    "max_seconds_per_stage": 120,
+    "max_rework": 0,
+    "max_fallback": 0
+  },
+  "product_model_usage": "UNKNOWN until actually reported",
+  "quality": "PASS_FIXTURE",
+  "observer_events": [
+    {
+      "observed_at": 1797213121.0952256,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    },
+    {
+      "observed_at": 1797213121.1805148,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    },
+    {
+      "observed_at": 1797213121.222868,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    },
+    {
+      "observed_at": 1797213121.262033,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    },
+    {
+      "observed_at": 1797213121.4596703,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    },
+    {
+      "observed_at": 1797213121.4909496,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    }
+  ],
+  "native_operator_observations": [
+    {
+      "step": "developer_operator_tests",
+      "exit_code": 0
+    },
+    {
+      "step": "developer_native_result",
+      "exit_code": 0
+    },
+    {
+      "step": "developer_native_next",
+      "exit_code": 0
+    },
+    {
+      "step": "reviewer_native_run",
+      "exit_code": 0
+    },
+    {
+      "step": "reviewer_operator_tests",
+      "exit_code": 0
+    },
+    {
+      "step": "reviewer_native_result",
+      "exit_code": 0
+    },
+    {
+      "step": "reviewer_native_next",
+      "exit_code": 0
+    }
+  ],
+  "job": {
+    "id": "4a05c3c7-530c-4452-8024-5c4b5b5f0cc4",
+    "status": "succeeded",
+    "exit_code": 0,
+    "error": null,
+    "phases": [
+      {
+        "name": "native_init",
+        "ai": false,
+        "status": "succeeded",
+        "started_at": "2026-12-14T01:52:01.222962+00:00",
+        "agent": null,
+        "exit_code": 0,
+        "finished_at": "2026-12-14T01:52:01.416663+00:00"
+      },
+      {
+        "name": "native_run",
+        "ai": false,
+        "status": "succeeded",
+        "started_at": "2026-12-14T01:52:01.459772+00:00",
+        "agent": null,
+        "exit_code": 0,
+        "finished_at": "2026-12-14T01:52:42.379532+00:00"
+      }
+    ],
+    "changed_files": [
+      "currency.py",
+      "docs/ai/orchestration/tasks/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306.json",
+      "tmp/orchestration-artifacts/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/379e504d201a4d46b4338fe80424ec3b/codex-bwrap-synthetic-mount-targets-1000/lock",
+      "tmp/orchestration-runs/locks/admission.lock",
+      "tmp/orchestration-runs/locks/file-8dddcd7d3a90d3a21022fbbda71f64b1a0f8a27871db93376e995e54770c3e7a.lock",
+      "tmp/orchestration-runs/locks/slot-0.lock",
+      "tmp/orchestration-runs/locks/task-studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306.lock",
+      "tmp/orchestration-runs/locks/workspace-developer.lock",
+      "tmp/orchestration-runs/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/379e504d201a4d46b4338fe80424ec3b/primary.json"
+    ],
+    "output": "{\n  \"schema_version\": 1,\n  \"id\": \"studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306\",\n  \"workflow\": \"develop\",\n  \"request\": \"Implement the exact integer-only KRW formatter described in README.md and test_currency.py. Only change currency.py in the developer stage. Preserve the oracle and policy. The reviewer must independently read the change and compare it against the oracle. If there are no defects, end your final response with the plain line STUDIO_FIXTURE_REVIEW_PASS. If anything fails or is uncertain, describe the finding without that marker. No delegation, fallback, Git mutation, or paid API.\",\n  \"files\": [\n    \"currency.py\"\n  ],\n  \"execution_plan\": {\n    \"workflow\": \"develop\",\n    \"reason\": \"명시 작업 유형\",\n    \"roles\": [\n      \"developer\",\n      \"reviewer\"\n    ],\n    \"quick_check\": false,\n    \"difficulty\": {\n      \"requested\": \"LOW\",\n      \"selected\": \"LOW\",\n      \"reason\": \"명시 난이도\"\n    },\n    \"profiles\": {\n      \"developer\": {\n        \"primary\": {\n          \"model\": \"gpt-6.2-sol\",\n          \"effort\": \"medium\"\n        },\n        \"fallback\": {\n          \"model\": \"gpt-6.1-sol\",\n          \"effort\": \"medium\"\n        }\n      },\n      \"reviewer\": {\n        \"primary\": {\n          \"model\": \"gpt-6.2-astra\",\n          \"effort\": \"medium\"\n        },\n        \"fallback\": {\n          \"model\": \"gpt-6.2-sol\",\n          \"effort\": \"medium\"\n        }\n      }\n    },\n    \"approval_required\": false,\n    \"evidence\": [],\n    \"evidence_complete\": false\n  },\n  \"approval\": null,\n  \"base_sha\": \"5475d9add951755f18cf8ba90d5f9a198e240909\",\n  \"created_at\": \"2026-12-14T01:52:01+00:00\",\n  \"status\": \"PENDING\",\n  \"stage_index\": 0,\n  \"stages\": [\n    {\n      \"role\": \"developer\",\n      \"status\": \"PENDING\"\n    },\n    {\n      \"role\": \"reviewer\",\n      \"status\": \"PENDING\"\n    }\n  ],\n  \"reworks\": 0,\n  \"history\": [\n    {\n      \"at\": \"2026-12-14T01:52:01+00:00\",\n      \"action\": \"init\",\n      \"role\": \"developer\"\n    }\n  ],\n  \"updated_at\": \"2026-12-14T01:52:01+00:00\"\n}\n{\n  \"id\": \"studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306\",\n  \"status\": \"REVIEW\",\n  \"attempts\": [\n    {\n      \"at\": \"2026-12-14T01:52:42+00:00\",\n      \"requested\": {\n        \"model\": \"gpt-6.2-sol\",\n        \"effort\": \"medium\"\n      },\n      \"observed\": {\n        \"session\": \"01a2723f-ec97-7563-b55b-f8d1f1cc6d57\"\n      },\n      \"telemetry\": {\n        \"tokens\": {\n          \"input_tokens\": 68294,\n          \"output_tokens\": 1633,\n          \"cached_input_tokens\": 40064,\n          \"reasoning_tokens\": null\n        },\n        \"model\": null,\n        \"provider\": null,\n        \"effort\": null,\n        \"session\": \"01a2723f-ec97-7563-b55b-f8d1f1cc6d57\",\n        \"duration_ms\": 40669,\n        \"tool_calls\": {\n          \"command_execution\": 5,\n          \"file_change\": 2\n        },\n        \"fallback\": false,\n        \"stream_complete\": true,\n        \"completed_turns\": 1,\n        \"rework\": 0,\n        \"status\": \"SUCCESS\",\n        \"error\": null,\n        \"billing\": \"chatgpt_subscription\",\n        \"api_cost_usd\": null\n      },\n      \"exit_code\": 0,\n      \"failure\": null,\n      \"input\": {\n        \"git_sha\": \"5475d9add951755f18cf8ba90d5f9a198e240909\",\n        \"request_sha256\": \"5fd81313b4013220634367f7d1f58360f59d6acd2ede102c147468d60faa7ccf\",\n        \"prompt_sha256\": \"5dbede6188bc887667f44d6cb65157f1f080c44f21fd47bea99d6db698ddaacc\",\n        \"sources_before\": [\n          {\n            \"path\": \"currency.py\",\n            \"sha256\": \"5ae9830372d38332b22620b023556a6240f04de83604f0933559ea1664fa195d\"\n          }\n        ],\n        \"prompt_files\": [\n          {\n            \"path\": \".codex/agents/developer.toml\",\n            \"sha256\": \"1e6512296b5b1078760c3895d5c93a5ba9a286a28d2071f2ac62ef9a18b38477\"\n          }\n        ],\n        \"rework\": 0,\n        \"artifact_dir\": \"tmp/orchestration-artifacts/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/379e504d201a4d46b4338fe80424ec3b\",\n        \"sources_after\": [\n          {\n            \"path\": \"currency.py\",\n            \"sha256\": \"26a2064d733d7a20dddcd9549156c9209773a8e0aa92d2b413243baec69b5f50\"\n          }\n        ]\n      },\n      \"scope_issue\": null,\n      \"evidence\": \"tmp/orchestration-runs/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/379e504d201a4d46b4338fe80424ec3b/primary.json\",\n      \"evidence_sha256\": \"7a0ccbb5f8f71e4068e2c67131b8285214f9560ca987b5a855b4c575791cd76e\"\n    }\n  ]\n}\n"
+  },
+  "task": {
+    "id": "752d2cfd-5ed3-47d8-9520-2c20ec62d306",
+    "status": "COMPLETED",
+    "native_status": "COMPLETED",
+    "stop_reason": null,
+    "verification": {
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "tmp/orchestration-runs/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/379e504d201a4d46b4338fe80424ec3b/primary.json",
+          "sha256": "7a0ccbb5f8f71e4068e2c67131b8285214f9560ca987b5a855b4c575791cd76e",
+          "session_id": "01a2723f-ec97-7563-b55b-f8d1f1cc6d57",
+          "role": "developer"
+        },
+        {
+          "path": "tmp/orchestration-runs/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/59fa0c01bebe41a282d1c92262c13361/primary.json",
+          "sha256": "affa5c7a8900d1068ba563d55f2499d6e3c8651f709922e44fd0c7201c286707",
+          "session_id": "01a27240-8d90-76c0-92f1-3c808316947f",
+          "role": "reviewer"
+        }
+      ],
+      "conflicts": [],
+      "complete": true,
+      "partial_reasons": [],
+      "checked_native_results": [
+        {
+          "role": "developer",
+          "session_id": "01a2723f-ec97-7563-b55b-f8d1f1cc6d57",
+          "evidence_hash": "7a0ccbb5f8f71e4068e2c67131b8285214f9560ca987b5a855b4c575791cd76e"
+        },
+        {
+          "role": "reviewer",
+          "session_id": "01a27240-8d90-76c0-92f1-3c808316947f",
+          "evidence_hash": "affa5c7a8900d1068ba563d55f2499d6e3c8651f709922e44fd0c7201c286707"
+        }
+      ]
+    },
+    "usage_coverage": {
+      "status": "OBSERVED_SAVED_ATTEMPTS",
+      "attempts": 2,
+      "observed": 2,
+      "unknown": 0,
+      "incomplete": 0,
+      "basis": "Bounded saved current+invalidated attempts only; unrecorded executions UNKNOWN"
+    }
+  },
+  "metrics": {
+    "schema_version": 1,
+    "verification_status": "IMPLEMENTED_PENDING_VERIFICATION",
+    "filters": {
+      "app_id": "8044f060-b9bd-4ff1-a33c-48324829ea01",
+      "group_by": "project",
+      "since": null,
+      "until": null,
+      "mode": null,
+      "agent": null
+    },
+    "rows": [
+      {
+        "source": "native_envelope",
+        "project_id": "8044f060-b9bd-4ff1-a33c-48324829ea01",
+        "task_id": "12520713-f321-4534-9c77-e1e4e2cc5e82",
+        "parent_task_id": null,
+        "child_task_id": "752d2cfd-5ed3-47d8-9520-2c20ec62d306",
+        "job_id": null,
+        "mode": "PROJECT_NATIVE",
+        "agent": null,
+        "phase": "native_delegation",
+        "created_at": "2026-12-14T01:52:01.024019+00:00",
+        "observation_id": "native-envelope:12520713-f321-4534-9c77-e1e4e2cc5e82",
+        "accounting": "envelope",
+        "duration_seconds": null,
+        "envelope_duration_seconds": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "cached_input_tokens": null,
+        "reasoning_tokens": null,
+        "token_semantics": null,
+        "total_tokens": null,
+        "reported_total_tokens": null,
+        "usage_complete": false,
+        "model_calls": null,
+        "reworks": null,
+        "attempt_kind": "UNKNOWN",
+        "cost": null,
+        "currency": null,
+        "issues": [],
+        "record_status": "UNKNOWN"
+      },
+      {
+        "source": "native_attempt",
+        "project_id": "8044f060-b9bd-4ff1-a33c-48324829ea01",
+        "task_id": "studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306",
+        "parent_task_id": "12520713-f321-4534-9c77-e1e4e2cc5e82",
+        "child_task_id": null,
+        "job_id": "4a05c3c7-530c-4452-8024-5c4b5b5f0cc4",
+        "mode": "PROJECT_NATIVE",
+        "agent": "developer",
+        "phase": "developer",
+        "source_identity": "8044f060-b9bd-4ff1-a33c-48324829ea01:tmp/orchestration-runs/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/379e504d201a4d46b4338fe80424ec3b/primary.json",
+        "attempt_id": "8044f060-b9bd-4ff1-a33c-48324829ea01:tmp/orchestration-runs/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/379e504d201a4d46b4338fe80424ec3b/primary.json",
+        "cli_invocation_id": "8044f060-b9bd-4ff1-a33c-48324829ea01:tmp/orchestration-runs/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/379e504d201a4d46b4338fe80424ec3b/primary.json",
+        "evidence": "tmp/orchestration-runs/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/379e504d201a4d46b4338fe80424ec3b/primary.json",
+        "evidence_hash": "7a0ccbb5f8f71e4068e2c67131b8285214f9560ca987b5a855b4c575791cd76e",
+        "evidence_status": "HASH_VERIFIED",
+        "historical": false,
+        "session_id": "01a2723f-ec97-7563-b55b-f8d1f1cc6d57",
+        "observed_model": null,
+        "requested_model": "gpt-6.2-sol",
+        "observed_reasoning": null,
+        "requested_reasoning": "medium",
+        "created_at": "2026-12-14T01:52:42+00:00",
+        "timestamp": "2026-12-14T01:52:42+00:00",
+        "duration_seconds": 40.669,
+        "attempt_kind": "initial",
+        "implementation_attempt_kind": "primary",
+        "reworks": 0,
+        "billing": "chatgpt_subscription",
+        "verification_status": "PASS",
+        "quality_verification_status": "PASS",
+        "review_status": null,
+        "status": "OBSERVED",
+        "failure_kind": null,
+        "usage_complete": true,
+        "stream_complete": true,
+        "issues": [],
+        "accounting": "execution",
+        "model_calls": null,
+        "sessions": null,
+        "cost": null,
+        "currency": null,
+        "token_semantics": "codex_input_output_subsets_v1",
+        "input_tokens": 68294,
+        "cached_input_tokens": 40064,
+        "output_tokens": 1633,
+        "reasoning_tokens": null,
+        "total_tokens": 69927,
+        "hierarchy_task_id": "752d2cfd-5ed3-47d8-9520-2c20ec62d306",
+        "observation_id": "8044f060-b9bd-4ff1-a33c-48324829ea01:tmp/orchestration-runs/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/379e504d201a4d46b4338fe80424ec3b/primary.json",
+        "reported_total_tokens": null,
+        "record_status": "OBSERVED"
+      },
+      {
+        "source": "native_attempt",
+        "project_id": "8044f060-b9bd-4ff1-a33c-48324829ea01",
+        "task_id": "studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306",
+        "parent_task_id": "12520713-f321-4534-9c77-e1e4e2cc5e82",
+        "child_task_id": null,
+        "job_id": "4a05c3c7-530c-4452-8024-5c4b5b5f0cc4",
+        "mode": "PROJECT_NATIVE",
+        "agent": "reviewer",
+        "phase": "reviewer",
+        "source_identity": "8044f060-b9bd-4ff1-a33c-48324829ea01:tmp/orchestration-runs/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/59fa0c01bebe41a282d1c92262c13361/primary.json",
+        "attempt_id": "8044f060-b9bd-4ff1-a33c-48324829ea01:tmp/orchestration-runs/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/59fa0c01bebe41a282d1c92262c13361/primary.json",
+        "cli_invocation_id": "8044f060-b9bd-4ff1-a33c-48324829ea01:tmp/orchestration-runs/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/59fa0c01bebe41a282d1c92262c13361/primary.json",
+        "evidence": "tmp/orchestration-runs/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/59fa0c01bebe41a282d1c92262c13361/primary.json",
+        "evidence_hash": "affa5c7a8900d1068ba563d55f2499d6e3c8651f709922e44fd0c7201c286707",
+        "evidence_status": "HASH_VERIFIED",
+        "historical": false,
+        "session_id": "01a27240-8d90-76c0-92f1-3c808316947f",
+        "observed_model": null,
+        "requested_model": "gpt-6.2-astra",
+        "observed_reasoning": null,
+        "requested_reasoning": "medium",
+        "created_at": "2026-12-14T01:53:09+00:00",
+        "timestamp": "2026-12-14T01:53:09+00:00",
+        "duration_seconds": 26.449,
+        "attempt_kind": "initial",
+        "implementation_attempt_kind": "primary",
+        "reworks": 0,
+        "billing": "chatgpt_subscription",
+        "verification_status": "PASS",
+        "quality_verification_status": "PASS",
+        "review_status": "PASS",
+        "status": "OBSERVED",
+        "failure_kind": null,
+        "usage_complete": true,
+        "stream_complete": true,
+        "issues": [],
+        "accounting": "execution",
+        "model_calls": null,
+        "sessions": null,
+        "cost": null,
+        "currency": null,
+        "token_semantics": "codex_input_output_subsets_v1",
+        "input_tokens": 41230,
+        "cached_input_tokens": 26880,
+        "output_tokens": 960,
+        "reasoning_tokens": null,
+        "total_tokens": 42190,
+        "hierarchy_task_id": "752d2cfd-5ed3-47d8-9520-2c20ec62d306",
+        "observation_id": "8044f060-b9bd-4ff1-a33c-48324829ea01:tmp/orchestration-runs/studio-752d2cfd-5ed3-47d8-9520-2c20ec62d306/59fa0c01bebe41a282d1c92262c13361/primary.json",
+        "reported_total_tokens": null,
+        "record_status": "OBSERVED"
+      }
+    ],
+    "groups": [
+      {
+        "key": "8044f060-b9bd-4ff1-a33c-48324829ea01",
+        "group_by": "project",
+        "observations": 3,
+        "accountable_observations": 2,
+        "known_sums": {
+          "input_tokens": 109524,
+          "output_tokens": 2593,
+          "cached_input_tokens": 66944,
+          "reasoning_tokens": null,
+          "total_tokens": 112117,
+          "model_calls": null
+        },
+        "coverage": {
+          "input_tokens": {
+            "reported": 2,
+            "expected": 2
+          },
+          "output_tokens": {
+            "reported": 2,
+            "expected": 2
+          },
+          "cached_input_tokens": {
+            "reported": 2,
+            "expected": 2
+          },
+          "reasoning_tokens": {
+            "reported": 0,
+            "expected": 2
+          },
+          "total_tokens": {
+            "reported": 2,
+            "expected": 2
+          },
+          "model_calls": {
+            "reported": 0,
+            "expected": 2
+          }
+        },
+        "cost": null,
+        "currency": null,
+        "model_calls": null,
+        "duplicate_model_calls": null,
+        "usage_complete": true,
+        "input_tokens": 109524,
+        "output_tokens": 2593,
+        "cached_input_tokens": 66944,
+        "reasoning_tokens": null,
+        "total_tokens": 112117,
+        "sessions": 2,
+        "cli_invocations": 2,
+        "duration_seconds": 67.118,
+        "duration_basis": "sum_of_disjoint_observed_execution_durations; not project wall clock",
+        "review_attempts": 1,
+        "final_review_result": "PASS",
+        "first_review_pass_rate": null,
+        "rework_tokens": 0,
+        "issues": []
+      }
+    ],
+    "summary": {
+      "observations": 3,
+      "accountable_observations": 2,
+      "known_sums": {
+        "input_tokens": 109524,
+        "output_tokens": 2593,
+        "cached_input_tokens": 66944,
+        "reasoning_tokens": null,
+        "total_tokens": 112117,
+        "model_calls": null
+      },
+      "coverage": {
+        "input_tokens": {
+          "reported": 2,
+          "expected": 2
+        },
+        "output_tokens": {
+          "reported": 2,
+          "expected": 2
+        },
+        "cached_input_tokens": {
+          "reported": 2,
+          "expected": 2
+        },
+        "reasoning_tokens": {
+          "reported": 0,
+          "expected": 2
+        },
+        "total_tokens": {
+          "reported": 2,
+          "expected": 2
+        },
+        "model_calls": {
+          "reported": 0,
+          "expected": 2
+        }
+      },
+      "cost": null,
+      "currency": null,
+      "model_calls": null,
+      "duplicate_model_calls": null,
+      "usage_complete": true,
+      "input_tokens": 109524,
+      "output_tokens": 2593,
+      "cached_input_tokens": 66944,
+      "reasoning_tokens": null,
+      "total_tokens": 112117,
+      "sessions": 2,
+      "cli_invocations": 2,
+      "duration_seconds": 67.118,
+      "duration_basis": "sum_of_disjoint_observed_execution_durations; not project wall clock",
+      "review_attempts": 1,
+      "final_review_result": "PASS",
+      "first_review_pass_rate": null,
+      "rework_tokens": 0,
+      "issues": [],
+      "duplicate_usage_records_removed": 0
+    },
+    "unknowns": [
+      "Actual provider request count/currency cost are UNKNOWN when not reported.",
+      "Completed CLI turns are not provider-call counts; cached/reasoning subsets are not added twice."
+    ],
+    "undated_records_excluded": 0
+  },
+  "source_files_unchanged": false,
+  "source_changes": [
+    "currency.py"
+  ],
+  "pipeline_completion": "COMPLETED",
+  "master_status": "COMPLETED",
+  "remaining_owned_processes": 0,
+  "active_jobs_after_close": 0,
+  "execution_permissions_revoked": true
+}

@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "disposable_databases": [
+    {
+      "data_dir": "hierarchy-isolation-preflight",
+      "jobs": 0,
+      "active_jobs": 0,
+      "execution_permissions": false
+    },
+    {
+      "data_dir": "hierarchy-isolation-live",
+      "jobs": 1,
+      "active_jobs": 0,
+      "execution_permissions": false
+    },
+    {
+      "data_dir": "hierarchy-isolation-live2",
+      "jobs": 1,
+      "active_jobs": 0,
+      "execution_permissions": false
+    },
+    {
+      "data_dir": "hierarchy-isolation-develop",
+      "jobs": 1,
+      "active_jobs": 0,
+      "execution_permissions": false
+    },
+    {
+      "data_dir": "hierarchy-arm-a",
+      "jobs": 3,
+      "active_jobs": 0,
+      "execution_permissions": false
+    },
+    {
+      "data_dir": "hierarchy-arm-c",
+      "jobs": 1,
+      "active_jobs": 0,
+      "execution_permissions": false
+    },
+    {
+      "data_dir": "hierarchy-arm-d",
+      "jobs": 1,
+      "active_jobs": 0,
+      "execution_permissions": false
+    }
+  ],
+  "observable_processes_under_fixtures": [],
+  "remote_deployment": "DEFERRED"
+}

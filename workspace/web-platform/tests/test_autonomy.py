@@ -142,6 +142,56 @@ def test_scope_violation_preserves_user_files_and_stops(fixture,monkeypatch):
     assert (root/'main.py').read_text()=='value = 1\n'
 
 
+def test_dependent_task_gate_stops_after_predecessor_verified(fixture, monkeypatch):
+    tasks = [task(), task(id='next', goal='Expand fixture', dependencies=['implement'], human_gate_required=True)]
+    client, app, item, root, prefix, payload = plan_and_start(fixture, tasks=tasks, caps={'max_jobs': 6})
+    double_ai(app, monkeypatch)
+    assert client.post(prefix + '/autonomy/start', json=payload).status_code == 200
+    state = wait(client, prefix, lambda value: value['run'] and value['run']['status'] not in {'running', 'pausing'})
+    assert state['run']['status'] == 'awaiting_approval'
+    assert [entry['status'] for entry in state['roadmap']['tasks']] == ['checks_passed', 'awaiting_approval']
+    jobs = [app.state.store.get('jobs', job_id) for job_id in state['run']['jobs']]
+    assert [job['kind'] for job in jobs] == ['ai', 'test', 'review']
+    assert all(job['autonomy_task_id'] == 'implement' for job in jobs)
+    assert jobs[1]['exit_code'] == 0 and jobs[0]['session_id'] != jobs[2]['session_id']
+
+
+def test_dependent_tasks_complete_in_order_with_distinct_verification(fixture, monkeypatch):
+    client, app, item, root = fixture
+    (root / 'second.py').write_text('second = 0\n')
+    tasks = [task(), task(id='next', goal='Set second to three', dependencies=['implement'],
+                          expected_paths=['second.py'], acceptance=['second equals three'])]
+    client, app, item, root, prefix, payload = plan_and_start(fixture, tasks=tasks, caps={'max_jobs': 6})
+    original = app.state.runner.execute
+
+    async def execute(project, job, argv, ai=False, input_text=None):
+        if not ai:
+            if job['autonomy_task_id']=='next':
+                argv = [sys.executable,'-B','-c','import main, second; assert main.value == 2 and second.second == 3']
+            return await original(project, job, argv)
+        path, content, acceptance = (
+            ('main.py', 'value = 2\n', 'value equals two') if job['autonomy_task_id']=='implement'
+            else ('second.py', 'second = 3\n', 'second equals three')
+        )
+        if job['kind']=='ai':
+            (root / path).write_text(content)
+        job['session_id']='session-'+job['id']
+        result=dict(verdict='PASS',findings=[],unknowns=[],evidence=[path],acceptance_passed=[acceptance])
+        job['output']=json.dumps(dict(type='item.completed',item=dict(type='agent_message',text=json.dumps(result))))+'\n'
+        return 0
+
+    monkeypatch.setattr(app.state.runner,'execute',execute)
+    assert client.post(prefix+'/autonomy/start',json=payload).status_code==200
+    state=wait(client,prefix,lambda value:value['run'] and value['run']['status'] not in {'running','pausing'})
+    assert state['run']['status']=='completed',state['run']
+    assert [entry['status'] for entry in state['roadmap']['tasks']]==['checks_passed','checks_passed']
+    jobs=[app.state.store.get('jobs',job_id) for job_id in state['run']['jobs']]
+    assert [(job['autonomy_task_id'],job['kind']) for job in jobs]==[
+        (task_id,kind) for task_id in ('implement','next') for kind in ('ai','test','review')]
+    assert all(job['exit_code']==0 for job in jobs)
+    assert len({job['session_id'] for job in jobs if job['kind']!='test'})==4
+
+
 def test_two_reworks_and_real_failed_tests_stop(fixture,monkeypatch):
     client,app,item,root,prefix,payload=plan_and_start(fixture)
     double_ai(app,monkeypatch,mutate=False)

@@ -1,0 +1,65 @@
+{
+  "registration": "persisted_by_initial_registration_request",
+  "registration_http": null,
+  "registry": "default local operator SQLite",
+  "app_id": "056df367-4ffd-4e21-85da-535dc35113a9",
+  "source": "/home/sw/DevSpace/portfolio",
+  "git": {
+    "available": true,
+    "branch": "feat/autonomous-ax-m1",
+    "head": "e18bb3b1d4270d31544870f83a9745c535e14bd6",
+    "changed_count": 1
+  },
+  "read_only": true,
+  "file_tree_available": true,
+  "analysis_http": 422,
+  "analysis_reason": "Bounded source snapshot is incomplete; analysis is BLOCKED",
+  "autonomy_status": "blocked",
+  "source_fingerprint_available": false,
+  "documents": [],
+  "watch": false,
+  "use_models": false,
+  "stack": [],
+  "commands": {
+    "dev_command": [],
+    "build_command": [],
+    "test_command": [],
+    "port": null
+  },
+  "mode": "STUDIO_MANAGED",
+  "recommendation": "PROJECT_NATIVE",
+  "adapter": "portfolio-cli-v1",
+  "native_roles_count": 18,
+  "native_availability": "BLOCKED",
+  "conflicts": [
+    "CONFLICT: repository dirty or Git ownership unavailable",
+    "CONFLICT: external Codex session ownership UNKNOWN"
+  ],
+  "metadata_plan_status": "NOT_TESTED",
+  "permissions": {
+    "edit": false,
+    "execute": false,
+    "ai": false,
+    "terminal": false,
+    "git_write": false,
+    "deploy": false
+  },
+  "execution_checks": {
+    "test": {
+      "http": 403,
+      "reason": "Project execute permission is disabled. Enable it explicitly in Settings."
+    },
+    "ai": {
+      "http": 409,
+      "reason": "CONFLICT: native-detected project has user changes or unverifiable Git; Studio writing is blocked"
+    },
+    "preview": {
+      "http": 403,
+      "reason": "Explicit execute permission is required for a managed server"
+    }
+  },
+  "jobs": 0,
+  "token_total": null,
+  "source_observations_unchanged": true,
+  "verification_transport": "Authenticated application ASGI routes, with scheduler stopped under the backend lease"
+}

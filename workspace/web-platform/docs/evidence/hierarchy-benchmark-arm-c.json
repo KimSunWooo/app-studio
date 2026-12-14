@@ -1,0 +1,620 @@
+{
+  "status": "PASS_STUDIO_ARM",
+  "arm": "C",
+  "fixture": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-arm-c/benchmark-sources/currency",
+  "base_sha": "5475d9add951755f18cf8ba90d5f9a198e240909",
+  "source_fingerprint_before": "v2:230c6ae390945bdc11861584ab5444f245b391e472a0ca622d5c834bd8972515",
+  "quality": "PASS_FIXTURE",
+  "observer_events": [
+    {
+      "observed_at": 1797213751.4238412,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    },
+    {
+      "observed_at": 1797213751.5274541,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    },
+    {
+      "observed_at": 1797213774.876087,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    }
+  ],
+  "studio_jobs": [
+    {
+      "id": "83b68966-bb09-48f2-ae6f-ea2b6a722482",
+      "kind": "orchestrate",
+      "status": "succeeded",
+      "exit_code": 0,
+      "error": null,
+      "phases": [
+        {
+          "name": "design",
+          "profile": null,
+          "agent": "architect",
+          "status": "succeeded",
+          "started_at": "2026-12-14T02:02:31.542910+00:00",
+          "exit_code": 0,
+          "ai": true,
+          "requested_model": "gpt-6.2-astra",
+          "model_source": "project",
+          "usage_reports": [
+            {
+              "input_tokens": 47378,
+              "output_tokens": 748,
+              "cached_input_tokens": 41216
+            }
+          ],
+          "requested_reasoning": "high",
+          "model_policy_source": "project",
+          "session_id": "01a27249-8966-76a0-9796-4ab0ae163754",
+          "_turn_index": 1,
+          "_usage_event_family": "turn",
+          "_usage_event_ids": [
+            "turn:1"
+          ],
+          "usage_observations": [
+            {
+              "event_id": "turn:1",
+              "event_type": "turn.completed",
+              "session_id": "01a27249-8966-76a0-9796-4ab0ae163754",
+              "tokens": {
+                "input_tokens": 47378,
+                "output_tokens": 748,
+                "cached_input_tokens": 41216
+              },
+              "semantics": "codex_input_output_subsets_v1",
+              "identity_confidence": "turn_index",
+              "usage_complete": true,
+              "model_calls": null,
+              "reported_total_tokens": null
+            }
+          ],
+          "usage": {
+            "input_tokens": 47378,
+            "output_tokens": 748,
+            "cached_input_tokens": 41216
+          },
+          "usage_complete": true,
+          "finished_at": "2026-12-14T02:02:54.822414+00:00"
+        },
+        {
+          "name": "implement",
+          "profile": null,
+          "agent": "developer",
+          "status": "succeeded",
+          "started_at": "2026-12-14T02:02:54.823501+00:00",
+          "exit_code": 0,
+          "ai": true,
+          "requested_model": "gpt-6.2-sol",
+          "model_source": "project",
+          "usage_reports": [
+            {
+              "input_tokens": 100274,
+              "output_tokens": 1318,
+              "cached_input_tokens": 93696
+            }
+          ],
+          "requested_reasoning": "medium",
+          "model_policy_source": "project",
+          "session_id": "01a27249-e475-74b0-9d31-17de7b02cbd3",
+          "_turn_index": 1,
+          "_usage_event_family": "turn",
+          "_usage_event_ids": [
+            "turn:1"
+          ],
+          "usage_observations": [
+            {
+              "event_id": "turn:1",
+              "event_type": "turn.completed",
+              "session_id": "01a27249-e475-74b0-9d31-17de7b02cbd3",
+              "tokens": {
+                "input_tokens": 100274,
+                "output_tokens": 1318,
+                "cached_input_tokens": 93696
+              },
+              "semantics": "codex_input_output_subsets_v1",
+              "identity_confidence": "turn_index",
+              "usage_complete": true,
+              "model_calls": null,
+              "reported_total_tokens": null
+            }
+          ],
+          "usage": {
+            "input_tokens": 100274,
+            "output_tokens": 1318,
+            "cached_input_tokens": 93696
+          },
+          "usage_complete": true,
+          "finished_at": "2026-12-14T02:03:30.686297+00:00"
+        },
+        {
+          "name": "test",
+          "profile": null,
+          "agent": null,
+          "status": "succeeded",
+          "started_at": "2026-12-14T02:03:30.689698+00:00",
+          "exit_code": 0,
+          "ai": false,
+          "source_fingerprint_start": "v2:ec50190a0ff45c825b362c95dfd06c1beea93073a6e2e2732514081842768161",
+          "source_fingerprint": "v2:ec50190a0ff45c825b362c95dfd06c1beea93073a6e2e2732514081842768161",
+          "finished_at": "2026-12-14T02:03:30.739635+00:00"
+        },
+        {
+          "name": "review",
+          "profile": null,
+          "agent": "reviewer",
+          "status": "succeeded",
+          "started_at": "2026-12-14T02:03:30.740092+00:00",
+          "exit_code": 0,
+          "ai": true,
+          "requested_model": "gpt-6.2-astra",
+          "model_source": "project",
+          "usage_reports": [
+            {
+              "input_tokens": 48546,
+              "output_tokens": 992,
+              "cached_input_tokens": 42880
+            }
+          ],
+          "source_fingerprint_start": "v2:ec50190a0ff45c825b362c95dfd06c1beea93073a6e2e2732514081842768161",
+          "readonly": true,
+          "requested_reasoning": "medium",
+          "model_policy_source": "project",
+          "session_id": "01a2724a-7080-7aa3-a9cf-cc84ce75e6f4",
+          "_turn_index": 1,
+          "_usage_event_family": "turn",
+          "_usage_event_ids": [
+            "turn:1"
+          ],
+          "usage_observations": [
+            {
+              "event_id": "turn:1",
+              "event_type": "turn.completed",
+              "session_id": "01a2724a-7080-7aa3-a9cf-cc84ce75e6f4",
+              "tokens": {
+                "input_tokens": 48546,
+                "output_tokens": 992,
+                "cached_input_tokens": 42880
+              },
+              "semantics": "codex_input_output_subsets_v1",
+              "identity_confidence": "turn_index",
+              "usage_complete": true,
+              "model_calls": null,
+              "reported_total_tokens": null
+            }
+          ],
+          "usage": {
+            "input_tokens": 48546,
+            "output_tokens": 992,
+            "cached_input_tokens": 42880
+          },
+          "usage_complete": true,
+          "source_fingerprint": "v2:ec50190a0ff45c825b362c95dfd06c1beea93073a6e2e2732514081842768161",
+          "finished_at": "2026-12-14T02:03:58.612203+00:00"
+        }
+      ],
+      "changed_files": [
+        "currency.py"
+      ]
+    }
+  ],
+  "metrics": {
+    "schema_version": 1,
+    "verification_status": "IMPLEMENTED_PENDING_VERIFICATION",
+    "filters": {
+      "app_id": "a8107666-9360-416d-befa-d246e8a4b939",
+      "group_by": "phase",
+      "since": null,
+      "until": null,
+      "mode": null,
+      "agent": null
+    },
+    "rows": [
+      {
+        "source": "studio_phase",
+        "project_id": "a8107666-9360-416d-befa-d246e8a4b939",
+        "job_id": "83b68966-bb09-48f2-ae6f-ea2b6a722482",
+        "parent_task_id": null,
+        "child_task_id": null,
+        "task_id": "83b68966-bb09-48f2-ae6f-ea2b6a722482",
+        "milestone": null,
+        "mode": "STUDIO_MANAGED",
+        "agent": "architect",
+        "phase": "design",
+        "attempt_kind": "initial",
+        "reworks": 0,
+        "session_id": "01a27249-8966-76a0-9796-4ab0ae163754",
+        "source_identity": "studio:83b68966-bb09-48f2-ae6f-ea2b6a722482:0",
+        "cli_invocation_id": "studio:83b68966-bb09-48f2-ae6f-ea2b6a722482:0",
+        "observation_id": "studio:83b68966-bb09-48f2-ae6f-ea2b6a722482:0:turn:1",
+        "event_id": "turn:1",
+        "tokens": {
+          "input_tokens": 47378,
+          "output_tokens": 748,
+          "cached_input_tokens": 41216
+        },
+        "token_semantics": "codex_input_output_subsets_v1",
+        "reported_total_tokens": null,
+        "model_calls": null,
+        "requested_model": "gpt-6.2-astra",
+        "observed_model": null,
+        "requested_reasoning": "high",
+        "observed_reasoning": null,
+        "model_policy_source": "project",
+        "duration_seconds": 23.279504,
+        "created_at": "2026-12-14T02:02:31.542910+00:00",
+        "finished_at": "2026-12-14T02:02:54.822414+00:00",
+        "status": "succeeded",
+        "review_status": "NEEDS_REVIEW",
+        "test_status": null,
+        "first_review_pass": null,
+        "usage_complete": true,
+        "cost": null,
+        "currency": null,
+        "billing": "codex_account_unknown",
+        "input_tokens": 47378,
+        "output_tokens": 748,
+        "cached_input_tokens": 41216,
+        "reasoning_tokens": null,
+        "total_tokens": 48126,
+        "issues": [],
+        "record_status": "OBSERVED"
+      },
+      {
+        "source": "studio_phase",
+        "project_id": "a8107666-9360-416d-befa-d246e8a4b939",
+        "job_id": "83b68966-bb09-48f2-ae6f-ea2b6a722482",
+        "parent_task_id": null,
+        "child_task_id": null,
+        "task_id": "83b68966-bb09-48f2-ae6f-ea2b6a722482",
+        "milestone": null,
+        "mode": "STUDIO_MANAGED",
+        "agent": "developer",
+        "phase": "implement",
+        "attempt_kind": "initial",
+        "reworks": 0,
+        "session_id": "01a27249-e475-74b0-9d31-17de7b02cbd3",
+        "source_identity": "studio:83b68966-bb09-48f2-ae6f-ea2b6a722482:1",
+        "cli_invocation_id": "studio:83b68966-bb09-48f2-ae6f-ea2b6a722482:1",
+        "observation_id": "studio:83b68966-bb09-48f2-ae6f-ea2b6a722482:1:turn:1",
+        "event_id": "turn:1",
+        "tokens": {
+          "input_tokens": 100274,
+          "output_tokens": 1318,
+          "cached_input_tokens": 93696
+        },
+        "token_semantics": "codex_input_output_subsets_v1",
+        "reported_total_tokens": null,
+        "model_calls": null,
+        "requested_model": "gpt-6.2-sol",
+        "observed_model": null,
+        "requested_reasoning": "medium",
+        "observed_reasoning": null,
+        "model_policy_source": "project",
+        "duration_seconds": 35.862796,
+        "created_at": "2026-12-14T02:02:54.823501+00:00",
+        "finished_at": "2026-12-14T02:03:30.686297+00:00",
+        "status": "succeeded",
+        "review_status": "NEEDS_REVIEW",
+        "test_status": null,
+        "first_review_pass": null,
+        "usage_complete": true,
+        "cost": null,
+        "currency": null,
+        "billing": "codex_account_unknown",
+        "input_tokens": 100274,
+        "output_tokens": 1318,
+        "cached_input_tokens": 93696,
+        "reasoning_tokens": null,
+        "total_tokens": 101592,
+        "issues": [],
+        "record_status": "OBSERVED"
+      },
+      {
+        "source": "studio_phase",
+        "project_id": "a8107666-9360-416d-befa-d246e8a4b939",
+        "job_id": "83b68966-bb09-48f2-ae6f-ea2b6a722482",
+        "parent_task_id": null,
+        "child_task_id": null,
+        "task_id": "83b68966-bb09-48f2-ae6f-ea2b6a722482",
+        "milestone": null,
+        "mode": "STUDIO_MANAGED",
+        "agent": "reviewer",
+        "phase": "review",
+        "attempt_kind": "initial",
+        "reworks": 0,
+        "session_id": "01a2724a-7080-7aa3-a9cf-cc84ce75e6f4",
+        "source_identity": "studio:83b68966-bb09-48f2-ae6f-ea2b6a722482:3",
+        "cli_invocation_id": "studio:83b68966-bb09-48f2-ae6f-ea2b6a722482:3",
+        "observation_id": "studio:83b68966-bb09-48f2-ae6f-ea2b6a722482:3:turn:1",
+        "event_id": "turn:1",
+        "tokens": {
+          "input_tokens": 48546,
+          "output_tokens": 992,
+          "cached_input_tokens": 42880
+        },
+        "token_semantics": "codex_input_output_subsets_v1",
+        "reported_total_tokens": null,
+        "model_calls": null,
+        "requested_model": "gpt-6.2-astra",
+        "observed_model": null,
+        "requested_reasoning": "medium",
+        "observed_reasoning": null,
+        "model_policy_source": "project",
+        "duration_seconds": 27.872111,
+        "created_at": "2026-12-14T02:03:30.740092+00:00",
+        "finished_at": "2026-12-14T02:03:58.612203+00:00",
+        "status": "succeeded",
+        "review_status": "NEEDS_REVIEW",
+        "test_status": null,
+        "first_review_pass": null,
+        "usage_complete": true,
+        "cost": null,
+        "currency": null,
+        "billing": "codex_account_unknown",
+        "input_tokens": 48546,
+        "output_tokens": 992,
+        "cached_input_tokens": 42880,
+        "reasoning_tokens": null,
+        "total_tokens": 49538,
+        "issues": [],
+        "record_status": "OBSERVED"
+      }
+    ],
+    "groups": [
+      {
+        "key": "design",
+        "group_by": "phase",
+        "observations": 1,
+        "accountable_observations": 1,
+        "known_sums": {
+          "input_tokens": 47378,
+          "output_tokens": 748,
+          "cached_input_tokens": 41216,
+          "reasoning_tokens": null,
+          "total_tokens": 48126,
+          "model_calls": null
+        },
+        "coverage": {
+          "input_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "output_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "cached_input_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "reasoning_tokens": {
+            "reported": 0,
+            "expected": 1
+          },
+          "total_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "model_calls": {
+            "reported": 0,
+            "expected": 1
+          }
+        },
+        "cost": null,
+        "currency": null,
+        "model_calls": null,
+        "duplicate_model_calls": null,
+        "usage_complete": true,
+        "input_tokens": 47378,
+        "output_tokens": 748,
+        "cached_input_tokens": 41216,
+        "reasoning_tokens": null,
+        "total_tokens": 48126,
+        "sessions": 1,
+        "cli_invocations": 1,
+        "duration_seconds": 23.279504,
+        "duration_basis": "sum_of_disjoint_observed_execution_durations; not project wall clock",
+        "review_attempts": null,
+        "final_review_result": null,
+        "first_review_pass_rate": null,
+        "rework_tokens": 0,
+        "issues": []
+      },
+      {
+        "key": "implement",
+        "group_by": "phase",
+        "observations": 1,
+        "accountable_observations": 1,
+        "known_sums": {
+          "input_tokens": 100274,
+          "output_tokens": 1318,
+          "cached_input_tokens": 93696,
+          "reasoning_tokens": null,
+          "total_tokens": 101592,
+          "model_calls": null
+        },
+        "coverage": {
+          "input_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "output_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "cached_input_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "reasoning_tokens": {
+            "reported": 0,
+            "expected": 1
+          },
+          "total_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "model_calls": {
+            "reported": 0,
+            "expected": 1
+          }
+        },
+        "cost": null,
+        "currency": null,
+        "model_calls": null,
+        "duplicate_model_calls": null,
+        "usage_complete": true,
+        "input_tokens": 100274,
+        "output_tokens": 1318,
+        "cached_input_tokens": 93696,
+        "reasoning_tokens": null,
+        "total_tokens": 101592,
+        "sessions": 1,
+        "cli_invocations": 1,
+        "duration_seconds": 35.862796,
+        "duration_basis": "sum_of_disjoint_observed_execution_durations; not project wall clock",
+        "review_attempts": null,
+        "final_review_result": null,
+        "first_review_pass_rate": null,
+        "rework_tokens": 0,
+        "issues": []
+      },
+      {
+        "key": "review",
+        "group_by": "phase",
+        "observations": 1,
+        "accountable_observations": 1,
+        "known_sums": {
+          "input_tokens": 48546,
+          "output_tokens": 992,
+          "cached_input_tokens": 42880,
+          "reasoning_tokens": null,
+          "total_tokens": 49538,
+          "model_calls": null
+        },
+        "coverage": {
+          "input_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "output_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "cached_input_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "reasoning_tokens": {
+            "reported": 0,
+            "expected": 1
+          },
+          "total_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "model_calls": {
+            "reported": 0,
+            "expected": 1
+          }
+        },
+        "cost": null,
+        "currency": null,
+        "model_calls": null,
+        "duplicate_model_calls": null,
+        "usage_complete": true,
+        "input_tokens": 48546,
+        "output_tokens": 992,
+        "cached_input_tokens": 42880,
+        "reasoning_tokens": null,
+        "total_tokens": 49538,
+        "sessions": 1,
+        "cli_invocations": 1,
+        "duration_seconds": 27.872111,
+        "duration_basis": "sum_of_disjoint_observed_execution_durations; not project wall clock",
+        "review_attempts": 1,
+        "final_review_result": null,
+        "first_review_pass_rate": null,
+        "rework_tokens": 0,
+        "issues": []
+      }
+    ],
+    "summary": {
+      "observations": 3,
+      "accountable_observations": 3,
+      "known_sums": {
+        "input_tokens": 196198,
+        "output_tokens": 3058,
+        "cached_input_tokens": 177792,
+        "reasoning_tokens": null,
+        "total_tokens": 199256,
+        "model_calls": null
+      },
+      "coverage": {
+        "input_tokens": {
+          "reported": 3,
+          "expected": 3
+        },
+        "output_tokens": {
+          "reported": 3,
+          "expected": 3
+        },
+        "cached_input_tokens": {
+          "reported": 3,
+          "expected": 3
+        },
+        "reasoning_tokens": {
+          "reported": 0,
+          "expected": 3
+        },
+        "total_tokens": {
+          "reported": 3,
+          "expected": 3
+        },
+        "model_calls": {
+          "reported": 0,
+          "expected": 3
+        }
+      },
+      "cost": null,
+      "currency": null,
+      "model_calls": null,
+      "duplicate_model_calls": null,
+      "usage_complete": true,
+      "input_tokens": 196198,
+      "output_tokens": 3058,
+      "cached_input_tokens": 177792,
+      "reasoning_tokens": null,
+      "total_tokens": 199256,
+      "sessions": 3,
+      "cli_invocations": 3,
+      "duration_seconds": 87.014411,
+      "duration_basis": "sum_of_disjoint_observed_execution_durations; not project wall clock",
+      "review_attempts": 1,
+      "final_review_result": null,
+      "first_review_pass_rate": null,
+      "rework_tokens": 0,
+      "issues": [],
+      "duplicate_usage_records_removed": 0
+    },
+    "unknowns": [
+      "Actual provider request count/currency cost are UNKNOWN when not reported.",
+      "Completed CLI turns are not provider-call counts; cached/reasoning subsets are not added twice."
+    ],
+    "undated_records_excluded": 0
+  },
+  "source_changes": [
+    "currency.py"
+  ],
+  "pipeline_completion": "PASS_FIXTURE",
+  "remaining_owned_processes": 0,
+  "active_jobs_after_close": 0,
+  "execution_permissions_revoked": true
+}

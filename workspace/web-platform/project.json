@@ -9,7 +9,7 @@
   ],
   "name": "App Studio Web Platform",
   "purpose": "Existing CLI control plane with persistent local web development workspaces",
-  "web_milestone": "HIER-M6 local tests/API/UI/independent QA passed after round1; native E2E and four-arm model execution blocked",
+  "web_milestone": "Native isolated E2E, A/B/C/D pilot and scoped local reliability verified",
   "authorization": {
     "source": "2026-12-13 user implementation request sections 3,8,10,14",
     "scope": "local web frontend/backend implementation and isolated verification; no production changes, push, account changes or paid API",
@@ -65,19 +65,29 @@
       "approved": true,
       "source": "User follow-up after validation briefing: 깃허브 커밋 및 푸시",
       "scope": "Commit and push the verified hierarchy corrections, regression tests, validation harnesses and evidence to existing origin/main. Preserve PARTIALLY_VERIFIED_NATIVE_BLOCKED; no deployment or native execution."
+    },
+    "hierarchy_local_followup": {
+      "approved": true,
+      "source": "사용자: 4번 과정까지 진행. 5번은 추후 과제",
+      "scope": "Disposable local containment, Native Inspector/develop/review, A/B/C/D pilot, and local reliability and usability. Remote operations and release deferred."
+    },
+    "local_followup_git_publication": {
+      "approved": true,
+      "source": "사용자: 커밋 및 푸시하고 다음단계 브리핑",
+      "scope": "Commit/push verified local follow-up and Portfolio readiness evidence. Register Portfolio in the local registry for verification."
     }
   },
-  "web_status": "PARTIALLY_VERIFIED_NATIVE_BLOCKED",
+  "web_status": "LOCAL_FOLLOWUP_VERIFIED",
   "legacy_stage_applicable": false,
   "verification": {
     "core_scenarios": "A–E PASS within isolated fixture scope",
-    "independent_qa": "PASS_LOCAL_SCOPED after rework round1; original QA01/02 High and QA03 Medium resolved. Actual native E2E remains BLOCKED.",
+    "independent_qa": "PASS_LOCAL_SCOPED; actual isolated Native pipeline and four single-run pilots independently cross-checked",
     "full_scope": "Incomplete remaining features; no production release acceptance",
     "report": "docs/integration.md",
-    "final_report": "docs/hierarchy-validation-report.md",
-    "regression": "Round1 developer100 target/218 full PASS exit0; independent8 probes/226 full PASS exit0; final QA source hashes match.",
+    "final_report": "docs/hierarchy-local-followup.md",
+    "regression": "Independent full suite: 236 passed, exit 0 (86.24s)",
     "git_boundary": "Completed independent probe artifacts plus final actual API/browser PASS",
-    "commit_readiness": "Final independent226 PASS source hashes match; user explicitly authorized publishing this corrections/evidence snapshot. Native E2E and real comparison remain BLOCKED/NOT TESTED.",
+    "commit_readiness": "Independent 236 PASS; verified local follow-up authorized for publication.",
     "autonomy": {
       "status": "PASS_LOCAL_SCOPED",
       "maintenance": "7 tests PASS exit 0",
@@ -101,32 +111,52 @@
     },
     "pre_auto_final_report": "docs/FINAL-REPORT.md",
     "hierarchy": {
-      "status": "PARTIALLY_VERIFIED_NATIVE_BLOCKED",
+      "status": "LOCAL_FOLLOWUP_VERIFIED",
       "tests": "Developer target100/full218 PASS exit0; independent probes8/full226 PASS exit0",
       "frontend_typecheck_build_browser": "Typecheck/build PASS; native/manual UI each11 checks PASS; device/full accessibility NOT TESTED",
-      "native_models_benchmark": "BLOCKED before native job submission: 3 same-user process cwd observations UNKNOWN. Four independent fixtures prepared and verified; real model benchmarks NOT TESTED.",
+      "native_models_benchmark": "Native Inspector and develop E2E PASS in disposable namespaces; A/B/C/D single-run pilot passes fixture quality. Controlled savings, cost and web benchmark execution remain unverified.",
       "independent_qa": "PASS_LOCAL_SCOPED after round1; three reproduced defects fixed and verified; native E2E BLOCKED",
       "static_only": "Source AST/JSON and git diff whitespace; not runtime verification",
       "report": "docs/hierarchy-validation-report.md",
       "plan": "docs/hierarchy-verification.md",
       "static_evidence": "docs/evidence/hierarchy-static.json",
-      "next": "Resolve native process ownership with demonstrable isolation/host observation. Preserve policy; inspect recorded blocked task before any retry. Do not rerun passed checks absent a new source or environment change.",
+      "next": "Further local tests if needed: long-duration model-assisted operation, forced orphan recovery, accessibility and real devices. Keep remote operations deferred.",
       "developer_tests": "Target62/full187 PASS on 9657527; does not cover forthcoming fixes",
       "rework_round": 1,
-      "cleanup": "PASS: private app8 execution permissions revoked, watch/models disabled, activejobs0, ports19765/14000 released"
+      "cleanup": "PASS: private app8 execution permissions revoked, watch/models disabled, activejobs0, ports19765/14000 released",
+      "local_followup": {
+        "report": "docs/hierarchy-local-followup.md",
+        "native_inspect": "PASS_CURRENT_STAGE",
+        "native_develop": "PASS_NATIVE_DEVELOP, separate review and completion sync; D master and child COMPLETED",
+        "pilot": "A/B/C/D quality passed in isolated pilot, token savings unmeasured; comparison web execution not exercised",
+        "local_reliability": "Runner interruption and dependent-task gates; keyboard file restore and Chromium terminal reconnect verified",
+        "remote_operations": "DEFERRED",
+        "independent_regression": "236 PASS exit0, 86.24 seconds",
+        "pilot_tokens": {
+          "A": 147130,
+          "B": 112435,
+          "C": 199256,
+          "D": 112117
+        },
+        "token_savings": null,
+        "cleanup": "Active jobs 0, execution grants revoked on disposable fixtures"
+      }
+    },
+    "portfolio_local_readiness": {
+      "status": "REGISTERED_READ_ONLY",
+      "report": "docs/portfolio-local-readiness.md",
+      "blocked": [
+        "Bounded source snapshot incomplete",
+        "Native/external ownership unknown and dirty worktree",
+        "Monorepo command discovery incomplete and permissions disabled"
+      ]
     }
   },
   "blockers": [
     {
-      "id": "HIER-NATIVE-OWNERSHIP",
-      "status": "BLOCKED",
-      "reason": "Actual disposable native handoff stopped before job submission: fresh host observer cannot inspect cwd of 3 same-user processes. Gate was not relaxed.",
-      "evidence": "docs/evidence/hierarchy-native-observed.json"
-    },
-    {
-      "id": "HIER-FOUR-ARM-LIVE",
+      "id": "HIER-CONTROLLED-BENCHMARK",
       "status": "NOT TESTED",
-      "reason": "Independent fixture preparation passed; actual four-arm model execution, common quality evidence and comparable observed controls remain unmeasured."
+      "reason": "Four measured single-run pilots passed. Cache, observed model/effort and effective context are not sufficiently controlled for savings or causal claims."
     }
   ],
   "resolved_findings": [

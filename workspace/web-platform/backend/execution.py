@@ -84,7 +84,9 @@ def phase_usage(phase):
         raw = []
     reports = [valid_usage_report(report) for report in raw]
     known = {key:sum(report[key] for report in reports if key in report) for key in OBSERVED_TOKEN_FIELDS if any(key in report for report in reports)}
-    complete = bool(reports) and all(all(key in report for key in ('input_tokens','output_tokens')) for report in reports)
+    complete = (phase.get('status') not in {'interrupted', 'cancelled', 'failed', 'blocked'}
+                and bool(reports)
+                and all(all(key in report for key in ('input_tokens','output_tokens')) for report in reports))
     return known, complete, any(bool(report) for report in reports)
 
 

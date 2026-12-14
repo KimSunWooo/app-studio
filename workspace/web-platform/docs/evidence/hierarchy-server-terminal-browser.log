@@ -1,0 +1,60 @@
+App Studio API: http://127.0.0.1:56911
+Login secret file (local operator only): /home/sw/DevSpace/app-studio/workspace/web-platform/data/file-versions-7_ubrwwg/state/admin-token
+Ctrl+C stops only this launcher’s managed servers.
+INFO:     Started server process [52293]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:56911 (Press CTRL+C to quit)
+INFO:     127.0.0.1:52900 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52912 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52912 - "POST /api/apps HTTP/1.1" 201 Created
+INFO:     127.0.0.1:52912 - "PATCH /api/apps/de4cb75d-ca1b-4c11-9304-949210f4959e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/auth/session HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:0 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/apps/de4cb75d-ca1b-4c11-9304-949210f4959e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/system HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/runtime HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52936 - "WebSocket /api/apps/de4cb75d-ca1b-4c11-9304-949210f4959e/terminal" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:0 - "GET /api/auth/session HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/apps/de4cb75d-ca1b-4c11-9304-949210f4959e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/system HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/runtime HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52942 - "WebSocket /api/apps/de4cb75d-ca1b-4c11-9304-949210f4959e/terminal" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:0 - "DELETE /api/apps/de4cb75d-ca1b-4c11-9304-949210f4959e/terminal HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/apps/de4cb75d-ca1b-4c11-9304-949210f4959e/audit HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [52293]
+App Studio API: http://127.0.0.1:39783
+Login secret file (local operator only): /home/sw/DevSpace/app-studio/workspace/web-platform/data/file-versions-hc7eun3x/state/admin-token
+Ctrl+C stops only this launcher’s managed servers.
+INFO:     Started server process [54758]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:39783 (Press CTRL+C to quit)
+INFO:     127.0.0.1:54804 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54806 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54806 - "POST /api/apps HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54806 - "PATCH /api/apps/2ad26a19-7ea9-41ab-a84d-a26555d733be HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/auth/session HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:0 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/apps/2ad26a19-7ea9-41ab-a84d-a26555d733be HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/system HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/runtime HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54836 - "WebSocket /api/apps/2ad26a19-7ea9-41ab-a84d-a26555d733be/terminal" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:0 - "GET /api/auth/session HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/apps/2ad26a19-7ea9-41ab-a84d-a26555d733be HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/system HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/runtime HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54848 - "WebSocket /api/apps/2ad26a19-7ea9-41ab-a84d-a26555d733be/terminal" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:0 - "DELETE /api/apps/2ad26a19-7ea9-41ab-a84d-a26555d733be/terminal HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/apps/2ad26a19-7ea9-41ab-a84d-a26555d733be/audit HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [54758]

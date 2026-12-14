@@ -8,14 +8,11 @@ import hashlib
 import io
 import json
 import os
-import pty
 import re
 import shutil
 import signal
 import stat
-import struct
 import sys
-import termios
 import warnings
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -23,9 +20,9 @@ from urllib.parse import urlsplit
 
 import httpx
 import psutil
-from fastapi import FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Request, Response, WebSocket
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from .projects import PERMISSIONS, PLATFORM, STUDIO, FINGERPRINT_VERSION, agents, analyze, artifact_fingerprint, current_fingerprint, fingerprint_entry, fingerprint_hasher, git, git_info, register, roadmap, source_fingerprint, unavailable_git, upgrade_settings
 from .git_boundary import GitBoundaryError, repository_identity, run_owned_git, safe_git_env
@@ -33,10 +30,12 @@ from .execution import PROFILES, TOKEN_FIELDS, phase_usage, valid_usage_report
 from .metrics import gpu_sample
 from .images import normalize_image
 from .runner import Runner, TERMINAL, available_port
+from .terminal_sessions import TerminalSession, revokes_terminal
 from .autonomy import Autonomy
 from .hierarchy import Hierarchy
 from .usage_ledger import UsageLedger
 from .comparisons import Comparisons
+from .file_versions import FileVersions
 from .security import Auth, COOKIE, MAX_FILE, bounded_tree, digest, directory_fd, fail, list_files, parts, read_bytes, redact, sensitive, write_text
 from .store import Store, now, uid
 
@@ -89,10 +88,18 @@ class EditInput(Input):
     etag: str = Field(max_length=128)
 
 
+class RestoreFileInput(Input):
+    path: str = Field(max_length=4096)
+    version_id: int = Field(gt=0, strict=True)
+    etag: str = Field(max_length=128)
+    confirmed: StrictBool
+
+
 def create_app(data_dir=None, testing=False):
     store = Store(data_dir or os.environ.get('STUDIO_DATA_DIR', PLATFORM / 'data'))
     auth = Auth(store)
     runner = Runner(store, auth)
+    file_versions = FileVersions(store, runner.clean)
     port = os.environ.get('STUDIO_BACKEND_PORT', '8765')
     frontend = os.environ.get('STUDIO_FRONTEND_ORIGIN', 'http://127.0.0.1:3000')
     parsed_origin = urlsplit(frontend)
@@ -468,8 +475,14 @@ def create_app(data_dir=None, testing=False):
         return decorated(get_app(app_id))
 
     @app.patch('/api/apps/{app_id}')
-    @project_mutation
     async def update(app_id: str, payload: dict):
+        session = runner.terminals.get(app_id)
+        if session is not None and revokes_terminal(get_app(app_id), payload):
+            return await update_project(app_id, payload, closing_terminal=session)
+        with runner.claim(app_id):
+            return await update_project(app_id, payload)
+
+    async def update_project(app_id, payload, closing_terminal=None):
         item = get_app(app_id)
         allowed = {'name', 'description', 'favorite', 'archived', 'development_status', 'operations_status', 'settings', 'confirm_permissions', 'environment'}
         if set(payload) - allowed:
@@ -551,6 +564,8 @@ def create_app(data_dir=None, testing=False):
         item['updated_at'] = now()
         store.put('apps', item)
         store.audit(app_id, 'settings.update', {'fields': list(payload), 'permissions_confirmed': payload.get('confirm_permissions') is True})
+        if closing_terminal is not None:
+            await closing_terminal.close('permission_revoked')
         return decorated(item)
 
     @app.delete('/api/apps/{app_id}')
@@ -704,17 +719,46 @@ def create_app(data_dir=None, testing=False):
     async def save_file(app_id: str, payload: EditInput):
         item = get_app(app_id)
         require(item, 'edit')
-        etag = write_text(item['path'], payload.path, payload.content, payload.etag)
-        store.execute('INSERT INTO edits(app_id,path,etag,created_at) VALUES(?,?,?,?)', (app_id, payload.path, etag, now()))
-        store.audit(app_id, 'file.save', {'path': payload.path, 'etag': etag})
-        runner.event(app_id, 'file.saved', {'path': payload.path, 'etag': etag})
-        return {'path': payload.path, 'content': payload.content, 'etag': etag, 'readonly': False}
+        return apply_editor_write(item, payload.path, payload.content, payload.etag)
+
+    def apply_editor_write(item, path, content, expected, restored_version=None):
+        app_id = item['id']
+        data = content.encode('utf-8')
+        if len(data) > MAX_FILE:
+            fail('File exceeds size limit', 413)
+        file_versions.preserve(item, path, expected, data, required=restored_version is not None)
+        etag = write_text(item['path'], path, content, expected)
+        store.execute('INSERT INTO edits(app_id,path,etag,created_at) VALUES(?,?,?,?)', (app_id, path, etag, now()))
+        detail = {'path': path, 'etag': etag}
+        if restored_version is not None:
+            detail['version_id'] = restored_version
+        store.audit(app_id, 'file.restore' if restored_version is not None else 'file.save', detail)
+        runner.event(app_id, 'file.restored' if restored_version is not None else 'file.saved', detail)
+        return {'path': path, 'content': content, 'etag': etag, 'readonly': False}
 
     @app.get('/api/apps/{app_id}/file/history')
     async def file_history(app_id: str, path: str):
         get_app(app_id)
         parts(path)
         return store.query('SELECT path,etag,created_at FROM edits WHERE app_id=? AND path=? ORDER BY id DESC LIMIT 100', (app_id, path))
+
+    @app.get('/api/apps/{app_id}/file/versions')
+    async def file_version_list(app_id: str, path: str):
+        return file_versions.list(get_app(app_id), path)
+
+    @app.get('/api/apps/{app_id}/file/versions/{version_id}')
+    async def file_version_detail(app_id: str, version_id: int, path: str):
+        return file_versions.get(get_app(app_id), path, version_id)
+
+    @app.post('/api/apps/{app_id}/file/restore')
+    @project_mutation
+    async def restore_file(app_id: str, payload: RestoreFileInput):
+        item = get_app(app_id)
+        require(item, 'edit')
+        if not payload.confirmed:
+            fail('Confirm the selected version before replacing the current file', 422)
+        version = file_versions.get(item, payload.path, payload.version_id)
+        return apply_editor_write(item, payload.path, version['content'], payload.etag, restored_version=payload.version_id)
 
     @app.get('/api/apps/{app_id}/search')
     async def search(app_id: str, q: str = ''):
@@ -987,8 +1031,8 @@ def create_app(data_dir=None, testing=False):
             per_agent.append(entry)
         history = store.query('SELECT * FROM resources WHERE app_id=? ORDER BY id DESC LIMIT 180', (app_id,))
         live = {record['process'].pid for record in [*runner.previews.values(), *runner.deployments.values()] if record['app_id'] == app_id and record['process'].returncode is None}
-        if app_id in runner.terminals and runner.terminals[app_id].returncode is None:
-            live.add(runner.terminals[app_id].pid)
+        if (terminal_session := runner.terminals.get(app_id)) is not None and terminal_session.process.returncode is None:
+            live.add(terminal_session.process.pid)
         live.update(proc.pid for key, proc in runner.processes.items() if proc.returncode is None and (job := store.get('jobs', key)) and job['app_id'] == app_id)
         current = {}
         for sample in history:
@@ -1355,95 +1399,35 @@ def create_app(data_dir=None, testing=False):
 
     @app.websocket('/api/apps/{app_id}/terminal')
     async def terminal(websocket: WebSocket, app_id: str):
-        if not host_allowed(websocket.headers.get('host', '')) or websocket.headers.get('origin') not in allowed_origins or not auth.valid(websocket.cookies.get(COOKIE)):
+        cookie = websocket.cookies.get(COOKIE)
+        if not host_allowed(websocket.headers.get('host', '')) or websocket.headers.get('origin') not in allowed_origins or not auth.valid(cookie):
             await websocket.close(code=4403)
             return
         try:
             item = get_app(app_id)
             require(item, 'terminal')
             require(item, 'execute')
-            terminal_claim = runner.claim(app_id)
-            terminal_claim.__enter__()
-        except HTTPException:
-            await websocket.close(code=4403)
-            return
-        master = slave = -1
-        try:
-            await websocket.accept()
-            master, slave = pty.openpty()
-        except BaseException:
-            terminal_claim.__exit__(None, None, None)
-            raise
-        proc = None
-        reader_task = None
-        monitor_task = None
-        try:
-            argv = runner.sandbox(item, ['/bin/bash', '--noprofile', '--norc', '-i'], network=item['settings'].get('allow_network', False))
-            proc = await asyncio.create_subprocess_exec(*argv, cwd=item['path'], env={**runner.environment(app_id), 'TERM': 'xterm-256color'},
-                                                        stdin=slave, stdout=slave, stderr=slave, start_new_session=True)
-            os.close(slave)
-            slave = -1
-            runner.terminals[app_id] = proc
-            os.set_blocking(master, False)
-            store.audit(app_id, 'terminal.open', {'pid': proc.pid, 'isolation': item['settings']['isolation']})
-            monitor_task = asyncio.create_task(runner.watch_resources(proc, item, kind='terminal'))
-            async def output():
-                while proc.returncode is None:
-                    try:
-                        chunk = os.read(master, 16384)
-                        if chunk:
-                            line = runner.clean(chunk.decode(errors='replace'), app_id)
-                            await websocket.send_text(line)
-                            # Shell output can contain split or newly-entered secrets. Retain only
-                            # byte counts in durable audit, never raw terminal content.
-                            runner.event(app_id, 'terminal.output', {'bytes': len(chunk), 'content_retained': False})
-                        else:
-                            break
-                    except BlockingIOError:
-                        await asyncio.sleep(.02)
-                    except OSError:
-                        break
-                await proc.wait()
-            reader_task = asyncio.create_task(output())
-            async def receive():
-                while proc.returncode is None:
-                    if not auth.valid(websocket.cookies.get(COOKIE)):
-                        break
-                    message = await websocket.receive_json()
-                    if message.get('type') == 'input' and isinstance(message.get('data'), str) and len(message['data']) <= 16384:
-                        os.write(master, message['data'].encode())
-                    elif message.get('type') == 'resize':
-                        cols, rows = int(message.get('cols', 80)), int(message.get('rows', 24))
-                        if 1 <= cols <= 500 and 1 <= rows <= 200:
-                            fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
-            receiver = asyncio.create_task(receive())
-            done, _ = await asyncio.wait({reader_task, receiver, monitor_task}, timeout=item['settings']['timeout_seconds'], return_when=asyncio.FIRST_COMPLETED)
-            receiver.cancel()
-            await asyncio.gather(receiver, return_exceptions=True)
-        except (WebSocketDisconnect, OSError, ValueError):
-            pass
-        except Exception:
-            try:
-                await websocket.send_text('\r\nTerminal failed or sandbox unavailable. Inspect project settings and backend isolation support.\r\n')
-            except Exception:
-                pass
-        finally:
-            if proc:
-                await runner.kill(proc)
-            for task in (reader_task, monitor_task):
-                if task:
-                    task.cancel()
-            runner.terminals.pop(app_id, None)
-            terminal_claim.__exit__(None, None, None)
-            if master >= 0:
-                os.close(master)
-            if slave >= 0:
-                os.close(slave)
-            store.audit(app_id, 'terminal.close', {})
-            try:
-                await websocket.close()
-            except Exception:
-                pass
+            owner = digest(cookie)
+            session = runner.terminals.get(app_id)
+            if session is None:
+                if websocket.query_params.get('resume') == 'true':
+                    fail('Terminal reconnect window elapsed', 409)
+                session = await TerminalSession.open(runner, item, owner)
+            await session.serve(websocket, owner)
+        except HTTPException as error:
+            await websocket.close(code=4409 if error.status_code == 409 else 4403)
+        except OSError:
+            await websocket.close(code=1011)
+
+    @app.delete('/api/apps/{app_id}/terminal')
+    async def stop_terminal(request: Request, app_id: str):
+        session = runner.terminals.get(app_id)
+        if session is None:
+            return {'terminated': False}
+        if session.owner != digest(request.cookies.get(COOKIE)):
+            fail('Terminal belongs to another authentication session', 403)
+        await session.close('operator_close')
+        return {'terminated': True}
 
     return app
 

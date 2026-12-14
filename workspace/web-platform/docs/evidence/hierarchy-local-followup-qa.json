@@ -1,0 +1,46 @@
+{
+  "baseline": "09eedd8a8748ca647fb5b98b96e587447f741960",
+  "checks": {
+    "integrated": {
+      "passed": 236,
+      "failed": 0,
+      "warning_count": 2,
+      "seconds": 86.24,
+      "exit_code": 0
+    },
+    "terminal": {
+      "passed": 3,
+      "seconds": 9.42,
+      "exit_code": 0
+    },
+    "frontend_typecheck": {
+      "exit_code": 0
+    },
+    "initial_integration": {
+      "passed": 234,
+      "failed": 1,
+      "seconds": 82.21,
+      "exit_code": 1
+    }
+  },
+  "logs": {
+    "docs/evidence/hierarchy-local-followup-qa-first.log": "880681deb541fedc9b4dddc259e883c55afc714706bd84dc9f800b8215d7adf2",
+    "docs/evidence/hierarchy-local-followup-qa-final.log": "665b1d5ace466008c4356d12e70db0ea9e355fd0b8cf07392b7310af117e51ef"
+  },
+  "checked_source_sha256": {
+    "backend/main.py": "57db89c52e045f6dee1c30797b2f63fca1827caeeb17b54dbfa72f7531e4b65d",
+    "backend/runner.py": "16a1d72c801a1470298a46d08f4aee4d54cbeb61dab24967da6fcee74d70caa1",
+    "backend/hierarchy.py": "a2e607bdb037f64b7c70be0485d6866fd2dd01ae5ecba397fed4ebba532cad40",
+    "backend/adapters.py": "84d6efd96ab28f2114b9c79631945f47f73a9b21b31b0c666f7f6d56a83783f0",
+    "backend/execution.py": "34741802c35969782edceb1a00a8dc6733dffdd4ec402cc3e85f293b69b0fe90",
+    "backend/file_versions.py": "9f76c53485dc7ccf3288155cc339a12be99c1d329732c5db66842f4a199722fb",
+    "backend/terminal_sessions.py": "64b36ad8950fe723806657e2d8e335571e3d81fe8b2fbb26bf4c92e44c93a82f",
+    "tests/test_terminal_reconnect.py": "2fd20eddf3f70a9baf880f50596fb16e455ecc37fe02352d724c17c6b00299f9",
+    "tests/test_file_versions.py": "9d941fb3f62887f2e91cc432079d8f886e89ae44c501a3db7f2bdd73a7c18af6",
+    "tests/test_runner_interruption.py": "47a8807afe2f70589bfd39132580e71cbf85834eab92ba208207572a710165a2",
+    "tests/test_autonomy.py": "d0a02ea4e36ee27e1d47a3847aedf0d8058119c9e65672e466b67906c7c2a149",
+    "tests/test_hierarchy.py": "fbe24e2ce8e3cb6a8775672e6929fef57e321472a4ab1f4be78cdb9d51530eca"
+  },
+  "source_hashes_same_after_run": true,
+  "diff_check_exit_code": 0
+}

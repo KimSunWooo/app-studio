@@ -1,3 +1,20 @@
+# HIER 로컬 후속 작업 — LOCAL_FOLLOWUP_VERIFIED
+
+후속 사용자 요청에 따라 로컬 검증 스냅샷의 커밋·푸시를 승인받았다. 실제 Portfolio를 기본 로컬 등록부에 읽기 전용으로 등록했다. 파일·Git·역할 조회 PASS. 자동 인수는 소스 스냅샷 HTTP 422, AI 쓰기는 작업 트리 충돌 HTTP 409로 차단됐다. 실행 권한과 감시는 OFF, 활성 작업 0이다. 다음은 생성물 범위와 멀티모듈 실행 프로필을 구성해 기존 작업과 격리하는 것이다. 자세한 검수 결과는 docs/portfolio-local-readiness.md에 있다.
+
+사용자 승인 1~4번 진행. 5번 원격 운영·출시는 ROADMAP의 추후 과제다. 기준 HEAD `09eedd8`이며 기존 `frontend/next-env.d.ts` 변경을 보존했다.
+
+- 격리된 PID·마운트와 소유권 검사로 기존 차단 해소. 정확한 빈 Native 잠금 파일 예외 및 경계 회귀 추가.
+- 읽기 전용 Inspector 25,007토큰 및 NEEDS_REVIEW, 실제 Developer→테스트→별도 Reviewer→Native result/next→Studio COMPLETED 확인.
+- 동일 스냅샷의 A/B/C/D가 각 1회 과제 인수 기준을 통과. 토큰 수 147,130 / 112,435 / 199,256 / 112,117. 모델·캐시 통제 미충족으로 절감률·비용 미확인. 비교 웹 API 자동 실행은 미검증.
+- 터미널 15초 재접속 및 소유 셸 종료, 버전 보호 사본/ETag 복원, Runner 중단 단계·사용량 보존. Chromium 파일 복원과 터미널 재접속 통과. 종속 작업 두 사례 개발 검증 PASS.
+- 독립 QA는 터미널 테스트의 출력과 종료 프레임 수신 순서 가정을 발견했다. 테스트 보완 후 독립 전체 236 PASS, exit 0, 86.24초. 수정된 PTY 독립 3 PASS. 제품 결함은 관측되지 않았다.
+- 정리: 격리 모델 실행 DB 모두 active jobs 0, 실행권한 회수, 관측되는 소유 프로세스 없음. 원본 Portfolio는 읽기 대상으로만 사용했다.
+- 담당: backend 개발자는 Runner/PTY, frontend 담당은 파일 복원 및 브라우저, 독립 QA는 회귀·계약 검토, PM은 Native 격리/실측/최종 상태.
+- 근거와 재개 지점은 docs/hierarchy-local-followup.md. 장시간 실모델 지속 운용·실기기/전체 접근성·고아 프로세스 자동 회수는 미검증.
+
+## 이전 검증 기록
+
 # HIER 검증 종료 — PARTIALLY_VERIFIED_NATIVE_BLOCKED
 
 사용자 “계층형 오케스트레이션 검증 진행” 및 “재개” 승인으로 후속 검증을 수행했다.

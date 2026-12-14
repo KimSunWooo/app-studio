@@ -1,0 +1,27 @@
+App Studio API: http://127.0.0.1:36605
+Login secret file (local operator only): /home/sw/DevSpace/app-studio/workspace/web-platform/data/file-versions-ucels114/state/admin-token
+Ctrl+C stops only this launcher’s managed servers.
+INFO:     Started server process [19252]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:36605 (Press CTRL+C to quit)
+INFO:     127.0.0.1:59314 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59322 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59322 - "POST /api/apps HTTP/1.1" 201 Created
+INFO:     127.0.0.1:59322 - "PATCH /api/apps/8bda0f72-349f-4b60-91de-41c9f3be8ffd HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/auth/session HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:0 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/apps/8bda0f72-349f-4b60-91de-41c9f3be8ffd HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/system HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/apps/8bda0f72-349f-4b60-91de-41c9f3be8ffd/files?path= HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/apps/8bda0f72-349f-4b60-91de-41c9f3be8ffd/file?path=README.md HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "PUT /api/apps/8bda0f72-349f-4b60-91de-41c9f3be8ffd/file HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/apps/8bda0f72-349f-4b60-91de-41c9f3be8ffd/file/versions?path=README.md HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/apps/8bda0f72-349f-4b60-91de-41c9f3be8ffd/file/versions/1?path=README.md HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "POST /api/apps/8bda0f72-349f-4b60-91de-41c9f3be8ffd/file/restore HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/apps/8bda0f72-349f-4b60-91de-41c9f3be8ffd/file/versions?path=README.md HTTP/1.1" 200 OK
+INFO:     127.0.0.1:0 - "GET /api/apps/8bda0f72-349f-4b60-91de-41c9f3be8ffd/file/versions?path=README.md HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [19252]

@@ -1,0 +1,324 @@
+{
+  "status": "PASS_CURRENT_STAGE",
+  "fixture": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-isolation-live2/benchmark-sources/inspect",
+  "app_id": "0396c845-8188-4cc9-bb70-c6bcaca28a12",
+  "task_id": "957c6322-5036-4c97-92b4-580650003152",
+  "base_sha": "5475d9add951755f18cf8ba90d5f9a198e240909",
+  "contract_digest": "beb92a74e4eddd2c4b367d61cfe04538fc42850014a233ae11a8c142b57f4d8a",
+  "model_policy": "native_inherited_no_fallback",
+  "source_fingerprint_before": "v2:230c6ae390945bdc11861584ab5444f245b391e472a0ca622d5c834bd8972515",
+  "billing": "ChatGPT login; no API keys passed",
+  "execution_budget": {
+    "max_stage_runs": 1,
+    "max_seconds": 120,
+    "max_rework": 0,
+    "max_fallback": 0
+  },
+  "product_model_usage": "UNKNOWN until actually reported",
+  "quality": "NOT_TESTED",
+  "observer_events": [
+    {
+      "observed_at": 1797212944.1971238,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    },
+    {
+      "observed_at": 1797212944.297061,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    },
+    {
+      "observed_at": 1797212944.3401625,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    },
+    {
+      "observed_at": 1797212944.3827755,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    },
+    {
+      "observed_at": 1797212944.673198,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    },
+    {
+      "observed_at": 1797212944.7177868,
+      "status": "CLEAR",
+      "conflicts": [],
+      "lease_count": 0
+    }
+  ],
+  "job": {
+    "id": "aff9759d-0a08-4c51-8a7d-49ea97b474eb",
+    "status": "succeeded",
+    "exit_code": 0,
+    "error": null,
+    "phases": [
+      {
+        "name": "native_init",
+        "ai": false,
+        "status": "succeeded",
+        "started_at": "2026-12-14T01:49:04.340250+00:00",
+        "agent": null,
+        "exit_code": 0,
+        "finished_at": "2026-12-14T01:49:04.627754+00:00"
+      },
+      {
+        "name": "native_run",
+        "ai": false,
+        "status": "succeeded",
+        "started_at": "2026-12-14T01:49:04.673327+00:00",
+        "agent": null,
+        "exit_code": 0,
+        "finished_at": "2026-12-14T01:49:12.673497+00:00"
+      }
+    ],
+    "changed_files": [
+      "docs/ai/orchestration/tasks/studio-957c6322-5036-4c97-92b4-580650003152.json",
+      "tmp/orchestration-artifacts/studio-957c6322-5036-4c97-92b4-580650003152/b719357074384cdfa4b501823fd44ce2/codex-bwrap-synthetic-mount-targets-1000/lock",
+      "tmp/orchestration-runs/locks/admission.lock",
+      "tmp/orchestration-runs/locks/file-8dddcd7d3a90d3a21022fbbda71f64b1a0f8a27871db93376e995e54770c3e7a.lock",
+      "tmp/orchestration-runs/locks/slot-0.lock",
+      "tmp/orchestration-runs/locks/task-studio-957c6322-5036-4c97-92b4-580650003152.lock",
+      "tmp/orchestration-runs/studio-957c6322-5036-4c97-92b4-580650003152/b719357074384cdfa4b501823fd44ce2/primary.json"
+    ],
+    "output": "{\n  \"schema_version\": 1,\n  \"id\": \"studio-957c6322-5036-4c97-92b4-580650003152\",\n  \"workflow\": \"inspect\",\n  \"request\": \"Read currency.py in this isolated fixture only. Describe its current missing behavior in three short lines. Do not modify any source, test, document, configuration or Git state. Do not delegate. Do not call any paid API.\",\n  \"files\": [\n    \"currency.py\"\n  ],\n  \"execution_plan\": {\n    \"workflow\": \"inspect\",\n    \"reason\": \"명시 작업 유형\",\n    \"roles\": [\n      \"inspector\"\n    ],\n    \"quick_check\": false,\n    \"difficulty\": {\n      \"requested\": \"LOW\",\n      \"selected\": \"LOW\",\n      \"reason\": \"명시 난이도\"\n    },\n    \"profiles\": {\n      \"inspector\": {\n        \"primary\": {\n          \"model\": \"gpt-6.2-sol\",\n          \"effort\": \"medium\"\n        },\n        \"fallback\": {\n          \"model\": \"gpt-6.1-sol\",\n          \"effort\": \"medium\"\n        }\n      }\n    },\n    \"approval_required\": false,\n    \"evidence\": [],\n    \"evidence_complete\": false\n  },\n  \"approval\": null,\n  \"base_sha\": \"5475d9add951755f18cf8ba90d5f9a198e240909\",\n  \"created_at\": \"2026-12-14T01:49:04+00:00\",\n  \"status\": \"PENDING\",\n  \"stage_index\": 0,\n  \"stages\": [\n    {\n      \"role\": \"inspector\",\n      \"status\": \"PENDING\"\n    }\n  ],\n  \"reworks\": 0,\n  \"history\": [\n    {\n      \"at\": \"2026-12-14T01:49:04+00:00\",\n      \"action\": \"init\",\n      \"role\": \"inspector\"\n    }\n  ],\n  \"updated_at\": \"2026-12-14T01:49:04+00:00\"\n}\n{\n  \"id\": \"studio-957c6322-5036-4c97-92b4-580650003152\",\n  \"status\": \"REVIEW\",\n  \"attempts\": [\n    {\n      \"at\": \"2026-12-14T01:49:12+00:00\",\n      \"requested\": {\n        \"model\": \"gpt-6.2-sol\",\n        \"effort\": \"medium\"\n      },\n      \"observed\": {\n        \"session\": \"01a2723d-3a3f-7fb0-9c4b-85676e1e3edb\"\n      },\n      \"telemetry\": {\n        \"tokens\": {\n          \"input_tokens\": 24865,\n          \"output_tokens\": 142,\n          \"cached_input_tokens\": 12160,\n          \"reasoning_tokens\": null\n        },\n        \"model\": null,\n        \"provider\": null,\n        \"effort\": null,\n        \"session\": \"01a2723d-3a3f-7fb0-9c4b-85676e1e3edb\",\n        \"duration_ms\": 7730,\n        \"tool_calls\": {\n          \"command_execution\": 1\n        },\n        \"fallback\": false,\n        \"stream_complete\": true,\n        \"completed_turns\": 1,\n        \"rework\": 0,\n        \"status\": \"SUCCESS\",\n        \"error\": null,\n        \"billing\": \"chatgpt_subscription\",\n        \"api_cost_usd\": null\n      },\n      \"exit_code\": 0,\n      \"failure\": null,\n      \"input\": {\n        \"git_sha\": \"5475d9add951755f18cf8ba90d5f9a198e240909\",\n        \"request_sha256\": \"4295cec2fc55bc5ad61199b9e9a2d796c2a8a50070f6c5b8a52c94c3fd4a0e16\",\n        \"prompt_sha256\": \"2b338de1e81000201d1ce8004c77f4bba08830e1495254762e1620f2ae1b2f92\",\n        \"sources_before\": [\n          {\n            \"path\": \"currency.py\",\n            \"sha256\": \"5ae9830372d38332b22620b023556a6240f04de83604f0933559ea1664fa195d\"\n          }\n        ],\n        \"prompt_files\": [\n          {\n            \"path\": \".codex/agents/inspector.toml\",\n            \"sha256\": \"d77e50fcdbdf1ec66def8240958505834d1951d89080a37187177a8325dd253e\"\n          }\n        ],\n        \"rework\": 0,\n        \"artifact_dir\": \"tmp/orchestration-artifacts/studio-957c6322-5036-4c97-92b4-580650003152/b719357074384cdfa4b501823fd44ce2\",\n        \"sources_after\": [\n          {\n            \"path\": \"currency.py\",\n            \"sha256\": \"5ae9830372d38332b22620b023556a6240f04de83604f0933559ea1664fa195d\"\n          }\n        ]\n      },\n      \"scope_issue\": null,\n      \"evidence\": \"tmp/orchestration-runs/studio-957c6322-5036-4c97-92b4-580650003152/b719357074384cdfa4b501823fd44ce2/primary.json\",\n      \"evidence_sha256\": \"a08fbdda85307e13205e3cd07e32f59ed126004d88d70d63f3b5ab61204e3db9\"\n    }\n  ]\n}\n"
+  },
+  "task": {
+    "id": "957c6322-5036-4c97-92b4-580650003152",
+    "status": "NEEDS_REVIEW",
+    "native_status": "REVIEW",
+    "stop_reason": "Native PM has not recorded COMPLETED through its own result/next workflow; Required independent Reviewer stage is absent; native completion is partial for Studio quality; Stage inspector lacks native PM PASS and executed attempt binding; Reviewer session is missing or reused by another native stage",
+    "verification": {
+      "status": "NEEDS_REVIEW",
+      "evidence": [
+        {
+          "path": "tmp/orchestration-runs/studio-957c6322-5036-4c97-92b4-580650003152/b719357074384cdfa4b501823fd44ce2/primary.json",
+          "sha256": "a08fbdda85307e13205e3cd07e32f59ed126004d88d70d63f3b5ab61204e3db9",
+          "session_id": "01a2723d-3a3f-7fb0-9c4b-85676e1e3edb",
+          "role": "inspector"
+        }
+      ],
+      "conflicts": [],
+      "complete": false,
+      "partial_reasons": [
+        "Native PM has not recorded COMPLETED through its own result/next workflow",
+        "Required independent Reviewer stage is absent; native completion is partial for Studio quality",
+        "Stage inspector lacks native PM PASS and executed attempt binding",
+        "Reviewer session is missing or reused by another native stage",
+        "Native PM has not recorded COMPLETED through its own result/next workflow; Required independent Reviewer stage is absent; native completion is partial for Studio quality; Stage inspector lacks native PM PASS and executed attempt binding; Reviewer session is missing or reused by another native stage"
+      ],
+      "checked_native_results": []
+    },
+    "usage_coverage": {
+      "status": "OBSERVED_SAVED_ATTEMPTS",
+      "attempts": 1,
+      "observed": 1,
+      "unknown": 0,
+      "incomplete": 0,
+      "basis": "Bounded saved current+invalidated attempts only; unrecorded executions UNKNOWN"
+    }
+  },
+  "metrics": {
+    "schema_version": 1,
+    "verification_status": "IMPLEMENTED_PENDING_VERIFICATION",
+    "filters": {
+      "app_id": "0396c845-8188-4cc9-bb70-c6bcaca28a12",
+      "group_by": "project",
+      "since": null,
+      "until": null,
+      "mode": null,
+      "agent": null
+    },
+    "rows": [
+      {
+        "source": "native_attempt",
+        "project_id": "0396c845-8188-4cc9-bb70-c6bcaca28a12",
+        "task_id": "studio-957c6322-5036-4c97-92b4-580650003152",
+        "parent_task_id": null,
+        "child_task_id": null,
+        "job_id": "aff9759d-0a08-4c51-8a7d-49ea97b474eb",
+        "mode": "PROJECT_NATIVE",
+        "agent": "inspector",
+        "phase": "inspector",
+        "source_identity": "0396c845-8188-4cc9-bb70-c6bcaca28a12:tmp/orchestration-runs/studio-957c6322-5036-4c97-92b4-580650003152/b719357074384cdfa4b501823fd44ce2/primary.json",
+        "attempt_id": "0396c845-8188-4cc9-bb70-c6bcaca28a12:tmp/orchestration-runs/studio-957c6322-5036-4c97-92b4-580650003152/b719357074384cdfa4b501823fd44ce2/primary.json",
+        "cli_invocation_id": "0396c845-8188-4cc9-bb70-c6bcaca28a12:tmp/orchestration-runs/studio-957c6322-5036-4c97-92b4-580650003152/b719357074384cdfa4b501823fd44ce2/primary.json",
+        "evidence": "tmp/orchestration-runs/studio-957c6322-5036-4c97-92b4-580650003152/b719357074384cdfa4b501823fd44ce2/primary.json",
+        "evidence_hash": "a08fbdda85307e13205e3cd07e32f59ed126004d88d70d63f3b5ab61204e3db9",
+        "evidence_status": "HASH_VERIFIED",
+        "historical": false,
+        "session_id": "01a2723d-3a3f-7fb0-9c4b-85676e1e3edb",
+        "observed_model": null,
+        "requested_model": "gpt-6.2-sol",
+        "observed_reasoning": null,
+        "requested_reasoning": "medium",
+        "created_at": "2026-12-14T01:49:12+00:00",
+        "timestamp": "2026-12-14T01:49:12+00:00",
+        "duration_seconds": 7.73,
+        "attempt_kind": "initial",
+        "implementation_attempt_kind": "primary",
+        "reworks": 0,
+        "billing": "chatgpt_subscription",
+        "verification_status": "NEEDS_REVIEW",
+        "quality_verification_status": "NEEDS_REVIEW",
+        "review_status": null,
+        "status": "OBSERVED",
+        "failure_kind": null,
+        "usage_complete": true,
+        "stream_complete": true,
+        "issues": [],
+        "accounting": "execution",
+        "model_calls": null,
+        "sessions": null,
+        "cost": null,
+        "currency": null,
+        "token_semantics": "codex_input_output_subsets_v1",
+        "input_tokens": 24865,
+        "cached_input_tokens": 12160,
+        "output_tokens": 142,
+        "reasoning_tokens": null,
+        "total_tokens": 25007,
+        "hierarchy_task_id": "957c6322-5036-4c97-92b4-580650003152",
+        "observation_id": "0396c845-8188-4cc9-bb70-c6bcaca28a12:tmp/orchestration-runs/studio-957c6322-5036-4c97-92b4-580650003152/b719357074384cdfa4b501823fd44ce2/primary.json",
+        "reported_total_tokens": null,
+        "record_status": "OBSERVED"
+      }
+    ],
+    "groups": [
+      {
+        "key": "0396c845-8188-4cc9-bb70-c6bcaca28a12",
+        "group_by": "project",
+        "observations": 1,
+        "accountable_observations": 1,
+        "known_sums": {
+          "input_tokens": 24865,
+          "output_tokens": 142,
+          "cached_input_tokens": 12160,
+          "reasoning_tokens": null,
+          "total_tokens": 25007,
+          "model_calls": null
+        },
+        "coverage": {
+          "input_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "output_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "cached_input_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "reasoning_tokens": {
+            "reported": 0,
+            "expected": 1
+          },
+          "total_tokens": {
+            "reported": 1,
+            "expected": 1
+          },
+          "model_calls": {
+            "reported": 0,
+            "expected": 1
+          }
+        },
+        "cost": null,
+        "currency": null,
+        "model_calls": null,
+        "duplicate_model_calls": null,
+        "usage_complete": true,
+        "input_tokens": 24865,
+        "output_tokens": 142,
+        "cached_input_tokens": 12160,
+        "reasoning_tokens": null,
+        "total_tokens": 25007,
+        "sessions": 1,
+        "cli_invocations": 1,
+        "duration_seconds": 7.73,
+        "duration_basis": "sum_of_disjoint_observed_execution_durations; not project wall clock",
+        "review_attempts": null,
+        "final_review_result": null,
+        "first_review_pass_rate": null,
+        "rework_tokens": 0,
+        "issues": []
+      }
+    ],
+    "summary": {
+      "observations": 1,
+      "accountable_observations": 1,
+      "known_sums": {
+        "input_tokens": 24865,
+        "output_tokens": 142,
+        "cached_input_tokens": 12160,
+        "reasoning_tokens": null,
+        "total_tokens": 25007,
+        "model_calls": null
+      },
+      "coverage": {
+        "input_tokens": {
+          "reported": 1,
+          "expected": 1
+        },
+        "output_tokens": {
+          "reported": 1,
+          "expected": 1
+        },
+        "cached_input_tokens": {
+          "reported": 1,
+          "expected": 1
+        },
+        "reasoning_tokens": {
+          "reported": 0,
+          "expected": 1
+        },
+        "total_tokens": {
+          "reported": 1,
+          "expected": 1
+        },
+        "model_calls": {
+          "reported": 0,
+          "expected": 1
+        }
+      },
+      "cost": null,
+      "currency": null,
+      "model_calls": null,
+      "duplicate_model_calls": null,
+      "usage_complete": true,
+      "input_tokens": 24865,
+      "output_tokens": 142,
+      "cached_input_tokens": 12160,
+      "reasoning_tokens": null,
+      "total_tokens": 25007,
+      "sessions": 1,
+      "cli_invocations": 1,
+      "duration_seconds": 7.73,
+      "duration_basis": "sum_of_disjoint_observed_execution_durations; not project wall clock",
+      "review_attempts": null,
+      "final_review_result": null,
+      "first_review_pass_rate": null,
+      "rework_tokens": 0,
+      "issues": [],
+      "duplicate_usage_records_removed": 0
+    },
+    "unknowns": [
+      "Actual provider request count/currency cost are UNKNOWN when not reported.",
+      "Completed CLI turns are not provider-call counts; cached/reasoning subsets are not added twice."
+    ],
+    "undated_records_excluded": 0
+  },
+  "source_files_unchanged": true,
+  "pipeline_completion": "NOT_TESTED: inspect workflow has no independent reviewer; native PM stages are not auto-advanced",
+  "remaining_owned_processes": 0,
+  "active_jobs_after_close": 0,
+  "execution_permissions_revoked": true
+}

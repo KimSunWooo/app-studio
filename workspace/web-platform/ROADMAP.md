@@ -66,6 +66,14 @@ Git remote/운영/EC2 변경은 없다. 사용자 기존 변경은 보존했고 
 | HIER-M5 | 합성 테스트·동일 acceptance fixture·검증/정리 계획·재개 기록 | 대상100/전체개발218/독립226 PASS, evidence·cleanup·재개기록 완료 |
 | HIER-M6 | 전체 회귀·격리 native/모델/비교·최종 독립 검수 | 로컬 독립 QA PASS; 실제 Native E2E는 host process ownership UNKNOWN으로 BLOCKED |
 
-다음 실행 지점은 STATE의 Native 소유권 차단 기록이다. 결과·한계: `docs/hierarchy-validation-report.md`.
+이 표는 첫 검증 세션의 기준 기록이다. 후속 진행 결과는 아래 로컬 운용 개선 항목을 따른다. 결과·한계: `docs/hierarchy-validation-report.md`.
 실제 Portfolio·EC2·Git commit/push/merge는 변경하지 않는다. Native cancel/full-workflow
 자동 result/next는 미지원이며, 원본 dirty/외부 세션 UNKNOWN은 실행 차단 대상이다.
+
+## 로컬 운용 개선 및 후속 검증
+
+- 사용자가 승인한 범위는 격리 환경, Native 위임, A/B/C/D 비교, 장시간 사용 보완까지다.
+- PID·마운트 격리에서 기존 Portfolio 정책과 CLI를 사용했다. 읽기 전용 실행과 개발→실제 테스트→별도 검수→Studio 상태 동기화가 격리 복사본에서 통과했다.
+- A/B/C/D 단일 파일럿의 과제 검증이 각각 통과했다. 관측 모델·캐시 등 실험 통제가 부족해 절감률은 미확인이다. 최종 독립 회귀 236개가 통과했다. [후속 보고](docs/hierarchy-local-followup.md)
+- 장시간 사용 보완에는 실행 중단 기록, 짧은 터미널 재접속, 파일 버전 복원, 다음 작업 승인 지점 검증을 포함한다. 실제 장시간 운용과 실기기·전체 접근성 인수는 후속 확인 대상이다.
+- **추후 과제**: 원격 배포 파이프라인, 운영 모니터링·롤백, 다중 사용자 인증·권한 및 강제 리소스 제한. 현재 계획에는 편성하지 않는다.

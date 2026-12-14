@@ -10,6 +10,15 @@ from .store import now, uid
 ACTIVE = {'QUEUED', 'RUNNING', 'REVIEW', 'NEEDS_REVIEW', 'CONFLICT', 'STALE', 'INTERRUPTED'}
 
 
+def native_snapshot(root, adapter, task, metadata_path):
+    hashes, _, truncated = file_snapshot(root, skip_paths={metadata_path})
+    locks = adapter.lock_paths(task, initialization=True) if hasattr(adapter, 'lock_paths') else set()
+    for path in locks:
+        if hashes.get(path) == digest(b''):
+            hashes.pop(path)
+    return hashes, truncated
+
+
 class Hierarchy:
     def __init__(self, store, runner, registry=None, trusted_execution=None, observer=None):
         self.store, self.runner = store, runner
@@ -263,7 +272,7 @@ class Hierarchy:
             fail('CONFLICT: native writes require a verifiable clean repository', 409)
         source_matches = source_fingerprint(app) == task['source_fingerprint']
         if initialized:
-            hashes, _, truncated = file_snapshot(app['path'], skip_paths={metadata_path})
+            hashes, truncated = native_snapshot(app['path'], adapter, task, metadata_path)
             source_matches = not truncated and digest(json.dumps(hashes, sort_keys=True)) == checkpoint.get('source_without_metadata')
             if sha(bounded_read(app['path'], metadata_path)) != checkpoint.get('metadata_fingerprint'):
                 fail('CONFLICT: native metadata changed after owned initialization', 409)
@@ -363,7 +372,7 @@ class Hierarchy:
         self.save(task)
         # Every mutation uses the existing bounded Runner process lifecycle.
         metadata_path = adapter.task_dir + '/' + task['native_task_id'] + '.json'
-        hashes, _, truncated = file_snapshot(app['path'], skip_paths={metadata_path})
+        hashes, truncated = native_snapshot(app['path'], adapter, task, metadata_path)
         if truncated:
             fail('BLOCKED: native metadata delta baseline is unverifiable', 409)
         baseline = digest(json.dumps(hashes, sort_keys=True))
@@ -425,8 +434,10 @@ class Hierarchy:
                 baseline = task.get('source_baseline')
                 metadata = {adapter.task_dir + '/' + task['native_task_id'] + '.json',
                             'tmp/orchestration-runs/' + task['native_task_id'], 'tmp/orchestration-artifacts/' + task['native_task_id']}
+                locks = adapter.lock_paths(task) if hasattr(adapter, 'lock_paths') else set()
                 def outside_scope(path):
-                    return path not in task['scope'] and not any(path == p or path.startswith(p + '/') for p in metadata)
+                    owned_lock = path in locks and hashes.get(path) == digest(b'')
+                    return not owned_lock and path not in task['scope'] and not any(path == p or path.startswith(p + '/') for p in metadata)
                 changes = [p for p in set(hashes) | set(baseline or {}) if outside_scope(p) and hashes.get(p) != (baseline or {}).get(p)]
                 if not self.parent_binding(app, task):
                     task.update(status='CONFLICT', stop_reason='Master/child task binding or approval changed')

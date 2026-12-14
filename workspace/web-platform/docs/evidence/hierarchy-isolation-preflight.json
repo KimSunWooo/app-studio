@@ -1,0 +1,23 @@
+{
+  "status": "PREFLIGHT_ONLY",
+  "fixture": "/home/sw/DevSpace/app-studio/workspace/web-platform/data/hierarchy-isolation-preflight/benchmark-sources/probe",
+  "app_id": "51796796-ab42-462a-b979-48fc3a0eb45e",
+  "task_id": "9cb2660b-9e39-4891-84f0-247bf969b6c6",
+  "base_sha": "5475d9add951755f18cf8ba90d5f9a198e240909",
+  "contract_digest": "beb92a74e4eddd2c4b367d61cfe04538fc42850014a233ae11a8c142b57f4d8a",
+  "model_policy": "native_inherited_no_fallback",
+  "source_fingerprint_before": "v2:230c6ae390945bdc11861584ab5444f245b391e472a0ca622d5c834bd8972515",
+  "billing": "ChatGPT login; no API keys passed",
+  "execution_budget": {
+    "max_stage_runs": 1,
+    "max_seconds": 120,
+    "max_rework": 0,
+    "max_fallback": 0
+  },
+  "product_model_usage": "UNKNOWN until actually reported",
+  "quality": "NOT_TESTED",
+  "observer_events": [],
+  "remaining_owned_processes": 0,
+  "active_jobs_after_close": 0,
+  "execution_permissions_revoked": true
+}

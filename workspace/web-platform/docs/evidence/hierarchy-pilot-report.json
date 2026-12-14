@@ -1,0 +1,231 @@
+{
+  "arms": [
+    {
+      "id": "A",
+      "status": "PASS_STUDIO_ARM",
+      "base_sha": "5475d9add951755f18cf8ba90d5f9a198e240909",
+      "source_fingerprint": "v2:230c6ae390945bdc11861584ab5444f245b391e472a0ca622d5c834bd8972515",
+      "master_status": null,
+      "evidence": "hierarchy-benchmark-arm-a.json",
+      "evidence_sha256": "503b5f3c9c04e45aaba5ced96988dcc5ee150a9d4e52f811371af049a289a3fa",
+      "failure": null,
+      "model_policy_observations": [
+        {
+          "role": "developer",
+          "requested_model": "gpt-6.2-sol",
+          "observed_model": null,
+          "requested_reasoning": "medium",
+          "observed_reasoning": null
+        },
+        {
+          "role": "reviewer",
+          "requested_model": "gpt-6.2-astra",
+          "observed_model": null,
+          "requested_reasoning": "medium",
+          "observed_reasoning": null
+        }
+      ],
+      "runs": [
+        {
+          "result": {
+            "completion": "PASS",
+            "tests": "PASS",
+            "review": "PASS",
+            "independent_review": true,
+            "evidence_valid": true,
+            "unresolved_defects": 0,
+            "observed_controls": null,
+            "input_tokens": 144920,
+            "cached_input_tokens": 129920,
+            "output_tokens": 2210,
+            "reasoning_tokens": null,
+            "total_tokens": 147130,
+            "usage_complete": true,
+            "model_calls": null,
+            "cli_invocations": 2,
+            "sessions": 2,
+            "duration_seconds": 68.922152,
+            "cost": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "status": "PASS_NATIVE_DEVELOP",
+      "base_sha": "5475d9add951755f18cf8ba90d5f9a198e240909",
+      "source_fingerprint": "v2:230c6ae390945bdc11861584ab5444f245b391e472a0ca622d5c834bd8972515",
+      "master_status": null,
+      "evidence": "hierarchy-isolation-develop.json",
+      "evidence_sha256": "e9e18fe20a5d53424b7a080b3e3b2de0ea15361df6bc1ad09f33ab5fc28aea60",
+      "failure": null,
+      "model_policy_observations": [
+        {
+          "role": "developer",
+          "requested_model": "gpt-6.2-sol",
+          "observed_model": null,
+          "requested_reasoning": "medium",
+          "observed_reasoning": null
+        },
+        {
+          "role": "reviewer",
+          "requested_model": "gpt-6.2-astra",
+          "observed_model": null,
+          "requested_reasoning": "medium",
+          "observed_reasoning": null
+        }
+      ],
+      "runs": [
+        {
+          "result": {
+            "completion": "PASS",
+            "tests": "PASS",
+            "review": "PASS",
+            "independent_review": true,
+            "evidence_valid": true,
+            "unresolved_defects": 0,
+            "observed_controls": null,
+            "input_tokens": 109971,
+            "cached_input_tokens": 87680,
+            "output_tokens": 2464,
+            "reasoning_tokens": null,
+            "total_tokens": 112435,
+            "usage_complete": true,
+            "model_calls": null,
+            "cli_invocations": 2,
+            "sessions": 2,
+            "duration_seconds": 66.33,
+            "cost": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "status": "PASS_STUDIO_ARM",
+      "base_sha": "5475d9add951755f18cf8ba90d5f9a198e240909",
+      "source_fingerprint": "v2:230c6ae390945bdc11861584ab5444f245b391e472a0ca622d5c834bd8972515",
+      "master_status": null,
+      "evidence": "hierarchy-benchmark-arm-c.json",
+      "evidence_sha256": "8d4db233e3ea852b98a94201c8608d79134bcbd41dce41abd562ea0a067de6de",
+      "failure": null,
+      "model_policy_observations": [
+        {
+          "role": "architect",
+          "requested_model": "gpt-6.2-astra",
+          "observed_model": null,
+          "requested_reasoning": "high",
+          "observed_reasoning": null
+        },
+        {
+          "role": "developer",
+          "requested_model": "gpt-6.2-sol",
+          "observed_model": null,
+          "requested_reasoning": "medium",
+          "observed_reasoning": null
+        },
+        {
+          "role": "reviewer",
+          "requested_model": "gpt-6.2-astra",
+          "observed_model": null,
+          "requested_reasoning": "medium",
+          "observed_reasoning": null
+        }
+      ],
+      "runs": [
+        {
+          "result": {
+            "completion": "PASS",
+            "tests": "PASS",
+            "review": "PASS",
+            "independent_review": true,
+            "evidence_valid": true,
+            "unresolved_defects": 0,
+            "observed_controls": null,
+            "input_tokens": 196198,
+            "cached_input_tokens": 177792,
+            "output_tokens": 3058,
+            "reasoning_tokens": null,
+            "total_tokens": 199256,
+            "usage_complete": true,
+            "model_calls": null,
+            "cli_invocations": 3,
+            "sessions": 3,
+            "duration_seconds": 87.014411,
+            "cost": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "status": "PASS_NATIVE_DEVELOP",
+      "base_sha": "5475d9add951755f18cf8ba90d5f9a198e240909",
+      "source_fingerprint": "v2:230c6ae390945bdc11861584ab5444f245b391e472a0ca622d5c834bd8972515",
+      "master_status": "COMPLETED",
+      "evidence": "hierarchy-benchmark-arm-d.json",
+      "evidence_sha256": "3320973d0dda96ca522a7e8fea8751d576a5a6abbdbf9bf7aa4639479613cf7c",
+      "failure": null,
+      "model_policy_observations": [
+        {
+          "role": "developer",
+          "requested_model": "gpt-6.2-sol",
+          "observed_model": null,
+          "requested_reasoning": "medium",
+          "observed_reasoning": null
+        },
+        {
+          "role": "reviewer",
+          "requested_model": "gpt-6.2-astra",
+          "observed_model": null,
+          "requested_reasoning": "medium",
+          "observed_reasoning": null
+        }
+      ],
+      "runs": [
+        {
+          "result": {
+            "completion": "PASS",
+            "tests": "PASS",
+            "review": "PASS",
+            "independent_review": true,
+            "evidence_valid": true,
+            "unresolved_defects": 0,
+            "observed_controls": null,
+            "input_tokens": 109524,
+            "cached_input_tokens": 66944,
+            "output_tokens": 2593,
+            "reasoning_tokens": null,
+            "total_tokens": 112117,
+            "usage_complete": true,
+            "model_calls": null,
+            "cli_invocations": 2,
+            "sessions": 2,
+            "duration_seconds": 67.118,
+            "cost": null
+          }
+        }
+      ]
+    }
+  ],
+  "same_starting_snapshot": true,
+  "repetitions": 1,
+  "requirement_sha256": "65284ff54d30c84806473aa90cb258b7b27a28258d52c2e0eb55f64b084c36db",
+  "measurement_scope": "Direct isolated verifier with the existing runners and native PM gates",
+  "comparison_api_benchmark_executed": false,
+  "confounders": [
+    "Model and reasoning policy retained per role. Observed model and effort may be missing.",
+    "Cache observations differ; provider cache and initial effective context were not controlled.",
+    "A includes one implementation session and independent quality confirmation. C also includes design.",
+    "B and D use the same native execution contract. D additionally persists and reconciles a master envelope."
+  ],
+  "comparison": {
+    "eligible": false,
+    "reason": "Observed model/effort/environment/context/cache conditions are unknown or differ",
+    "token_savings_vs_A": null,
+    "tokens_per_successful_task": null,
+    "orchestration_overhead_tokens": null,
+    "context_reuse_effect": null,
+    "duplicate_model_calls": null
+  }
+}

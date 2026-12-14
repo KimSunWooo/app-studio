@@ -53,6 +53,18 @@ def limits():
     resource.setrlimit(resource.RLIMIT_NOFILE, (512, 512))
 
 
+def settle_unfinished_phases(job):
+    """Close status and usage coverage without discarding already reported tokens."""
+    for phase in job.get('phases', []):
+        if phase.get('status') == 'running':
+            phase.update(status=job['status'], finished_at=job['finished_at'], exit_code=job.get('exit_code'))
+        if phase.get('ai') and phase.get('status') in {'interrupted', 'cancelled', 'failed', 'blocked'}:
+            phase['usage_complete'] = False
+            for observation in phase.get('usage_observations', []):
+                observation['usage_complete'] = False
+            job['usage_complete'] = False
+
+
 class Runner:
     def __init__(self, store, auth):
         self.store, self.auth = store, auth
@@ -171,6 +183,7 @@ class Runner:
         for job in self.store.items('jobs'):
             if job['status'] in {'queued', 'running'}:
                 job.update(status='interrupted', finished_at=now(), error='Backend restarted; previous process ownership cannot be assumed.')
+                settle_unfinished_phases(job)
                 self.store.put('jobs', job)
                 self.event(job['app_id'], 'job.interrupted', {'job_id': job['id']}, job['id'])
         for app in self.store.items('apps'):
@@ -199,8 +212,7 @@ class Runner:
                 record['reader'].cancel()
             if record.get('monitor'):
                 record['monitor'].cancel()
-        for proc in list(self.terminals.values()):
-            await self.kill(proc)
+        await asyncio.gather(*(session.close('backend_shutdown') for session in tuple(self.terminals.values())))
 
     async def kill(self, process):
         if process.returncode is not None:
@@ -562,6 +574,7 @@ class Runner:
             finally:
                 job.update(finished_at=now(), duration_seconds=round(time.monotonic() - start, 3))
                 aggregate_usage(job)
+                settle_unfinished_phases(job)
                 job['source_fingerprint'] = await asyncio.to_thread(source_fingerprint, app)
                 if job['kind'] == 'build':
                     job['artifact_fingerprint'] = await asyncio.to_thread(artifact_fingerprint, app)

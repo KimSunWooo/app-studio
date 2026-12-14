@@ -88,6 +88,17 @@ class PortfolioAdapter:
     policy = 'scripts/orchestration/policy.json'
     task_dir = 'docs/ai/orchestration/tasks'
     lease_dir = 'tmp/orchestration-runs/active'
+
+    def lock_paths(self, task, *, initialization=False):
+        """Exact empty lock files created by the pinned Portfolio CLI."""
+        task_id = task['native_task_id']
+        self.check_id(task_id)
+        directory = 'tmp/orchestration-runs/locks/'
+        paths = {directory + 'task-' + task_id + '.lock'}
+        if not initialization:
+            paths.update(directory + name for name in ('slot-0.lock', 'slot-1.lock', 'admission.lock', 'workspace-developer.lock'))
+            paths.update(directory + 'file-' + sha(os.fsencode(path)) + '.lock' for path in task['scope'])
+        return paths
     workflows = {'inspect': ['inspector'], 'design': ['architect'], 'review': ['reviewer'],
                  'develop': ['developer', 'reviewer'], 'bugfix': ['inspector', 'developer', 'reviewer'],
                  'complex': ['inspector', 'architect', 'developer', 'reviewer'], 'publish': ['publisher'],

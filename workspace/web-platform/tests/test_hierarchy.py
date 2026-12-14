@@ -241,7 +241,8 @@ def test_15_real_runner_reviewer_session_and_native_argv_guard(setup):
         hierarchy.native_command(app, job, ['sh', '-c', 'false'])
 
 
-def test_16_future_native_handoff_uses_fake_executor_only(setup):
+@pytest.mark.parametrize('lock_contents', [b'', b'unexpected payload'])
+def test_16_future_native_handoff_uses_fake_executor_only(setup, lock_contents):
     hierarchy, runner, app, root = setup
     native(hierarchy, app)
     task = submit(hierarchy, app)
@@ -259,9 +260,18 @@ def test_16_future_native_handoff_uses_fake_executor_only(setup):
             directory = root / PortfolioAdapter.task_dir
             directory.mkdir(parents=True, exist_ok=True)
             (directory / (task['native_task_id'] + '.json')).write_text(json.dumps({'id': task['native_task_id'], 'status': 'PENDING', 'stages': []}))
+            # The actual task init creates this empty lock in addition to the JSON.
+            lock = root / 'tmp/orchestration-runs/locks' / f"task-{task['native_task_id']}.lock"
+            lock.parent.mkdir(parents=True)
+            lock.write_bytes(lock_contents)
         return 0
 
     runner.execute = fake_execute
+    if lock_contents:
+        with pytest.raises(HTTPException, match='native execution source changed'):
+            asyncio.run(hierarchy.run(app, job))
+        assert len(calls) == 1
+        return
     assert asyncio.run(hierarchy.run(app, job)) == 0
     assert len(calls) == 2 and calls[-1][-3:] == ['--execute', '--cwd', '.']
     assert calls[-1][2:4] == ['run', task['native_task_id']]

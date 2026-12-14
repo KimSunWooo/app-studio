@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "production_chromium": true,
+  "same_pid_after_reload": true,
+  "shell_variable_preserved": true,
+  "explicit_termination": true,
+  "audit_without_shell_content": true,
+  "observed_websockets": 2,
+  "active_socket_closed": true,
+  "no_owned_shell_left": true,
+  "page_errors": [],
+  "server_ports_released": true
+}
