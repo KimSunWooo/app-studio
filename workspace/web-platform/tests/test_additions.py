@@ -11,7 +11,7 @@ import httpx
 import pytest
 from PIL import Image, PngImagePlugin
 
-from test_backend import fixture, configure, wait_job
+from test_backend import assert_protected_codex, fixture, configure, wait_job
 
 
 def run(client, item, kind, **payload):
@@ -43,7 +43,7 @@ def test_dev_and_deployment_processes_are_independent_with_required_profiles(fix
     original = app.state.runner.execute
     async def execute(project, job, argv, ai=False, input_text=None):
         if ai:
-            assert argv[argv.index('--sandbox') + 1] == 'read-only'
+            assert_protected_codex(argv, readonly=True)
             return 0
         return await original(project, job, argv, ai=ai, input_text=input_text)
     monkeypatch.setattr(app.state.runner, 'execute', execute)
@@ -111,7 +111,7 @@ def test_project_model_scope_confirmation_retry_limits_and_readonly(fixture,tmp_
     calls=[]
     async def fail_execute(project,job,argv,ai=False,input_text=None):
         calls.append(argv)
-        assert argv[argv.index('--sandbox')+1]=='read-only'
+        assert_protected_codex(argv, readonly=True)
         return 9
     monkeypatch.setattr(app.state.runner,'execute',fail_execute)
     original=run(client,item,'review',prompt='Explicit independent review')

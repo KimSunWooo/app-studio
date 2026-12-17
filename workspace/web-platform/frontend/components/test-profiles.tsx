@@ -81,11 +81,20 @@ export function ProjectTests({ app }: { app: Application }) {
   const [right, setRight] = useState('');
   const [comparison, setComparison] = useState<Data | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [showSensitive, setShowSensitive] = useState(false);
+  const [pickedKeys, setPickedKeys] = useState<string[]>([]);
+  const [sensitiveApproval, setSensitiveApproval] = useState<{ id: string; profile: string; keys: string[] } | null>(null);
   const mutation = useMutation(jobsState.refresh);
   const appData = current.data || app;
   const jobs = (jobsState.data || []).filter(job => ['test', 'review', 'build'].includes(job.kind));
   const testJobs = jobs.filter(job => job.kind === 'test');
   const command = profile ? appData.settings.test_profiles?.[profile] : appData.settings.test_command;
+  const environmentKeys = (Array.isArray(appData.environment_keys) ? appData.environment_keys : [])
+    .filter((key: unknown): key is string => typeof key === 'string').sort() as string[];
+  const chosenKeys = environmentKeys.filter(key => pickedKeys.includes(key));
+  const credentialSandbox = (appData.settings.isolation || 'sandbox') === 'sandbox';
+  const canRunSensitive = credentialSandbox && !appData.archived && Boolean(appData.settings.permissions?.execute) && Boolean(command?.length)
+    && !guard.reason && !mutation.busy && chosenKeys.length > 0;
 
   async function execute(kind: string) {
     if (guard.reason) return;
@@ -109,6 +118,31 @@ export function ProjectTests({ app }: { app: Application }) {
     }, '같은 프로젝트의 두 실제 테스트 실행 기록을 비교했습니다.');
   }
 
+  async function requestSensitiveApproval() {
+    if (!canRunSensitive) return;
+    const parameters = { profile: profile || 'default', keys: chosenKeys };
+    await mutation.run(async () => {
+      const approval = await post<{ id: string }>(`/api/apps/${app.id}/approvals`, {
+        action: 'job:environment', reason: `${profileName(profile)}에 선택한 환경변수를 한 번 사용`, parameters,
+      });
+      setSensitiveApproval({ id: approval.id, ...parameters });
+    }, '민감정보 사용 승인 요청을 만들었습니다.');
+  }
+
+  async function executeSensitive() {
+    if (!canRunSensitive || !sensitiveApproval || sensitiveApproval.profile !== (profile || 'default')
+        || sensitiveApproval.keys.join(',') !== chosenKeys.join(',')) return;
+    await mutation.run(async () => {
+      await post(`/api/apps/${app.id}/approvals/${sensitiveApproval.id}/approve`, { confirmed: true });
+      setSensitiveApproval(null);
+      const job = await post<Job>(`/api/apps/${app.id}/jobs`, { kind: 'test',
+        profile: sensitiveApproval.profile, environment_keys: sensitiveApproval.keys, approval_id: sensitiveApproval.id });
+      setSelected(job.id);
+      setShowSensitive(false);
+      setPickedKeys([]);
+    }, '승인한 환경변수를 사용하는 테스트가 등록되었습니다.');
+  }
+
   return <>
     <SectionHead eyebrow="VERIFICATION" title="Tests & review" description="테스트 종류별 실제 명령과 두 실행의 관측 결과를 비교합니다.">
       <button className="button" onClick={() => setShowSettings(!showSettings)}>{showSettings ? '프로필 설정 닫기' : '테스트 프로필 설정'}</button>
@@ -118,7 +152,7 @@ export function ProjectTests({ app }: { app: Application }) {
       <div className="test-commands">
         <div className="test-profile-select">
           <label>실행할 테스트 프로필
-            <select name="test_profile" value={profile} onChange={event => setProfile(event.target.value)}>
+            <select name="test_profile" value={profile} disabled={mutation.busy} onChange={event => { setProfile(event.target.value); setSensitiveApproval(null); }}>
               <option value="">기본 테스트 명령</option>
               {TEST_PROFILES.map(item => <option key={item.key} value={item.key}>{item.name}{appData.settings.test_profiles?.[item.key]?.length ? '' : ' · 미설정'}</option>)}
             </select>
@@ -128,8 +162,27 @@ export function ProjectTests({ app }: { app: Application }) {
         <div className="actions">
           <button className="button" onClick={() => execute('review')} disabled={mutation.busy || Boolean(guard.reason)}>독립 AI 검수</button>
           <button className="button primary" onClick={() => execute('test')} disabled={mutation.busy || !command?.length || Boolean(guard.reason)}><Play size={14} />테스트 실행</button>
+          {environmentKeys.length > 0 && <button className="button" aria-expanded={showSensitive} disabled={mutation.busy}
+            onClick={() => { setShowSensitive(!showSensitive); setSensitiveApproval(null); }}>민감정보 사용 테스트</button>}
         </div>
       </div>
+      {showSensitive && <div className="form-grid">
+        <fieldset disabled={mutation.busy}>
+          <legend>테스트에 사용할 환경변수</legend>
+          <div className="permission-list">{environmentKeys.map(key => <label className="checkbox-label" key={key}>
+            <input type="checkbox" checked={pickedKeys.includes(key)} onChange={event => {
+              const checked = event.target.checked;
+              setPickedKeys(previous => checked ? [...previous, key] : previous.filter(value => value !== key));
+              setSensitiveApproval(null);
+            }} />{key}
+          </label>)}</div>
+        </fieldset>
+        <p className="form-note">선택한 변수는 승인한 오프라인 테스트 1회에만 전달됩니다. 프로젝트는 읽기 전용이며, 결과에는 실행 상태와 종료 코드만 기록됩니다.</p>
+        {!credentialSandbox && <p className="form-note">민감정보 테스트는 프로젝트 Settings에서 Sandbox 격리를 선택한 경우에 사용할 수 있습니다.</p>}
+        <div className="actions">{sensitiveApproval
+          ? <button type="button" className="button primary" disabled={!canRunSensitive} onClick={executeSensitive}>승인 후 테스트 실행</button>
+          : <button type="button" className="button" disabled={!canRunSensitive} onClick={requestSensitiveApproval}>민감정보 사용 승인 요청</button>}</div>
+      </div>}
       <ErrorBox error={mutation.error || jobsState.error || current.error} />
       <Success message={mutation.success} />
       <p className="form-note">배포 필수 프로필: {appData.settings.required_test_profiles?.length ? appData.settings.required_test_profiles.map(profileName).join(' · ') : '별도 필수 프로필 없음'}. 같은 소스와 실행 설정에서 성공한 증거만 배포 검사에 사용합니다.</p>

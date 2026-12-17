@@ -14,6 +14,16 @@ COOKIE = 'studio_session'
 MAX_FILE = 2 * 1024 * 1024
 PRIVATE = {'.git', '.ssh', '.aws', '.gnupg', '.codex', '.agents', 'node_modules', '.venv', '__pycache__', '.next', 'data'}
 SECRET_NAMES = {'credentials.json', 'auth.json', 'admin-token', '.npmrc', '.pypirc', 'id_rsa', 'id_ed25519'}
+CREDENTIAL_DIRS = {'.aws', '.azure', '.codex', '.config', '.gnupg', '.kube', '.secrets', '.ssh', 'data', 'secrets'}
+CREDENTIAL_SUFFIXES = ('.pem', '.key', '.p12', '.pfx', '.keystore', '.jks', '.db', '.sqlite', '.sqlite3')
+_ENV_FILE = re.compile(r'(?:^|\.)env(?:\.|$)')
+
+
+class TreeVerificationError(HTTPException):
+    def __init__(self, reason, detail, status_code=422, path=None):
+        super().__init__(status_code, detail)
+        self.reason = reason
+        self.path = path
 
 
 def fail(message, code=400):
@@ -24,9 +34,14 @@ def digest(value):
     return hashlib.sha256(value.encode() if isinstance(value, str) else value).hexdigest()
 
 
-def sensitive(part):
+def credential_name(part):
     low = part.lower()
-    return part in PRIVATE or low in SECRET_NAMES or low.startswith('.env') or low.endswith(('.pem', '.key', '.p12', '.keystore', '.jks'))
+    return (low in CREDENTIAL_DIRS or low in SECRET_NAMES or low.startswith('.env')
+            or bool(_ENV_FILE.search(low)) or low.endswith(CREDENTIAL_SUFFIXES))
+
+
+def sensitive(part):
+    return part in PRIVATE or credential_name(part)
 
 
 def parts(relative, allow_empty=False):
@@ -124,7 +139,7 @@ def list_files(root, relative=''):
 
 
 def bounded_tree(root, relative='', skip_names=(), skip_paths=(), reject_private=False,
-                 max_files=10000, max_total=100 * 1024 * 1024, max_file=20 * 1024 * 1024):
+                 max_files=10000, max_total=100 * 1024 * 1024, max_file=20 * 1024 * 1024, *, skip_directories=()):
     """Yield contained regular file bytes or fail closed. Never open FIFO/devices.
 
     Traversal and every read use root-to-leaf openat O_NOFOLLOW rather than an
@@ -137,9 +152,10 @@ def bounded_tree(root, relative='', skip_names=(), skip_paths=(), reject_private
     deadline = time.monotonic() + 5
     while pending:
         components = pending.pop()
+        directory = '/'.join(components) or None
         directories += 1
         if directories > 10000 or time.monotonic() > deadline:
-            fail('Project tree exceeds verification traversal limits', 422)
+            raise TreeVerificationError('tree_traversal_limit', 'Project tree exceeds verification traversal limits', path=directory)
         with directory_fd(root, components) as fd:
             children = []
             names = []
@@ -147,34 +163,42 @@ def bounded_tree(root, relative='', skip_names=(), skip_paths=(), reject_private
                 for entry in scanner:
                     entries += 1
                     if entries > 20000 or time.monotonic() > deadline:
-                        fail('Project tree exceeds verification traversal limits', 422)
+                        raise TreeVerificationError('tree_traversal_limit', 'Project tree exceeds verification traversal limits', path=directory)
                     names.append(entry.name)
             for name in sorted(names):
+                path = '/'.join([*components, name])
                 if time.monotonic() > deadline:
-                    fail('Project tree exceeds verification traversal limits', 422)
+                    raise TreeVerificationError('tree_traversal_limit', 'Project tree exceeds verification traversal limits', path=path)
                 if sensitive(name):
                     if reject_private:
-                        fail('Artifact contains a private file or directory', 403)
+                        raise TreeVerificationError('tree_unsafe_file', 'Artifact contains a private file or directory', 403)
                     continue
                 if name in skip_names:
                     continue
                 meta = os.stat(name, dir_fd=fd, follow_symlinks=False)
-                path = '/'.join([*components, name])
-                if path in skip_paths:
+                if path in skip_paths or (path in skip_directories and stat.S_ISDIR(meta.st_mode)):
                     continue
                 if stat.S_ISDIR(meta.st_mode):
                     children.append([*components, name])
                 elif stat.S_ISREG(meta.st_mode) and meta.st_nlink == 1:
                     files += 1
-                    if files > max_files or meta.st_size > max_file or total + meta.st_size > max_total:
-                        fail('Project tree exceeds verification file/byte limits', 422)
-                    value = read_bytes(root, path, min(max_file, max_total - total))
+                    if files > max_files:
+                        raise TreeVerificationError('tree_file_limit', 'Project tree exceeds the verification file count limit', path=path)
+                    if meta.st_size > max_file:
+                        raise TreeVerificationError('tree_size_limit', 'A project file exceeds the verification per-file byte limit', path=path)
+                    if total + meta.st_size > max_total:
+                        raise TreeVerificationError('tree_size_limit', 'Project tree exceeds the verification total byte limit', path=path)
+                    try:
+                        value = read_bytes(root, path, min(max_file, max_total - total))
+                    except HTTPException as error:
+                        reason = 'tree_size_limit' if error.status_code == 413 else 'tree_unavailable'
+                        raise TreeVerificationError(reason, error.detail, error.status_code, path) from error
                     total += len(value)
                     if total > max_total:
-                        fail('Project tree exceeds verification total byte limit', 422)
+                        raise TreeVerificationError('tree_size_limit', 'Project tree exceeds the verification total byte limit', path=path)
                     yield path, value
                 else:
-                    fail('Verification rejects symbolic links, hard links and special files', 403)
+                    raise TreeVerificationError('tree_unsafe_file', 'Verification rejects symbolic links, hard links and special files', 403, path)
             pending.extend(sorted(children, reverse=True))
 
 

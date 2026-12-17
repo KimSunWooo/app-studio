@@ -15,24 +15,32 @@ import stat
 import sys
 import warnings
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
 import httpx
 import psutil
 from fastapi import FastAPI, HTTPException, Request, Response, WebSocket
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from .projects import PERMISSIONS, PLATFORM, STUDIO, FINGERPRINT_VERSION, agents, analyze, artifact_fingerprint, current_fingerprint, fingerprint_entry, fingerprint_hasher, git, git_info, register, roadmap, source_fingerprint, unavailable_git, upgrade_settings
 from .git_boundary import GitBoundaryError, repository_identity, run_owned_git, safe_git_env
-from .execution import PROFILES, TOKEN_FIELDS, phase_usage, valid_usage_report
+from .execution import PROFILES, TOKEN_FIELDS, configured_command, phase_usage, valid_usage_report
+from .approval_policy import (ENVIRONMENT_APPROVAL, OPERATION_APPROVAL, PROJECT_APPROVAL_MODES,
+                              effective_approval_policy, needs_operation_approval, policy_for)
 from .metrics import gpu_sample
 from .images import normalize_image
 from .runner import Runner, TERMINAL, available_port
 from .terminal_sessions import TerminalSession, revokes_terminal
 from .autonomy import Autonomy
 from .job_response import response_view, summary_event
+from .job_attachments import AttachmentInput, MAX_ATTACHMENTS, prepare_attachments, validate_attachment_job
+from .job_recovery import recovery_between
 from .hierarchy import Hierarchy
 from .usage_ledger import UsageLedger
 from .comparisons import Comparisons
@@ -77,10 +85,16 @@ class JobInput(Input):
     agent: str | None = None
     session_id: str | None = None
     command: list[str] | None = None
-    approval_id: str | None = None
+    approval_id: str | None = Field(default=None, max_length=100)
     profile: str | None = Field(default=None, max_length=32)
     retry_of: str | None = Field(default=None, max_length=100)
     use_fallback: bool = False
+    attachments: list[AttachmentInput] = Field(default_factory=list, max_length=MAX_ATTACHMENTS)
+    environment_keys: list[str] | None = Field(default=None, min_length=1, max_length=100)
+
+
+class GlobalApprovalPolicy(Input):
+    mode: Literal['sensitive_only', 'operation_approval']
 
 
 class EditInput(Input):
@@ -93,6 +107,11 @@ class RestoreFileInput(Input):
     path: str = Field(max_length=4096)
     version_id: int = Field(gt=0, strict=True)
     etag: str = Field(max_length=128)
+    confirmed: StrictBool
+
+
+class JobRecoveryInput(Input):
+    recovered_by: str = Field(min_length=1, max_length=100)
     confirmed: StrictBool
 
 
@@ -272,6 +291,8 @@ def create_app(data_dir=None, testing=False):
         # Persistence-only identity/dedup fields are not part of the response.
         value.pop('response_messages', None)
         value.pop('_response_problem', None)
+        value.pop('recovered_by', None)
+        value.pop('sensitive_environment', None)
         return value
 
     async def bounded_read_command(argv, cwd=None, timeout=12):
@@ -317,6 +338,7 @@ def create_app(data_dir=None, testing=False):
         item['autonomy'] = autonomy.summary(item['id'])
         item['thumbnail_url'] = f'/api/apps/{item["id"]}/thumbnail?environment={item["settings"]["thumbnail_environment"]}'
         item['environment_keys'] = list(json.loads(rows[0]['data'])) if (rows := store.query('SELECT data FROM environments WHERE app_id=?', (item['id'],))) else []
+        item['approval_policy'] = policy_for(store, item)
         return runner.clean(item, item['id'])
 
     @app.get('/health')
@@ -356,6 +378,18 @@ def create_app(data_dir=None, testing=False):
                     memory_total=memory.total, gpu=gpus, gpus=gpus, gpu_unavailable_reason=gpu_reason,
                     active_jobs=sum(j['status'] == 'running' for j in store.items('jobs')),
                     timestamp=now(), isolation='single local operator; sandboxed commands by default')
+
+    @app.get('/api/system/approval-policy')
+    async def global_approval_policy():
+        return {'mode': store.global_approval_policy()}
+
+    @app.patch('/api/system/approval-policy')
+    async def update_global_approval_policy(payload: GlobalApprovalPolicy):
+        if payload.mode != store.global_approval_policy():
+            if any(runner.busy(item['id']) for item in store.items('apps')):
+                fail('Wait for active or queued work to finish before changing the global approval policy', 409)
+            store.set_global_approval_policy(payload.mode)
+        return {'mode': store.global_approval_policy()}
 
     @app.get('/api/agents')
     async def agent_list():
@@ -500,7 +534,8 @@ def create_app(data_dir=None, testing=False):
 
     async def update_project(app_id, payload, closing_terminal=None):
         item = get_app(app_id)
-        allowed = {'name', 'description', 'favorite', 'archived', 'development_status', 'operations_status', 'settings', 'confirm_permissions', 'environment'}
+        allowed = {'name', 'description', 'favorite', 'archived', 'development_status', 'operations_status',
+                   'settings', 'confirm_permissions', 'confirm_environment', 'environment'}
         if set(payload) - allowed:
             fail('Unknown or immutable project field', 422)
         for key in ('name', 'description', 'development_status', 'operations_status'):
@@ -551,7 +586,11 @@ def create_app(data_dir=None, testing=False):
             perms = {**item['settings']['permissions'], **settings.get('permissions', {})}
             if set(perms) != set(PERMISSIONS) or any(not isinstance(v, bool) for v in perms.values()):
                 fail('Unknown or invalid project permission', 422)
-            increase = any(v and not item['settings']['permissions'].get(k) for k, v in perms.items())
+            if not isinstance(merged['approval_policy'], str) or merged['approval_policy'] not in PROJECT_APPROVAL_MODES:
+                fail('Unsupported project approval policy', 422)
+            mode = effective_approval_policy(store, {'settings': merged})
+            newly_granted = {key for key, value in perms.items() if value and not item['settings']['permissions'].get(key)}
+            increase = bool(newly_granted) if mode == OPERATION_APPROVAL else bool(newly_granted & {'terminal'})
             if merged['isolation'] not in {'sandbox', 'trusted'}:
                 fail('isolation must be sandbox or trusted', 422)
             increase |= merged['isolation'] == 'trusted' and item['settings']['isolation'] != 'trusted'
@@ -572,6 +611,8 @@ def create_app(data_dir=None, testing=False):
                     fail('Preview/production URL must be credential-free HTTP(S)', 422)
             item['settings'] = merged
         if 'environment' in payload:
+            if payload.get('confirm_environment') is not True and payload.get('confirm_permissions') is not True:
+                fail('Explicit confirmation is required to replace stored project environment variables', 403)
             values = payload['environment']
             forbidden = {'PATH', 'HOME', 'USER', 'PYTHONPATH', 'PYTHONHOME', 'LD_PRELOAD', 'LD_LIBRARY_PATH', 'BASH_ENV', 'ENV', 'NODE_OPTIONS'}
             if not isinstance(values, dict) or len(values) > 100 or any(not re.fullmatch(r'[A-Z][A-Z0-9_]{0,100}', k) or k in forbidden or k.startswith('GIT_') or not isinstance(v, str) or len(v) > 20000 for k, v in values.items()):
@@ -863,7 +904,41 @@ def create_app(data_dir=None, testing=False):
             fail('BLOCKED: source contains links/special files or exceeds verification bounds', 422)
         return fingerprint
 
-    async def approval(app_id, approval_id, action, parameters=None):
+    def environment_approval_parameters(item, profile, keys):
+        require(item, 'execute')
+        if item['settings']['isolation'] != 'sandbox':
+            fail('Stored credentials can be used only by an isolated Sandbox test', 403)
+        profile = 'default' if profile is None else profile
+        if not isinstance(profile, str) or profile not in PROFILES | {'default'}:
+            fail('The credential approval must name a configured test profile', 422)
+        if not configured_command(item['settings'], 'test', profile):
+            fail('Configure the selected test command before requesting credentials', 422)
+        if (not isinstance(keys, list) or not 1 <= len(keys) <= 100
+                or any(not isinstance(key, str) or not re.fullmatch(r'[A-Z][A-Z0-9_]{0,100}', key) for key in keys)
+                or len(set(keys)) != len(keys)):
+            fail('Select one or more distinct stored environment variable names', 422)
+        rows = store.query('SELECT data FROM environments WHERE app_id=?', (item['id'],))
+        if not rows or not set(keys) <= json.loads(rows[0]['data']).keys():
+            fail('One or more selected environment variables are unavailable', 409)
+        return {'profile': profile, 'keys': sorted(keys)}
+
+    def verify_environment_approval(item, row):
+        try:
+            expires = datetime.fromisoformat(row['expires_at'])
+        except (KeyError, ValueError, TypeError):
+            fail('Request a fresh credential-use approval', 409)
+        if expires.tzinfo is None or expires <= datetime.now(timezone.utc):
+            fail('Credential-use approval expired; request a new approval', 409)
+        parameters = row['parameters']
+        environment_approval_parameters(item, parameters.get('profile'), parameters.get('keys'))
+        if (row.get('target_path') != item['path'] or row.get('execution_fingerprint') != runner.execution_fingerprint(item)
+                or row.get('git_identity') != git_identity(item)):
+            fail('Project test configuration, Git identity, or stored environment changed; request a new approval', 409)
+
+    def public_approval(row):
+        return {key: value for key, value in row.items() if key != 'execution_fingerprint'}
+
+    async def approval(app_id, approval_id, action, parameters=None, *, consume=True):
         row = store.get('approvals', approval_id or '')
         if not row or row['app_id'] != app_id or row['action'] != action or row['status'] != 'approved':
             fail(f'An unused approval for {action} on this project is required', 403)
@@ -877,18 +952,28 @@ def create_app(data_dir=None, testing=False):
                 fail('Git repository identity changed since approval; request a new exact approval',409)
         if row.get('parameters', {}) != (parameters or {}):
             fail('Approval arguments do not match the exact requested operation', 403)
+        if action == ENVIRONMENT_APPROVAL:
+            verify_environment_approval(item, row)
         if row.get('source_fingerprint') != await verified_source(item) or row.get('git_branch') != git_info(item['path'])['branch']:
             fail('Project source/branch changed since approval; request a new approval', 409)
         # Refresh after verification while still owning the project claim. A stale
         # pre-await dictionary is never enough authority to consume an approval.
         fresh = store.get('approvals', approval_id or '')
-        if not fresh or fresh['status'] != 'approved' or any(fresh.get(key) != row.get(key) for key in ('app_id','action','parameters','source_fingerprint','git_branch','git_identity')):
+        if fresh != row:
             fail('Approval was consumed or changed during verification', 409)
+        if action == ENVIRONMENT_APPROVAL:
+            verify_environment_approval(get_app(app_id), fresh)
+        if not consume:
+            return fresh
         row = fresh
         row['status'] = 'consumed'
         row['consumed_at'] = now()
         store.put('approvals', row)
         return row
+
+    async def approve_operation(item, approval_id, action, parameters=None):
+        if approval_id or needs_operation_approval(store, item, action):
+            await approval(item['id'], approval_id, action, parameters)
 
     @app.post('/api/apps/{app_id}/git')
     @project_mutation
@@ -903,6 +988,8 @@ def create_app(data_dir=None, testing=False):
         if action in {'branch', 'checkout'}:
             if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_./-]{0,199}', branch) or '..' in branch or '@{' in branch or branch.endswith('/'):
                 fail('Invalid branch name', 422)
+            if runner.clean(branch, app_id) != branch:
+                fail('Remove recognized credentials from the Git branch name', 422)
             if action == 'checkout' and git_info(item['path'])['changed_files']:
                 fail('Commit or preserve existing changes before switching branches', 409)
             argv = ['branch', '--', branch] if action == 'branch' else ['switch', '--', branch]
@@ -910,6 +997,8 @@ def create_app(data_dir=None, testing=False):
             message = payload.get('message', '').strip()
             if not message or len(message) > 4000:
                 fail('A commit message is required', 422)
+            if runner.clean(message, app_id) != message:
+                fail('Remove recognized credentials from the Git commit message', 422)
             # No implicit git add: operator chooses stage using their existing tools/terminal.
             argv = ['commit', '-m', message]
         elif action == 'pull':
@@ -919,7 +1008,10 @@ def create_app(data_dir=None, testing=False):
         else:
             argv = ['push']
         parameters = {'branch': branch} if action in {'branch', 'checkout'} else {'message': payload['message'].strip()} if action == 'commit' else {}
-        await approval(app_id, payload.get('approval_id'), f'git:{action}', parameters)
+        await approve_operation(item, payload.get('approval_id'), f'git:{action}', parameters)
+        if action in {'branch', 'checkout', 'commit'}:
+            # Local operations must stay local even for a partial clone.
+            argv = ['-c', 'protocol.allow=never', '-c', 'protocol.https.allow=never', *argv]
         try:
             code, output = await asyncio.to_thread(run_owned_git,item['path'],*argv,expected=identity,timeout=60)
         except GitBoundaryError as error:
@@ -948,7 +1040,37 @@ def create_app(data_dir=None, testing=False):
 
     @app.post('/api/apps/{app_id}/jobs', status_code=202)
     async def create_job(app_id: str, payload: JobInput):
-        return runner.submit(get_app(app_id), payload.model_dump())
+        item = get_app(app_id)
+        job_input = payload.model_dump(exclude={'attachments', 'environment_keys', 'approval_id'})
+        if payload.approval_id is not None or payload.environment_keys is not None:
+            if (payload.kind != 'test' or payload.agent is not None or payload.prompt is not None
+                    or payload.attachments or payload.command is not None or payload.retry_of is not None
+                    or payload.session_id is not None or payload.use_fallback):
+                fail('Credential approvals apply only to a standalone configured test', 422)
+            if not payload.approval_id or not payload.environment_keys:
+                fail('A credential-use approval and exact environment key selection are required', 403)
+            with runner.claim(app_id):
+                item = get_app(app_id)
+                parameters = environment_approval_parameters(item, payload.profile, payload.environment_keys)
+                grant = await approval(app_id, payload.approval_id, ENVIRONMENT_APPROVAL, parameters, consume=False)
+                scope = {key: grant[key] for key in ('execution_fingerprint', 'source_fingerprint', 'git_identity', 'expires_at')}
+                scope['keys'] = parameters['keys']
+                job = runner.submit(item, job_input, sensitive_environment=scope, environment_approval=grant)
+                return {key: value for key, value in job.items() if key != 'sensitive_environment'}
+        attachments = []
+        if payload.attachments:
+            validate_attachment_job(payload.kind, payload.retry_of)
+            runner.require_job_permission(item, payload.kind)
+            secrets = runner.secret_values(app_id)
+            attachments = await asyncio.to_thread(prepare_attachments, payload.attachments, lambda value: redact(value, secrets))
+            item = get_app(app_id)
+        return runner.submit(item, job_input, attachments=attachments)
+
+    @app.exception_handler(RequestValidationError)
+    async def validate_request(request: Request, error: RequestValidationError):
+        if request.scope.get('endpoint') is create_job:
+            return JSONResponse({'detail': '작업 요청 또는 첨부 파일의 형식과 한도를 확인하세요.'}, 422)
+        return await request_validation_exception_handler(request, error)
 
     @app.get('/api/apps/{app_id}/jobs/{job_id}')
     async def job(app_id: str, job_id: str):
@@ -957,6 +1079,20 @@ def create_app(data_dir=None, testing=False):
     @app.post('/api/apps/{app_id}/jobs/{job_id}/cancel')
     async def cancel(app_id: str, job_id: str):
         return await runner.cancel(get_job(app_id, job_id))
+
+    @app.post('/api/apps/{app_id}/jobs/{job_id}/recovery')
+    async def link_job_recovery(app_id: str, job_id: str, payload: JobRecoveryInput):
+        item = get_app(app_id)
+        require(item, 'ai')
+        if not payload.confirmed:
+            fail('두 작업이 같은 업무인지 확인한 뒤 복구를 연결하세요.', 422)
+        original = get_job(app_id, job_id)
+        candidate = get_job(app_id, payload.recovered_by)
+        result = recovery_between(original, candidate, item['path'], 'linked')
+        if result is None:
+            fail('같은 프로젝트의 실패 작업과 그 이후 정상 완료된 개발 작업만 연결할 수 있습니다.', 422)
+        store.link_job_recovery(app_id, job_id, candidate['id'])
+        return result
 
     @app.post('/api/apps/{app_id}/jobs/{job_id}/verification')
     @project_mutation
@@ -1210,7 +1346,7 @@ def create_app(data_dir=None, testing=False):
 
     @app.get('/api/apps/{app_id}/approvals')
     async def approvals(app_id: str):
-        get_app(app_id)
+        item = get_app(app_id)
         values = sorted(store.items('approvals', app_id), key=lambda x: x['created_at'], reverse=True)
         for value in values:
             if not current_fingerprint(value.get('source_fingerprint')):
@@ -1221,29 +1357,47 @@ def create_app(data_dir=None, testing=False):
                 value['historical_status']=value['status']
                 value['status']='invalidated'
                 value['verification_invalid_reason']='Git approval predates repository ownership binding; request a new approval'
-        return values
+            elif value['action'] == ENVIRONMENT_APPROVAL and value['status'] in {'pending', 'approved'}:
+                try:
+                    verify_environment_approval(item, value)
+                except HTTPException as error:
+                    value['historical_status'] = value['status']
+                    value['status'] = 'invalidated'
+                    value['verification_invalid_reason'] = error.detail
+        return [public_approval(value) for value in values]
 
     @app.post('/api/apps/{app_id}/approvals', status_code=201)
     @project_mutation
     async def request_approval(app_id: str, payload: dict):
         item = get_app(app_id)
         action = payload.get('action')
-        if action not in {'git:branch', 'git:checkout', 'git:commit', 'git:pull', 'git:push', 'deploy:local', 'rollback:local'}:
+        if not isinstance(action, str) or action not in {'git:branch', 'git:checkout', 'git:commit', 'git:pull', 'git:push', 'deploy:local', 'rollback:local', ENVIRONMENT_APPROVAL}:
             fail('Unsupported approval action', 422)
         reason = payload.get('reason', '')
         if not isinstance(reason, str) or not 1 <= len(reason) <= 4000:
             fail('A reason describing the exact target/action is required', 422)
         parameters = payload.get('parameters', {})
-        expected = {'git:branch': {'branch'}, 'git:checkout': {'branch'}, 'git:commit': {'message'}, 'rollback:local': {'deployment_id'}}.get(action, set())
-        if not isinstance(parameters, dict) or set(parameters) != expected or any(not isinstance(v, str) or not 1 <= len(v) <= 4000 for v in parameters.values()):
-            fail(f'Approval parameters must bind the exact operation fields: {sorted(expected)}', 422)
+        if action == ENVIRONMENT_APPROVAL:
+            if not isinstance(parameters, dict) or set(parameters) != {'profile', 'keys'} or not isinstance(parameters['profile'], str):
+                fail('Credential approval must specify the exact test profile and selected environment variable names', 422)
+            parameters = environment_approval_parameters(item, parameters['profile'], parameters['keys'])
+        else:
+            expected = {'git:branch': {'branch'}, 'git:checkout': {'branch'}, 'git:commit': {'message'},
+                        'rollback:local': {'deployment_id'}}.get(action, set())
+            if not isinstance(parameters, dict) or set(parameters) != expected or any(not isinstance(v, str) or not 1 <= len(v) <= 4000 for v in parameters.values()):
+                fail(f'Approval parameters must bind the exact operation fields: {sorted(expected)}', 422)
+            if action.startswith('git:') and runner.clean(parameters, app_id) != parameters:
+                fail('Remove recognized credentials from Git request arguments', 422)
         record = dict(id=uid(), app_id=app_id, action=action, reason=runner.clean(reason, app_id), status='pending', created_at=now(),
                       target_path=item['path'], source_fingerprint=await verified_source(item), git_branch=git_info(item['path'])['branch'], parameters=parameters)
         if action.startswith('git:'):
             record['git_identity']=git_identity(item)
+        if action == ENVIRONMENT_APPROVAL:
+            record.update(expires_at=(datetime.now(timezone.utc) + timedelta(minutes=30)).isoformat(),
+                          execution_fingerprint=runner.execution_fingerprint(item), git_identity=git_identity(item))
         store.put('approvals', record)
         store.audit(app_id, 'approval.request', {'id': record['id'], 'action': action})
-        return record
+        return public_approval(record)
 
     @app.post('/api/apps/{app_id}/approvals/{approval_id}/approve')
     @project_mutation
@@ -1258,12 +1412,14 @@ def create_app(data_dir=None, testing=False):
             fail(reverify_notice, 409)
         if record['action'].startswith('git:') and (not record.get('git_identity') or record['git_identity']!=git_identity(item)):
             fail('Git repository identity is missing or changed; request a new exact approval',409)
+        if record['action'] == ENVIRONMENT_APPROVAL:
+            verify_environment_approval(item, record)
         if record['source_fingerprint'] != await verified_source(item):
             fail('Source changed since this approval was requested', 409)
         record.update(status='approved', approved_at=now())
         store.put('approvals', record)
         store.audit(app_id, 'approval.grant', {'id': approval_id, 'action': record['action']})
-        return record
+        return public_approval(record)
 
     @app.get('/api/apps/{app_id}/deployments')
     async def deployments(app_id: str):
@@ -1300,7 +1456,8 @@ def create_app(data_dir=None, testing=False):
         for kind in (('build', 'review') if item['settings'].get('required_test_profiles') else ('test', 'build', 'review')):
             matches = []
             for job in records:
-                if job['status'] != 'succeeded' or job.get('source_fingerprint') != fingerprint or job.get('execution_fingerprint') != runner.execution_fingerprint(item):
+                if (job['status'] != 'succeeded' or job.get('sensitive_environment')
+                        or job.get('source_fingerprint') != fingerprint or job.get('execution_fingerprint') != runner.execution_fingerprint(item)):
                     continue
                 if kind == 'review':
                     if job['kind'] != 'analysis' and (job['kind'] in {'review', 'orchestrate'} or job.get('agent') == 'qa_reviewer') and job.get('review_source_fingerprint_start', job.get('source_fingerprint_start') if job['kind'] == 'review' else None) == fingerprint and job.get('review_source_fingerprint', job.get('source_fingerprint') if job['kind'] == 'review' else None) == fingerprint:
@@ -1321,7 +1478,8 @@ def create_app(data_dir=None, testing=False):
         for profile in item['settings'].get('required_test_profiles', []):
             matches = []
             for job in records:
-                if job['status'] != 'succeeded' or job.get('source_fingerprint') != fingerprint or job.get('execution_fingerprint') != runner.execution_fingerprint(item):
+                if (job['status'] != 'succeeded' or job.get('sensitive_environment')
+                        or job.get('source_fingerprint') != fingerprint or job.get('execution_fingerprint') != runner.execution_fingerprint(item)):
                     continue
                 standalone = job['kind'] == 'test' and job.get('profile') == profile and job.get('source_fingerprint_start') == fingerprint
                 orchestrated = job['kind'] == 'orchestrate' and any(phase.get('name') == 'test' and phase.get('profile') == profile
@@ -1338,12 +1496,24 @@ def create_app(data_dir=None, testing=False):
             fail('Build artifact changed or is unavailable; rebuild before deployment', 409)
         return selected
 
+    def safe_artifact_entries(item, root, relative=''):
+        rows = store.query('SELECT data FROM environments WHERE app_id=?', (item['id'],))
+        environment = json.loads(rows[0]['data']) if rows else {}
+        project_credentials = [value for key, value in environment.items() if
+                               re.search(r'KEY|TOKEN|PASSWORD|PASSWD|SECRET|CREDENTIAL|PRIVATE|DATABASE_URL|DB_URL|DSN', key)]
+        known = tuple(value.encode(errors='replace') for value in [*runner.secret_values(), *project_credentials]
+                      if isinstance(value, str) and len(value) >= 6)
+        for path, value in bounded_tree(root, relative, reject_private=True):
+            if any(secret in value for secret in known):
+                fail('A local deployment artifact contains a configured credential. Remove it and rebuild.', 403)
+            yield path, value
+
     def copy_artifact(item, target):
         relative = item['settings']['artifact_path']
         target.mkdir()
         has_index = False
         result = fingerprint_hasher()
-        for path, value in bounded_tree(item['path'], relative, reject_private=True):
+        for path, value in safe_artifact_entries(item, item['path'], relative):
             fingerprint_entry(result, path, value)
             local = Path(path).relative_to(relative)
             has_index |= str(local) == 'index.html'
@@ -1354,6 +1524,13 @@ def create_app(data_dir=None, testing=False):
             fail('Local deployment adapter requires a static artifact with index.html', 422)
         return FINGERPRINT_VERSION + result.hexdigest()
 
+    def verify_rollback_artifact(item, target):
+        has_index = False
+        for path, _ in safe_artifact_entries(item, target):
+            has_index |= path == 'index.html'
+        if not has_index:
+            fail('Local rollback snapshot does not contain a static index.html', 422)
+
     @app.post('/api/apps/{app_id}/deployments', status_code=201)
     @project_mutation
     async def deploy(app_id: str, payload: dict):
@@ -1363,7 +1540,7 @@ def create_app(data_dir=None, testing=False):
         if payload.get('environment') != 'local':
             fail('Only the isolated local static-artifact adapter is implemented. Remote/production deployment is BLOCKED.', 422)
         checks = await deployment_checks(item)
-        await approval(app_id, payload.get('approval_id'), 'deploy:local')
+        await approve_operation(item, payload.get('approval_id'), 'deploy:local')
         record = dict(id=uid(), app_id=app_id, environment='local', version=uid()[:8], status='deploying', created_at=now(),
                       source_job_id=checks['build'], verification_jobs=checks, previous_id=None, url=None, healthy=False, error=None)
         target = store.directory / 'deployments' / app_id / record['version']
@@ -1413,7 +1590,8 @@ def create_app(data_dir=None, testing=False):
         expected_parent = store.directory / 'deployments' / app_id
         if target.parent != expected_parent or not target.is_dir() or target.is_symlink():
             fail('Deployment snapshot is unavailable', 409)
-        await approval(app_id, payload.get('approval_id'), 'rollback:local', {'deployment_id': deployment_id})
+        await asyncio.to_thread(verify_rollback_artifact, item, target)
+        await approve_operation(item, payload.get('approval_id'), 'rollback:local', {'deployment_id': deployment_id})
         await runner.stop_deployment(item, record['id'])
         current = await runner.start_preview(item, argv=['/usr/bin/python3', '-m', 'http.server', '{port}', '--bind', '127.0.0.1'], cwd=target, deployment_id=record['id'])
         for _ in range(20):

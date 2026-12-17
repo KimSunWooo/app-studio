@@ -54,13 +54,14 @@ _REL_PATH = re.compile(r'(?<![\w:/\\])(?:[\w.-]+[/\\])+[\w.-]+\.[A-Za-z0-9]+(?::
 _ID = re.compile(r'\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b|\b(?:thread|session|turn|item)_[A-Za-z0-9_-]+', re.I)
 _INTERNAL_LABEL = re.compile(r'^(?:thread[._ -]?(?:id|started)|session[._ -]?id|'
                              r'turn[._ -]?(?:id|started|completed)|item[._ -]?(?:started|completed|updated)|'
-                             r'command_execution|aggregated_output|stream_error)\b', re.I)
+                             r'command_execution|aggregated_output|stream_error|APP_STUDIO_REVIEW)\b', re.I)
+_REVIEW_DECISION = re.compile(r'APP_STUDIO_REVIEW: (CONTINUE|REWORK|BLOCKED)')
 _DIAGNOSTIC = re.compile(
     r'(?<!\w)(?:Codex(?: CLI)?\s*(?:이벤트|events?)|JSONL?\s*(?:원문|이벤트|events?)|'
     r'(?:실행|터미널|셸)\s*명령(?:어)?|(?:명령|터미널)\s*(?:실행\s*)?(?:결과|출력)|파일\s*검색\s*결과|'
     r'(?:shell |terminal |executed )?command(?: output)?|stack\s*trace|스택\s*트레이스|'
     r'(?:오류|에러)\s*코드|error code|(?:thread|session|turn|item)[._ -]?id|'
-    r'(?:스레드|세션)\s*(?:ID|식별자)|command_execution|aggregated_output|stream_error)'
+    r'(?:스레드|세션)\s*(?:ID|식별자)|command_execution|aggregated_output|stream_error|APP_STUDIO_REVIEW)'
     r'[*_`]*\s*[:：=]', re.I,
 )
 _JSON_START = re.compile(r'\{\s*"|\[\s*(?:\{|"|$)')
@@ -173,6 +174,28 @@ def observe_problem(job, event):
             return
 
 
+def _observe_review_decision(phase, text):
+    phase.pop('review_decision', None)
+    lines = text.rstrip().splitlines()
+    markers = [line for line in lines if line.lstrip(_DECORATION).startswith('APP_STUDIO_REVIEW')]
+    if not markers:
+        return
+    marker_seen = phase.get('_review_marker_seen')
+    phase['_review_marker_seen'] = True
+    if marker_seen or len(markers) != 1 or not (match := _REVIEW_DECISION.fullmatch(lines[-1])):
+        return
+    fence = None
+    for line in lines[:-1]:
+        item = _MARKDOWN_PREFIX.sub('', line)
+        delimiter = _FENCE.match(item)
+        if delimiter and not fence:
+            fence = delimiter.group(1)
+        elif delimiter and delimiter.group(1).startswith(fence) and not item[delimiter.end():].strip():
+            fence = None
+    if not fence and public_text('\n'.join(lines[:-1])):
+        phase['review_decision'] = match.group(1)
+
+
 def observe_response(job, event, clean):
     """Store the latest safe update per item; duplicates never append another bubble."""
     if machine_response(job):
@@ -191,6 +214,9 @@ def observe_response(job, event, clean):
     key = f"{len(job.get('phases') or [])}:{phase.get('_turn_index', 0)}:{item_id}"
     current = next((row for row in rows if row['key'] == key), None)
     completed = event['type'] == 'item.completed'
+    if (completed and not (current and current['completed']) and job.get('kind') == 'orchestrate'
+            and phase.get('name') == 'review' and type(phase.get('attempt')) is int):
+        _observe_review_decision(phase, item['text'])
     if not text:
         if not completed or (current and current['completed']):
             return False
@@ -223,9 +249,18 @@ def _assistant_name(value):
 
 
 def _test_status(job, phases):
-    test_phases = [phase for phase in phases if phase.get('name') == 'test']
+    attempt = job.get('rework_attempt')
+    test_phases = [phase for phase in phases if phase.get('name') == 'test'
+                   and (attempt is None or phase.get('attempt') == attempt)]
     statuses = {phase.get('status') for phase in test_phases}
-    if test_phases and all(phase.get('status') == 'succeeded' and phase.get('exit_code') == 0 for phase in test_phases):
+    expected = job.get('required_test_count') or len(test_phases)
+    if (test_phases and len(test_phases) == expected
+            and all(phase.get('status') == 'succeeded' and phase.get('exit_code') == 0 for phase in test_phases)):
+        if attempt is not None and 'source_fingerprint' in job:
+            final_source = job['source_fingerprint']
+            if not final_source or any(phase.get('source_fingerprint_start') != final_source
+                                       or phase.get('source_fingerprint') != final_source for phase in test_phases):
+                return 'REVERIFY_REQUIRED'
         return 'PASS'
     if 'failed' in statuses:
         return 'FAIL'
@@ -252,6 +287,37 @@ def _problem(job, task=None):
         return '실행이 중단됐습니다. 저장된 변경과 근거를 확인한 뒤 새 작업 또는 재개 여부를 결정하세요.'
     if status not in {'failed', 'blocked'} and (task or {}).get('status') not in {'BLOCKED','STALE','CONFLICT'}:
         return None
+    source_error = job.get('source_error') or {}
+    if source_error:
+        reason = {
+            'tree_file_limit': '소스 파일 수가 검증 한도를 넘었습니다. 상세 로그에서 대상 경로를 확인하고 생성 파일을 정리하세요.',
+            'tree_size_limit': '소스 파일 크기나 전체 용량이 검증 한도를 넘었습니다. 상세 로그에서 파일을 확인하고 캐시·빌드 산출물을 분리하세요.',
+            'tree_traversal_limit': '프로젝트 트리를 검증 한도 안에서 읽지 못했습니다. 상세 로그에서 경로와 파일 수를 확인하세요.',
+            'tree_unsafe_file': '소스에 링크 또는 특수 파일이 있습니다. 상세 로그에서 해당 경로를 확인하세요.',
+        }.get(source_error.get('reason'), '등록한 소스 경로를 읽지 못했습니다. 경로와 읽기 권한을 확인하세요.')
+        when = ('명령 실행 후 변경사항을 확인하는 단계에서 멈췄습니다.' if source_error.get('checkpoint') == 'after'
+                else '명령을 시작하기 전에 소스 검증에서 멈췄습니다.')
+        return f'{when} {reason}'
+    if 'source tree is unverifiable' in lowered or 'source tree became unverifiable' in lowered:
+        return '작업 전후의 소스 검증을 마치지 못했습니다. 프로젝트의 대형 생성 파일과 링크를 확인하세요.'
+    if 'git ownership policy' in lowered:
+        return '등록 경로의 독립 Git 저장소를 확인할 수 없습니다. Git 화면에서 저장소 경계와 상태를 확인하세요.'
+    if 'registered workspace path changed' in lowered:
+        return '작업을 등록한 뒤 프로젝트 경로가 바뀌었습니다. 현재 워크스페이스에서 새 작업을 등록하세요.'
+    if 'no test command' in lowered or 'configured test command/profile' in lowered:
+        return '실행할 테스트 명령이 설정되지 않았습니다. 설정에서 테스트 명령을 저장한 뒤 다시 실행하세요.'
+    if 'permission is disabled' in lowered or 'requires explicit execute permission' in lowered:
+        return '프로젝트 설정에서 필요한 AI 또는 명령 실행 권한을 승인한 뒤 다시 실행하세요.'
+    if 'installed codex cli was not found' in lowered:
+        return 'App Studio 서버에서 Codex CLI를 찾지 못했습니다. 서버의 실행 환경에서 Codex 설치 경로를 확인하세요.'
+    if 'fresh independent review session' in lowered:
+        return '구현과 분리된 독립 검수 세션을 확인하지 못해 자동 보완을 멈췄습니다. 검수 실행 기록을 확인하세요.'
+    if 'execution configuration changed' in lowered:
+        return '작업 도중 실행 설정이나 프로젝트 정책이 바뀌었습니다. 현재 설정과 저장된 결과를 확인하세요.'
+    if 'automatic rework requires explicit edit permission' in lowered:
+        return '자동 보완에 필요한 프로젝트 편집 권한을 확인하지 못했습니다. 설정과 검수 결과를 확인하세요.'
+    if 'credential-use approval' in lowered or 'credentials selected for this test' in lowered:
+        return '민감정보 사용 승인 범위가 바뀌거나 만료되어 테스트를 멈췄습니다. 현재 설정에서 필요한 항목만 다시 승인하세요.'
     if any(key in lowered for key in ('scope', 'conflict', 'ownership', 'stale', 'fingerprint', 'source tree')):
         return '작업 소유권 또는 소스 범위를 확인할 수 없어 검증을 멈췄습니다. 현재 변경과 승인 범위를 대조하세요.'
     if any(key in lowered for key in ('permission', 'consent', 'approval', 'grant')):
@@ -260,10 +326,25 @@ def _problem(job, task=None):
         return '시간 한도 안에 실행을 마치지 못했습니다. 저장된 결과를 확인하고 작업 범위를 줄이세요.'
     if any(key in lowered for key in ('not found', 'unavailable', 'could not start', 'sandbox')):
         return '현재 실행 환경에서 필요한 구성 요소를 시작할 수 없습니다. 실행 환경과 상세 로그를 확인하세요.'
-    if job.get('kind') == 'test' or any(p.get('name')=='test' and p.get('status')=='failed' for p in job.get('phases') or []):
+    recovery = {
+        'limit': '자동 보완 한도에 도달했습니다. 마지막 테스트와 독립 검수 결과를 확인하세요.',
+        'review_blocked': '독립 검수에서 추가 확인이 필요한 조건을 발견해 자동 진행을 멈췄습니다. 검수 응답을 확인하세요.',
+        'review_undetermined': '현재 근거로는 자동으로 보완할 범위를 확인하지 못했습니다. 독립 검수 응답과 상세 로그를 확인하세요.',
+    }.get(job.get('recovery_stop'))
+    if recovery:
+        return recovery
+    phases = [phase for phase in job.get('phases', [])
+              if phase.get('attempt', job.get('rework_attempt')) == job.get('rework_attempt')]
+    if job.get('kind') == 'test' or any(p.get('name') == 'test' and p.get('status') == 'failed' for p in phases):
         return '테스트가 통과하지 못했습니다. 상세 개발 모드 또는 원본 로그에서 실패한 검사를 확인하세요.'
     if status == 'failed' and job.get('_response_problem'):
         return job['_response_problem']
+    failed_ai = next((phase for phase in reversed(phases) if phase.get('ai') and phase.get('status') == 'failed'
+                      and type(phase.get('exit_code')) is int and phase['exit_code'] != 0), None)
+    if failed_ai:
+        stage = _phase_label(failed_ai.get('name')) or '현재'
+        changes = ' 실행 중 남은 변경사항은 Git 화면에서 확인하세요.' if job.get('changed_files') else ''
+        return f'{stage} 단계의 에이전트가 오류로 종료됐습니다. 해당 단계의 상세 로그에서 실행 결과를 확인하세요.{changes}'
     return '실행을 완료하지 못했습니다. 영향 범위와 원인 확인에 필요한 근거를 상세 로그에서 확인하세요.'
 
 
@@ -422,6 +503,10 @@ def _replay_legacy(job, clean, journal):
 
 def response_view(job, clean, task=None, root=None, journal=()):
     phases = job.get('phases') or []
+    current_phase = phases[-1] if phases else {}
+    phase_label = _phase_label(current_phase.get('name') or job.get('kind'))
+    if job.get('rework_attempt', 0) in (1, 2) and phase_label:
+        phase_label = f'{phase_label} · 자동 보완 {job["rework_attempt"]}회차'
     names = [phase.get('agent') or phase.get('role') for phase in phases] + [job.get('agent')]
     problem_job = job
     if job.get('kind') == 'native':
@@ -443,12 +528,17 @@ def response_view(job, clean, task=None, root=None, journal=()):
         ]
     distinct = {(row['text'], row['agent'], row['phase']): row for row in messages}
     verification = job.get('verification_status')
+    if job.get('kind') == 'orchestrate' and not job.get('verified_at'):
+        if current_phase.get('name') == 'review' and current_phase.get('status') == 'running':
+            verification = 'RUNNING'
+        elif verification == 'FAIL' and not any(phase.get('name') == 'review' for phase in phases):
+            verification = 'NOT_TESTED'
     if task and verification != 'REVERIFY_REQUIRED':
         verification = (task.get('verification') or {}).get('status') or verification
         if task.get('status') in {'STALE','CONFLICT','BLOCKED','CANCELLED'} or task.get('cancel_requested_at'):
             verification = 'REVERIFY_REQUIRED'
     review_status = verification if verification in {
-        'PASS','FAIL','NEEDS_REVIEW','NEEDS_REVIEW_APPROVAL','REVERIFY_REQUIRED','NOT_TESTED','CONFLICT'
+        'PASS','FAIL','NEEDS_REVIEW','NEEDS_REVIEW_APPROVAL','REVERIFY_REQUIRED','NOT_TESTED','CONFLICT','RUNNING'
     } else 'NOT_TESTED'
     task_status = (task or {}).get('status')
     needs_approval = (review_status in {'NEEDS_REVIEW','REVERIFY_REQUIRED','CONFLICT'}
@@ -460,12 +550,15 @@ def response_view(job, clean, task=None, root=None, journal=()):
     elif needs_approval:
         next_action = '검수 근거와 승인 상태를 확인하세요.'
     elif job.get('status') in {'queued','running'}:
-        next_action = '진행 중인 결과가 도착하면 여기에 표시됩니다.'
+        if job.get('kind') == 'orchestrate' and job.get('rework_attempt', 0):
+            next_action = '검수 결과에 따라 보완 중입니다. 변경 후 테스트와 독립 검수를 다시 실행합니다.'
+        else:
+            next_action = '진행 중인 결과가 도착하면 여기에 표시됩니다.'
     else:
         next_action = '변경사항과 확인된 검증 결과를 검토하세요.'
     return dict(
         status=job.get('status'),
-        phase=_phase_label((phases[-1] if phases else {}).get('name') or job.get('kind')),
+        phase=phase_label,
         agents=list(dict.fromkeys(value for name in names if (value := _assistant_name(name)) is not None)),
         messages=list(distinct.values())[-MAX_MESSAGES:],
         changed_count=len(job.get('changed_files') or []),

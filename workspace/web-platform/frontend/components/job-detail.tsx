@@ -102,6 +102,14 @@ export function JobDetail({ app, jobId, onChanged, eventVersion }: {
     {loading && !job ? <Loading label="작업 결과 조회 중…" /> : job && <>
       {(job.verification_status === 'REVERIFY_REQUIRED' || job.verification_invalid_reason) && <VerificationNotice appId={app.id} job />}
       {!raw && <JobResponseSummary job={job} />}
+      {!!job.attachments?.length && <div className="job-attachment-picker">
+        <h4>참고 파일</h4>
+        <ul className="job-attachment-list" aria-label="작업 참고 파일">
+          {job.attachments.map((file, index) => <li key={`${file.name}-${index}`}>
+            <span title={file.name}>{file.name}</span>
+          </li>)}
+        </ul>
+      </div>}
       <nav className="response-links" aria-label="작업 근거 바로가기">
         <Link href={`/apps/${app.id}/code`}>코드 보기</Link>
         <Link href={`/apps/${app.id}/git`}>변경사항 보기</Link>

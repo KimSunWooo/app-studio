@@ -9,6 +9,7 @@ from datetime import datetime
 
 from fastapi import HTTPException
 
+from .approval_policy import OPERATION_APPROVAL, effective_approval_policy
 from .execution import configured_command
 from .projects import agents, analyze, file_snapshot, git_info, source_fingerprint, upgrade_settings
 from .security import digest, fail, parts, sensitive
@@ -626,13 +627,13 @@ class Autonomy:
                     task['status']='awaiting_approval'
                     self.save(app_id,state)
                     return
-                # Imported policy gates remain enforced by Runner.submit and read here conservatively.
-                from .projects import text
-                agent_policy=text(app['path'],'AGENTS.md') or ''
-                if re.search(r'(requir(?:e|es|ed).{0,50}(?:approval|review)|(?:approval|review).{0,30}(?:before|first)|승인.{0,20}(?:필요|후))',agent_policy,re.I):
-                    run.update(status='awaiting_approval',stop_reason='Project policy declares a human approval gate; resolve through project workflow')
-                    self.save(app_id,state)
-                    return
+                if effective_approval_policy(self.store, app) == OPERATION_APPROVAL:
+                    from .projects import text
+                    agent_policy=text(app['path'],'AGENTS.md') or ''
+                    if re.search(r'(requir(?:e|es|ed).{0,50}(?:approval|review)|(?:approval|review).{0,30}(?:before|first)|승인.{0,20}(?:필요|후))',agent_policy,re.I):
+                        run.update(status='awaiting_approval',stop_reason='Project policy declares a human approval gate; resolve through project workflow')
+                        self.save(app_id,state)
+                        return
                 run.update(active_task_id=task['id'],phase='implement',test_jobs=[],test_index=0)
                 task['status']='running'
             task=next(t for t in state['roadmap']['tasks'] if t['id']==run['active_task_id'])

@@ -18,6 +18,7 @@ const PHASE_LABELS: Record<string, string> = {
 };
 const TEST_LABELS: Record<string, string> = {
   PASS: '통과', FAIL: '실패', NOT_TESTED: '실행 근거 없음', RUNNING: '진행 중', INTERRUPTED: '중단',
+  REVERIFY_REQUIRED: '재검증 필요',
 };
 const REVIEW_LABELS: Record<string, string> = {
   PASS: '통과 확인', FAIL: '실패', NOT_TESTED: '확인된 검수 없음', RUNNING: '진행 중',

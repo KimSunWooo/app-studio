@@ -6,6 +6,7 @@ import { Application, api, Data, date, Job, post, text } from '@/lib/api';
 import { Badge, Empty, ErrorBox, JsonView, Loading, SectionHead, Success, useMutation, useResource } from './common';
 import { JobDetail } from './jobs';
 import { GitReadPanels } from './git-read';
+import { usesSensitiveOnly } from './approval-settings';
 
 function safeUrl(value: any) { try { const url = new URL(String(value)); return ['http:', 'https:'].includes(url.protocol) ? url.toString() : null; } catch { return null; } }
 
@@ -33,15 +34,28 @@ export function Git({ app }: { app: Application }) {
   const owned = data?.available === true && !data.blocked && !state.error;
   const unavailable = data?.available === false || data?.blocked === true;
   const boundaryReason = typeof data?.reason === 'string' ? data.reason : typeof data?.detail === 'string' ? data.detail : '등록 경로의 Git 저장소 범위를 확인할 수 없습니다.';
+  const needsApproval = !usesSensitiveOnly(app) || action === 'pull' || action === 'push';
 
   useEffect(() => {
     if (!owned) { setApproval(null); setTarget(null); }
   }, [owned]);
 
+  async function runGit(payload: Data, approvalId?: string) {
+    const outcome = await post<Data>(`/api/apps/${app.id}/git`, { ...payload, ...(approvalId ? { approval_id: approvalId } : {}) });
+    setResult(outcome); state.refresh();
+    if (outcome.status !== 'succeeded' || outcome.exit_code !== 0) {
+      throw new Error(`Git ${outcome.action || payload.action} 실패 (exit ${outcome.exit_code ?? '미확인'}). ${outcome.output || '출력을 확인하세요.'}`);
+    }
+  }
+
   async function request(event: React.FormEvent) {
     event.preventDefault();
     if (!owned) return;
     const payload = { action, branch: branch.trim(), message: message.trim() };
+    if (!needsApproval) {
+      await mutation.run(() => runGit(payload), '로컬 Git 작업을 완료했습니다.');
+      return;
+    }
     await mutation.run(async () => {
       const value = await post(`/api/apps/${app.id}/approvals`, {
         action: `git:${action}`,
@@ -57,11 +71,7 @@ export function Git({ app }: { app: Application }) {
     await mutation.run(async () => {
       await post(`/api/apps/${app.id}/approvals/${approval.id}/approve`, { confirmed: true });
       setApproval(null); setTarget(null);
-      const outcome = await post<Data>(`/api/apps/${app.id}/git`, { ...target, approval_id: approval.id });
-      setResult(outcome); state.refresh();
-      if (outcome.status !== 'succeeded' || outcome.exit_code !== 0) {
-        throw new Error(`Git ${outcome.action || target.action} 실패 (exit ${outcome.exit_code ?? '미확인'}). ${outcome.output || '출력을 확인하세요.'}`);
-      }
+      await runGit(target, approval.id);
     }, '승인된 Git 작업이 완료되었습니다.');
   }
 
@@ -96,7 +106,7 @@ export function Git({ app }: { app: Application }) {
           <label>작업<select value={action} disabled={!owned} onChange={event => { setAction(event.target.value); setApproval(null); }}><option value="commit">커밋</option><option value="branch">브랜치 생성</option><option value="checkout">브랜치 전환</option><option value="pull">Pull</option><option value="push">Push</option></select></label>
           {['branch', 'checkout'].includes(action) && <label>브랜치명<input value={branch} onChange={event => setBranch(event.target.value)} required placeholder="feature/my-change" /></label>}
           {action === 'commit' && <label>커밋 메시지<input value={message} onChange={event => setMessage(event.target.value)} required placeholder="Describe this change" /></label>}
-          <button className="button" disabled={!owned || mutation.busy || !app.settings?.permissions?.git_write}>승인 요청</button>
+          <button className="button" disabled={!owned || mutation.busy || !app.settings?.permissions?.git_write}>{needsApproval ? '승인 요청' : 'Git 작업 실행'}</button>
         </form>
         <p className="form-note">프로젝트 권한은 Git 저장소 범위를 확장하지 않습니다. 커밋은 이미 stage된 변경만 사용합니다(터미널 또는 기존 Git 도구에서 stage하세요). 강제 push, reset, clean은 제공하지 않습니다. PR 생성·병합은 미지원이며 실제 목록 조회만 제공합니다.</p>
         {approval && target && <div className="approval-box"><div><strong>승인 대기 · {approval.action}</strong><p>{text(target)}</p><small>프로젝트: {app.name} · {app.path}. 이 승인은 한 번만 사용할 수 있습니다.</small></div><button className="button primary" onClick={execute} disabled={!owned || mutation.busy}><Check size={15} />승인 및 실행</button><button className="button" onClick={() => { setApproval(null); setTarget(null); }} disabled={mutation.busy}>닫기</button></div>}
@@ -112,8 +122,34 @@ export function Deploy({ app }: { app: Application }) {
   const [environment, setEnvironment] = useState('local'); const [buildProfile, setBuildProfile] = useState(''); const [jobId, setJobId] = useState<string | null>(null);
   const [approval, setApproval] = useState<Data | null>(null); const [rollback, setRollback] = useState<Data | null>(null);
   const mutation = useMutation(() => { state.refresh(); approvals.refresh(); });
+  const needsApproval = !usesSensitiveOnly(app);
   async function build() { await mutation.run(async () => { const job = await post<Job>(`/api/apps/${app.id}/jobs`, { kind: 'build', ...(buildProfile ? { profile: buildProfile } : {}) }); setJobId(job.id); }, '실제 빌드 요청이 등록되었습니다.'); }
-  async function request(target?: Data) { await mutation.run(async () => { const item = await post(`/api/apps/${app.id}/approvals`, { action: target ? 'rollback:local' : 'deploy:local', reason: target ? `로컬 버전 ${target.version}으로 rollback` : `${app.name} 로컬 artifact 배포`, parameters: target ? { deployment_id: target.id } : {} }); setApproval(item); setRollback(target || null); }, '격리된 로컬 환경에 대한 승인 요청이 생성되었습니다.'); }
-  async function execute() { if (!approval) return; await mutation.run(async () => { await post(`/api/apps/${app.id}/approvals/${approval.id}/approve`, { confirmed: true }); setApproval(null); const outcome = await post<Data>(rollback ? `/api/apps/${app.id}/deployments/${rollback.id}/rollback` : `/api/apps/${app.id}/deployments`, { environment: 'local', approval_id: approval.id }); setRollback(null); state.refresh(); approvals.refresh(); if (outcome.status === 'failed' || outcome.healthy !== true) throw new Error(`로컬 ${rollback ? '롤백' : '배포'} 실패: ${outcome.error || '배포 프로세스의 헬스체크가 정상 응답하지 않았습니다.'}`); }, '승인된 로컬 배포 작업이 반영되었습니다. 실제 헬스 상태와 이력을 확인하세요.'); }
-  return <><SectionHead eyebrow="DELIVERY" title="Deploy" description="검증 증거와 사용자 승인을 연결해 버전을 배포합니다."><label className="build-profile-label">빌드 프로필<select aria-label="빌드 프로필" value={buildProfile} onChange={event => setBuildProfile(event.target.value)}><option value="">일반 빌드</option><option value="docker">Docker 이미지 빌드</option></select></label><button className="button" disabled={mutation.busy || !(buildProfile === 'docker' ? app.settings?.docker_build_command?.length : app.settings?.build_command?.length)} onClick={build}><Play size={14} />빌드 실행</button></SectionHead><div className="segmented environment-tabs">{['local', 'development', 'staging', 'production'].map(env => <button key={env} className={environment === env ? 'active' : ''} onClick={() => setEnvironment(env)}>{env.charAt(0).toUpperCase() + env.slice(1)}</button>)}</div><ErrorBox error={state.error || mutation.error || approvals.error} /><Success message={mutation.success} />{environment !== 'local' ? <section className="panel"><Badge value="blocked" /><Empty title={`${environment} 배포 어댑터는 아직 지원하지 않습니다`} description="현재는 App Studio가 관리하는 격리된 로컬 정적 artifact 배포만 실행합니다. 기존 운영 서비스에는 변경을 가하지 않습니다." /></section> : <><section className="panel deploy-target"><div><div className="eyebrow">ISOLATED LOCAL ADAPTER</div><h3>{app.name} / Local</h3><p>설정된 artifact 디렉터리: <code>{app.settings?.artifact_path || 'dist'}</code></p><span className="muted">개발 프리뷰와 독립된 관리 프로세스와 포트로 실행합니다. 성공한 빌드·필수 테스트 프로필·독립 검수 증거를 확인합니다.</span></div><button className="button primary" onClick={() => request()} disabled={mutation.busy || !app.settings?.permissions?.deploy}><Rocket size={15} />로컬 배포 승인 요청</button></section>{approval && <div className="approval-box"><div><strong>승인 대기 · {approval.action}</strong><p>{rollback ? `버전 ${rollback.version}으로 복원` : `${app.name}의 현재 artifact를 로컬 격리 환경에 배포`}</p><small>외부 운영 환경 변경 없음 · 프로젝트와 작업에 한정된 단일 사용 승인</small></div><button className="button primary" disabled={mutation.busy} onClick={execute}><Check size={15} />승인 및 {rollback ? '롤백' : '배포'}</button><button className="button" disabled={mutation.busy} onClick={() => setApproval(null)}>닫기</button></div>}<section className="panel"><div className="panel-heading"><h3>배포 이력</h3><span className="muted">실제 버전 · 헬스 관측</span></div>{!state.data?.length ? <Empty title="배포 이력이 없습니다" description="빌드와 검증 후 로컬 배포 승인을 요청하세요." /> : <div className="deployment-list">{state.data.map(item => <div className="deployment-row" key={item.id}><div><strong className="mono">{item.version}</strong><small>{date(item.created_at)} · {item.environment}</small>{item.error && <span className="danger-text">{text(item.error)}</span>}</div><Badge value={item.status} /><div className="deployment-runtime"><Badge value={item.runtime_status || 'unknown'} prefix="현재 런타임" /><span>현재 Health {item.healthy === true ? '정상' : item.healthy === false ? '응답 실패' : '미확인'}</span><small>관측 {date(item.health_checked_at)} · PID {item.pid ?? '미확인'}</small><small>마지막 기록된 Health {item.last_known_healthy === true ? '정상' : item.last_known_healthy === false ? '실패' : '미확인'}</small></div>{safeUrl(item.url) && <a href={safeUrl(item.url)!} target="_blank" rel="noopener noreferrer" className="button small">배포 화면<ExternalLink size={13} /></a>}<button className="button small" disabled={mutation.busy || item.runtime_status !== 'running' || !app.settings?.permissions?.deploy} onClick={() => mutation.run(async () => { const result = await post<Data>(`/api/apps/${app.id}/deployments/${item.id}/stop`); if (result.runtime_status !== 'stopped') throw new Error('배포 런타임이 여전히 실행 중입니다. 실제 상태를 다시 조회하세요.'); }, '이 로컬 배포가 관리하는 런타임 중지 요청이 반영되었습니다.')}><Square size={13} />배포 런타임 중지</button><button className="button small" onClick={() => request(item)} disabled={mutation.busy || !app.settings?.permissions?.deploy}><RotateCcw size={13} />이 버전으로 롤백</button></div>)}</div>}</section><section className="panel"><div className="panel-heading"><h3>승인 기록</h3></div>{approvals.data?.length ? <div className="approval-history">{approvals.data.map(record => <div className="approval-history-row" key={record.id}><div><strong>{record.action}</strong><small>{date(record.created_at)} · {record.reason}</small>{(record.status === 'invalidated' || record.verification_invalid_reason) && <p>이전 승인은 사용할 수 없습니다. 검증을 갱신한 뒤 새 승인을 요청하세요.</p>}</div><Badge value={record.status} /></div>)}</div> : <p className="muted">기록된 승인 요청이 없습니다.</p>}</section></>}{jobId && <JobDetail app={app} jobId={jobId} />}<div className="notice">Docker 이미지 빌드는 승인된 프로젝트의 빌드 argv로 설정할 수 있습니다. Docker 런타임·원격 배포·PR 자동화의 실제 검증은 별도이며, 미지원 환경을 완료로 표시하지 않습니다.</div></>;
+  async function applyLocal(target?: Data | null, approvalId?: string) {
+    const path = target ? `/api/apps/${app.id}/deployments/${target.id}/rollback` : `/api/apps/${app.id}/deployments`;
+    const outcome = await post<Data>(path, { environment: 'local', ...(approvalId ? { approval_id: approvalId } : {}) });
+    state.refresh(); approvals.refresh();
+    if (outcome.status === 'failed' || outcome.healthy !== true) {
+      throw new Error(`로컬 ${target ? '롤백' : '배포'} 실패. ${outcome.error || '배포 프로세스의 헬스체크가 정상 응답하지 않았습니다.'}`);
+    }
+  }
+  async function request(target?: Data) {
+    if (!needsApproval) {
+      await mutation.run(() => applyLocal(target), '격리된 로컬 배포 작업을 완료했습니다.');
+      return;
+    }
+    await mutation.run(async () => {
+      const item = await post(`/api/apps/${app.id}/approvals`, { action: target ? 'rollback:local' : 'deploy:local',
+        reason: target ? `로컬 버전 ${target.version} 복원` : `${app.name} 로컬 정적 배포`, parameters: target ? { deployment_id: target.id } : {} });
+      setApproval(item); setRollback(target || null);
+    }, '격리된 로컬 환경에 대한 승인 요청이 생성되었습니다.');
+  }
+  async function execute() {
+    if (!approval) return;
+    await mutation.run(async () => {
+      await post(`/api/apps/${app.id}/approvals/${approval.id}/approve`, { confirmed: true });
+      setApproval(null); setRollback(null);
+      await applyLocal(rollback, approval.id);
+    }, '승인된 로컬 배포 작업을 완료했습니다.');
+  }
+  return <><SectionHead eyebrow="DELIVERY" title="Deploy" description="검증을 통과한 정적 산출물을 격리된 로컬 환경에 배포합니다."><label className="build-profile-label">빌드 프로필<select aria-label="빌드 프로필" value={buildProfile} onChange={event => setBuildProfile(event.target.value)}><option value="">일반 빌드</option><option value="docker">Docker 이미지 빌드</option></select></label><button className="button" disabled={mutation.busy || !(buildProfile === 'docker' ? app.settings?.docker_build_command?.length : app.settings?.build_command?.length)} onClick={build}><Play size={14} />빌드 실행</button></SectionHead><div className="segmented environment-tabs">{['local', 'development', 'staging', 'production'].map(env => <button key={env} className={environment === env ? 'active' : ''} onClick={() => setEnvironment(env)}>{env.charAt(0).toUpperCase() + env.slice(1)}</button>)}</div><ErrorBox error={state.error || mutation.error || approvals.error} /><Success message={mutation.success} />{environment !== 'local' ? <section className="panel"><Badge value="blocked" /><Empty title={`${environment} 배포 어댑터는 아직 지원하지 않습니다`} description="현재는 App Studio가 관리하는 격리된 로컬 정적 artifact 배포만 실행합니다. 기존 운영 서비스에는 변경을 가하지 않습니다." /></section> : <><section className="panel deploy-target"><div><div className="eyebrow">ISOLATED LOCAL ADAPTER</div><h3>{app.name} / Local</h3><p>설정된 artifact 디렉터리: <code>{app.settings?.artifact_path || 'dist'}</code></p><span className="muted">개발 프리뷰와 독립된 관리 프로세스와 포트로 실행합니다. 성공한 빌드·필수 테스트 프로필·독립 검수 증거를 확인합니다.</span></div><button className="button primary" onClick={() => request()} disabled={mutation.busy || !app.settings?.permissions?.deploy}><Rocket size={15} />{needsApproval ? '로컬 배포 승인 요청' : '로컬 배포 실행'}</button></section>{approval && <div className="approval-box"><div><strong>승인 대기 · {approval.action}</strong><p>{rollback ? `버전 ${rollback.version}으로 복원` : `${app.name}의 현재 artifact를 로컬 격리 환경에 배포`}</p><small>외부 운영 환경 변경 없음 · 프로젝트와 작업에 한정된 단일 사용 승인</small></div><button className="button primary" disabled={mutation.busy} onClick={execute}><Check size={15} />승인 및 {rollback ? '롤백' : '배포'}</button><button className="button" disabled={mutation.busy} onClick={() => setApproval(null)}>닫기</button></div>}<section className="panel"><div className="panel-heading"><h3>배포 이력</h3><span className="muted">실제 버전 · 헬스 관측</span></div>{!state.data?.length ? <Empty title="배포 이력이 없습니다" description="빌드와 검증을 마친 뒤 로컬 배포를 실행하세요." /> : <div className="deployment-list">{state.data.map(item => <div className="deployment-row" key={item.id}><div><strong className="mono">{item.version}</strong><small>{date(item.created_at)} · {item.environment}</small>{item.error && <span className="danger-text">{text(item.error)}</span>}</div><Badge value={item.status} /><div className="deployment-runtime"><Badge value={item.runtime_status || 'unknown'} prefix="현재 런타임" /><span>현재 Health {item.healthy === true ? '정상' : item.healthy === false ? '응답 실패' : '미확인'}</span><small>관측 {date(item.health_checked_at)} · PID {item.pid ?? '미확인'}</small><small>마지막 기록된 Health {item.last_known_healthy === true ? '정상' : item.last_known_healthy === false ? '실패' : '미확인'}</small></div>{safeUrl(item.url) && <a href={safeUrl(item.url)!} target="_blank" rel="noopener noreferrer" className="button small">배포 화면<ExternalLink size={13} /></a>}<button className="button small" disabled={mutation.busy || item.runtime_status !== 'running' || !app.settings?.permissions?.deploy} onClick={() => mutation.run(async () => { const result = await post<Data>(`/api/apps/${app.id}/deployments/${item.id}/stop`); if (result.runtime_status !== 'stopped') throw new Error('배포 런타임이 여전히 실행 중입니다. 실제 상태를 다시 조회하세요.'); }, '이 로컬 배포가 관리하는 런타임 중지 요청이 반영되었습니다.')}><Square size={13} />배포 런타임 중지</button><button className="button small" onClick={() => request(item)} disabled={mutation.busy || !app.settings?.permissions?.deploy}><RotateCcw size={13} />이 버전으로 롤백</button></div>)}</div>}</section><section className="panel"><div className="panel-heading"><h3>승인 기록</h3></div>{approvals.data?.length ? <div className="approval-history">{approvals.data.map(record => <div className="approval-history-row" key={record.id}><div><strong>{record.action}</strong><small>{date(record.created_at)} · {record.reason}</small>{(record.status === 'invalidated' || record.verification_invalid_reason) && <p>이전 승인은 사용할 수 없습니다. 검증을 갱신한 뒤 새 승인을 요청하세요.</p>}</div><Badge value={record.status} /></div>)}</div> : <p className="muted">기록된 승인 요청이 없습니다.</p>}</section></>}{jobId && <JobDetail app={app} jobId={jobId} />}<div className="notice">Docker 이미지 빌드는 승인된 프로젝트의 빌드 argv로 설정할 수 있습니다. Docker 런타임·원격 배포·PR 자동화의 실제 검증은 별도이며, 미지원 환경을 완료로 표시하지 않습니다.</div></>;
 }

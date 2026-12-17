@@ -8,7 +8,7 @@ import sys
 
 import pytest
 from fastapi import HTTPException
-from test_backend import fixture, configure
+from test_backend import assert_protected_codex, fixture, configure
 from backend.autonomy import KEYS, validate_tasks, structured
 
 
@@ -228,7 +228,7 @@ def test_model_pipeline_uses_existing_readonly_roles_and_distinct_sessions(fixtu
     observed=[]
     async def execute(project,job,argv,ai=False,input_text=None):
         assert ai
-        assert '--sandbox' in argv and argv[argv.index('--sandbox')+1]=='read-only'
+        assert_protected_codex(argv, readonly=True)
         job['session_id']='observed-'+job['id']
         phase=job['workflow_phase']
         observed.append((phase,job['agent']))
@@ -593,7 +593,8 @@ def test_architect_receives_actual_registry_without_changing_role_policy(fixture
         assert roles['backend_developer']['model_source']=='project_override'
     observed=[]
     async def execute(project,job,argv,ai=False,input_text=None):
-        assert ai and argv[argv.index('--sandbox')+1]=='read-only'
+        assert ai
+        assert_protected_codex(argv, readonly=True)
         phase=job['workflow_phase']
         observed.append((phase,job['agent']))
         job['session_id']='registry-unit-'+job['id']

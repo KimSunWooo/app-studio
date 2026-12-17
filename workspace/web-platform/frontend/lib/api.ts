@@ -13,7 +13,11 @@ export type JobResponse = {
   next_action: string;
   needs_approval: boolean;
 };
-export type Job = Data & { id: string; kind: string; status: string; created_at: string; output?: string; user_response?: JobResponse };
+export type Job = Data & {
+  id: string; kind: string; status: string; created_at: string; output?: string; user_response?: JobResponse;
+  attachments?: { name: string; media_type: string; size_bytes: number }[];
+  recovery?: { job_id: string; finished_at: string; source: 'retry' | 'linked' } | null;
+};
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 export async function api<T = Data>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, { ...options, credentials: 'include', cache: 'no-store', headers: { ...(options?.body instanceof Blob ? {} : { 'Content-Type': 'application/json' }), ...options?.headers } });

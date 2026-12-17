@@ -199,6 +199,16 @@
 .prompt-input.ai-composer{min-height:96px;resize:none;padding-bottom:6px}
 .ai-composer:focus-visible{outline:2px solid var(--border-strong);outline-offset:2px}
 .composer-keys{margin:4px 0 12px;color:var(--muted);font-size:11px}
+.job-attachment-picker{display:grid;gap:8px;min-width:0;margin:0 0 14px;font-size:11px}
+.job-attachment-picker h4{font-size:11px;font-weight:600}
+.job-attachment-dropzone,.job-attachment-list{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.job-attachment-dropzone{min-height:64px;padding:10px 12px;border:1px dashed var(--border-strong);border-radius:7px;background:var(--raised)}
+.job-attachment-dropzone[data-dragging=true]{border-color:var(--success);background:color-mix(in srgb,var(--accent) 22%,var(--surface))}
+.job-attachment-hint{display:grid;gap:2px;min-width:0}
+.job-attachment-list{list-style:none;padding:0;margin:0}
+.job-attachment-list li{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;min-height:32px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--raised)}
+.job-attachment-list li span{overflow-wrap:anywhere}
+.job-attachment-list .icon-button{width:24px;min-width:24px;height:24px}
 .job-detail{min-width:0}
 .response-modes{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 16px;padding:3px;width:fit-content;min-width:0;border:1px solid var(--border);border-radius:7px;background:var(--raised)}
 .response-modes legend{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

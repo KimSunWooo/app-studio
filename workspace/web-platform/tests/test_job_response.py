@@ -5,6 +5,7 @@ import subprocess
 import sys
 
 import httpx
+import pytest
 
 from backend.job_response import observe_problem, observe_response, public_text, response_view, summary_event
 from backend.main import create_app
@@ -20,6 +21,51 @@ def identity(value):
 
 def message(text, kind='item.completed', item_id='item_0'):
     return dict(type=kind, item=dict(type='agent_message', id=item_id, text=text))
+
+
+@pytest.mark.parametrize(('verdict_text', 'decision'), [
+    ('로그와 변경을 확인했습니다.\nAPP_STUDIO_REVIEW: REWORK', 'REWORK'),
+    ('로그와 변경을 확인했습니다.\nAPP_STUDIO_REVIEW: BLOCKED', 'BLOCKED'),
+    ('로그와 변경을 확인했습니다.\nAPP_STUDIO_REVIEW: CONTINUE', 'CONTINUE'),
+    ('APP_STUDIO_REVIEW: REWORK', None),
+    ('로그와 변경을 확인했습니다. APP_STUDIO_REVIEW: REWORK', None),
+    ('로그와 변경을 확인했습니다.\n```\nAPP_STUDIO_REVIEW: REWORK', None),
+    ('로그와 변경을 확인했습니다.\nAPP_STUDIO_REVIEW: BLOCKED\nAPP_STUDIO_REVIEW: REWORK', None),
+    ('로그와 변경을 확인했습니다.\nAPP_STUDIO_REVIEW: REWORK\n최종 검수 결과 대기.', None),
+])
+def test_only_final_independent_review_marker_is_machine_evidence(verdict_text, decision):
+    phase = dict(name='review', attempt=1)
+    job = dict(kind='orchestrate', status='running', phases=[phase])
+    observe_response(job, message(verdict_text, 'item.updated'), identity)
+    assert phase.get('review_decision') is None
+    completion = message(verdict_text)
+    observe_response(job, completion, identity)
+    observe_response(job, completion, identity)
+    assert phase.get('review_decision') == decision
+    if decision:
+        assert 'APP_STUDIO_REVIEW' not in response_view(job, identity)['messages'][0]['text']
+        observe_response(job, message('승인이 필요합니다.\nAPP_STUDIO_REVIEW: BLOCKED', item_id='different'), identity)
+        assert phase.get('review_decision') is None
+
+
+def test_response_distinguishes_absent_review_and_incomplete_current_tests():
+    historical = dict(kind='orchestrate', status='failed', verification_status='FAIL',
+                      phases=[dict(name='implement', ai=True, status='failed', exit_code=1)])
+    assert response_view(historical, identity)['review_status'] == 'NOT_TESTED'
+    job = dict(kind='orchestrate', status='running', rework_attempt=1, required_test_count=2, phases=[
+        dict(name='test', status='failed', exit_code=1, attempt=0),
+        dict(name='review', status='succeeded', exit_code=0, attempt=0),
+        dict(name='test', status='succeeded', exit_code=0, attempt=1),
+    ])
+    projected = response_view(job, identity)
+    assert projected['test_status'] == 'NOT_TESTED'
+    assert projected['review_status'] == 'NOT_TESTED'
+    assert '자동 보완 1회차' in projected['phase']
+    job['phases'].extend([dict(name='test', status='succeeded', exit_code=0, attempt=1),
+                          dict(name='review', status='running', attempt=1)])
+    projected = response_view(job, identity)
+    assert projected['test_status'] == 'PASS'
+    assert projected['review_status'] == 'RUNNING'
 
 
 def test_public_text_preserves_readable_markdown_and_hides_raw_material():
@@ -154,7 +200,8 @@ def test_only_actual_phase_results_determine_summary_verification():
     job['phases'].append(dict(name='test', status='failed', exit_code=1))
     job.update(status='failed', verification_status='FAIL', error='Traceback /tmp/private')
     result = response_view(job, identity)
-    assert result['test_status'] == result['review_status'] == 'FAIL'
+    assert result['test_status'] == 'FAIL'
+    assert result['review_status'] == 'NOT_TESTED'
     assert '테스트가 통과하지 못했습니다' in result['error_summary']
     assert '/tmp/private' not in result['error_summary']
     assert response_view(dict(kind='test', status='blocked', phases=[]), identity)['test_status'] == 'NOT_TESTED'

@@ -2,11 +2,14 @@ import hashlib
 import json
 import os
 import re
+import stat
 import subprocess
 import tomllib
 from pathlib import Path
 
-from .security import fail, read_bytes, redact, sensitive
+from fastapi import HTTPException
+
+from .security import TreeVerificationError, bounded_tree, fail, parts, read_bytes, redact, sensitive
 from .store import now, uid
 from .git_boundary import GitBoundaryError, initialize_git, repository_identity, run_owned_git
 
@@ -50,9 +53,17 @@ def git_info(root):
         _, branch = owned('branch', '--show-current')
         _, history = owned('log', '-15', '--format=%H%x09%h%x09%s%x09%cI')
         _, remotes = owned('remote', '-v')
-        _, diff = owned('diff', '--no-ext-diff', '--no-textconv', 'HEAD', '--', '.', ':!.env*', ':!*.key', ':!*.pem', ':!credentials.json', ':!auth.json')
-        if 'ambiguous argument' in diff or 'unknown revision' in diff:
-            _, diff = owned('diff', '--no-ext-diff', '--no-textconv', '--', '.', ':!.env*', ':!*.key', ':!*.pem', ':!credentials.json', ':!auth.json')
+        flags = ('diff', '--no-ext-diff', '--no-textconv')
+        paths = ('--', '.', ':!.env*', ':!*.key', ':!*.pem', ':!credentials.json', ':!auth.json')
+        code, diff = owned(*flags, 'HEAD', *paths)
+        if code:
+            branch_ref = f'refs/heads/{branch.strip()}'
+            if branch.strip() and not any('\t' in line for line in history.splitlines()) and owned('show-ref', '--verify', '--quiet', branch_ref)[0] == 1:
+                staged_code, staged = owned(*flags, '--cached', *paths)
+                unstaged_code, unstaged = owned(*flags, *paths)
+                diff = (staged if staged_code == 0 else '') + (unstaged if unstaged_code == 0 else '')
+            else:
+                diff = ''
         lines = status.splitlines()
         changes = [line[3:] for line in lines if len(line) >= 4]
         return dict(branch=branch.strip() or None, status=status, changed_files=changes,
@@ -141,7 +152,7 @@ def defaults(analysis):
                 permissions={key: False for key in PERMISSIONS}, timeout_seconds=900,
                 isolation='sandbox', allow_network=False, artifact_path='dist', max_processes=128,
                 memory_limit_mb=2048, test_profiles={}, required_test_profiles=[], docker_build_command=[],
-                agent_overrides={}, thumbnail_environment='development')
+                agent_overrides={}, thumbnail_environment='development', approval_policy='inherit')
 
 
 def upgrade_settings(item):
@@ -247,14 +258,55 @@ def current_fingerprint(value):
     return isinstance(value, str) and value.startswith(FINGERPRINT_VERSION) and len(value) == len(FINGERPRINT_VERSION) + 64
 
 
+def _ignored_temporary_directory(root):
+    """Only an ignored, untracked project-root .tmp can be treated as generated data."""
+    try:
+        if not stat.S_ISDIR((Path(root) / '.tmp').lstat().st_mode):
+            return ()
+        identity = repository_identity(root)
+        ignored, _ = run_owned_git(root, '-c', 'core.excludesFile=/dev/null', 'check-ignore', '--quiet', '--', '.tmp/', expected=identity)
+        if ignored != 0:
+            return ()
+        code, indexed = run_owned_git(root, 'ls-files', '-z', '--', '.tmp/', expected=identity)
+        if code or indexed:
+            return ()
+        code, committed = run_owned_git(root, 'ls-tree', '-r', '--name-only', '-z', 'HEAD', '--', '.tmp', expected=identity)
+        if code == 0:
+            return () if committed else ('.tmp',)
+        code, ref = run_owned_git(root, 'symbolic-ref', '--quiet', 'HEAD', expected=identity)
+        if code == 0 and ref.startswith('refs/heads/'):
+            missing, _ = run_owned_git(root, 'show-ref', '--verify', '--quiet', ref.strip(), expected=identity)
+            if missing == 1:
+                return ('.tmp',)
+        return ()
+    except (OSError, GitBoundaryError):
+        return ()
+
+
+def _source_entries(root, skip_paths):
+    try:
+        yield from bounded_tree(root, skip_names={'coverage', '.pytest_cache'}, skip_paths=skip_paths,
+                                skip_directories=_ignored_temporary_directory(root))
+    except TreeVerificationError:
+        raise
+    except HTTPException as error:
+        raise TreeVerificationError('tree_unavailable', error.detail, error.status_code) from error
+    except (OSError, UnicodeError) as error:
+        raise TreeVerificationError('tree_unavailable', 'Project source could not be read safely') from error
+
+
+def _artifact_path(app):
+    try:
+        return '/'.join(parts(app['settings'].get('artifact_path', 'dist')))
+    except HTTPException as error:
+        raise TreeVerificationError('tree_unavailable', error.detail, error.status_code) from error
+
+
 def source_fingerprint(app):
     """Return a complete bounded source digest, or None when unverifiable."""
-    from .security import bounded_tree, parts
     result = fingerprint_hasher()
     try:
-        artifact = '/'.join(parts(app['settings'].get('artifact_path', 'dist')))
-        values = bounded_tree(app['path'], skip_names={'coverage', '.pytest_cache'}, skip_paths={artifact})
-        for path, value in values:
+        for path, value in _source_entries(app['path'], {_artifact_path(app)}):
             fingerprint_entry(result, path, value)
         return FINGERPRINT_VERSION + result.hexdigest()
     except Exception:
@@ -276,18 +328,31 @@ def artifact_fingerprint(app):
 
 def file_snapshot(root, *, skip_paths=()):
     """Complete per-file evidence; incomplete=True must block verification."""
-    from .security import bounded_tree
-    hashes, texts = {}, {}
-    text_size = 0
     try:
-        for relative, value in bounded_tree(root, skip_names={'coverage', '.pytest_cache'}, skip_paths=skip_paths):
-            hashes[relative] = hashlib.sha256(value).hexdigest()
-            if len(value) <= 200000 and text_size + len(value) <= 4 * 1024 * 1024 and b'\x00' not in value:
-                try:
-                    texts[relative] = value.decode('utf-8')
-                    text_size += len(value)
-                except UnicodeDecodeError:
-                    pass
+        hashes, texts = _snapshot_files(_source_entries(root, skip_paths))
         return hashes, texts, False
     except Exception:
-        return hashes, texts, True
+        return {}, {}, True
+
+
+def _snapshot_files(entries, hasher=None, artifact=None):
+    hashes, texts = {}, {}
+    text_size = 0
+    for relative, value in entries:
+        if hasher is not None and relative != artifact and not relative.startswith(artifact + '/'):
+            fingerprint_entry(hasher, relative, value)
+        hashes[relative] = hashlib.sha256(value).hexdigest()
+        if len(value) <= 200000 and text_size + len(value) <= 4 * 1024 * 1024 and b'\x00' not in value:
+            try:
+                texts[relative] = value.decode('utf-8')
+                text_size += len(value)
+            except UnicodeDecodeError:
+                pass
+    return hashes, texts
+
+
+def source_snapshot(app):
+    """Create the job fingerprint and change baseline from one contained traversal."""
+    hasher = fingerprint_hasher()
+    hashes, texts = _snapshot_files(_source_entries(app['path'], ()), hasher, _artifact_path(app))
+    return FINGERPRINT_VERSION + hasher.hexdigest(), hashes, texts

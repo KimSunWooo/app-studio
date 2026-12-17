@@ -12,6 +12,8 @@ import { AgentUsage, ProjectResources } from './resource-usage';
 import { ExecutionGuard, HierarchyRoles, useStudioGuard } from './hierarchy';
 import { HierarchyUsage } from './hierarchy-usage';
 import { PromptComposer, promptKeysHelp, usePromptSubmission } from './ai-composer';
+import { JobAttachmentPicker, useJobAttachments } from './job-attachments';
+import { JobRecovery } from './job-recovery';
 
 function useEvents(appId: string, onEvent: (value: Data) => void, view?: 'summary') {
   const [connected, setConnected] = useState(false);
@@ -49,16 +51,19 @@ export function Develop({ app }: { app: Application }) {
   const agents = useResource<Data[]>(`/api/apps/${app.id}/agents`);
   const [prompt, setPrompt] = useState('');
   const [agent, setAgent] = useState('backend_developer');
-  const [kind, setKind] = useState('ai');
+  const [selectedKind, setKind] = useState<string | null>(null);
   const [session, setSession] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [visibleJobs, setVisibleJobs] = useState(50);
   const [eventVersion, setEventVersion] = useState(0);
-  const guard = useStudioGuard(app.id, kind === 'ai' || kind === 'review');
+  const guard = useStudioGuard(app.id, selectedKind !== 'orchestrate');
+  const kind = selectedKind ?? (guard.data?.config.mode === 'MANUAL' ? 'ai' : 'orchestrate');
   const mutation = useMutation(jobsState.refresh);
   const submission = usePromptSubmission(prompt, setPrompt);
+  const attachments = useJobAttachments(app.id);
   const jobs = jobsState.data || [];
   const currentJob = selected || jobs[0]?.id || null;
+  const currentRecord = jobs.find(job => job.id === currentJob);
   const connected = useEvents(app.id, event => {
     if (event.type === 'job.queued' || event.type === 'job.finished' || event.type === 'job.running') jobsState.refresh();
     if (event.job_id === currentJob && (event.type === 'job.response' || event.type === 'job.finished'
@@ -73,9 +78,17 @@ export function Develop({ app }: { app: Application }) {
     if (file) setPrompt(`프로젝트 파일 ${file}을 분석하고 다음 요청을 수행하세요:\n`);
   }, []);
 
-  const sessions = [...new Map(jobs.filter(job => job.session_id).reverse().map(job => [String(job.session_id), job])).values()].reverse();
-  const validRole = Boolean(agents.data?.some(role => role.name === (kind === 'review' ? 'qa_reviewer' : agent)));
-  const canSubmit = !mutation.busy && !submission.submitting && !guard.reason && validRole;
+  const reviewer = guard.data?.role_mapping?.Reviewer || 'qa_reviewer';
+  const sessions = kind === 'ai' && agent !== reviewer ? [...new Map(jobs.filter(job => job.kind === 'ai' && job.agent === agent
+    && job.session_id && !active(job)).reverse().map(job => [String(job.session_id), job])).values()].reverse() : [];
+  const selectedSession = sessions.some(job => job.session_id === session) ? session : '';
+  const automatic = kind === 'orchestrate';
+  const selectedRole = kind === 'review' ? reviewer : agent;
+  const validRole = automatic || Boolean(agents.data?.some(role => role.name === selectedRole));
+  const testConfigured = Boolean(app.settings?.test_command?.length || app.settings?.required_test_profiles?.length);
+  const needsTestSettings = automatic && (!app.settings?.permissions?.execute || !testConfigured);
+  const canSubmit = !mutation.busy && !submission.submitting && !attachments.checking && !guard.reason && validRole
+    && Boolean(app.settings?.permissions?.ai) && !needsTestSettings;
   function selectJob(jobId: string) {
     setSelected(jobId);
     const url = new URL(window.location.href);
@@ -85,12 +98,18 @@ export function Develop({ app }: { app: Application }) {
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!canSubmit) return;
-    await submission.submit(draft => mutation.run(async () => {
-      const job = await post<Job>(`/api/apps/${app.id}/jobs`, {
-        kind, prompt: draft, agent: kind === 'review' ? 'qa_reviewer' : agent, ...(session ? { session_id: session } : {}),
-      });
-      selectJob(job.id);
-    }, '개발 요청이 백엔드 작업 큐에 등록되었습니다.'));
+    await submission.submit(async draft => {
+      const accepted = await mutation.run(async () => {
+        const job = await post<Job>(`/api/apps/${app.id}/jobs`, {
+          kind, prompt: draft, ...(!automatic ? { agent: selectedRole } : {}),
+          ...(selectedSession ? { session_id: selectedSession } : {}),
+          ...(await attachments.payload()),
+        });
+        selectJob(job.id);
+      }, '개발 요청이 백엔드 작업 큐에 등록되었습니다.');
+      if (accepted) attachments.clear();
+      return accepted;
+    });
   }
   const error = mutation.error || agents.error;
   return <>
@@ -112,33 +131,39 @@ export function Develop({ app }: { app: Application }) {
             onChange={setPrompt} required canSubmit={canSubmit} aria-describedby="development-keys"
             placeholder="새 기능을 구현하거나, 오류를 분석하거나, 이어서 할 작업을 설명하세요." />
           <p id="development-keys" className="composer-keys">{promptKeysHelp}</p>
+          <JobAttachmentPicker draft={attachments} disabled={mutation.busy || submission.submitting} />
           <div className="instruction-controls">
-            <label>작업 방식<select value={kind} onChange={e => setKind(e.target.value)}>
-              <option value="ai">선택한 에이전트</option><option value="orchestrate">자동 오케스트레이션</option>
+            <label>작업 방식<select value={kind} onChange={e => { setKind(e.target.value); setSession(''); }}>
+              <option value="orchestrate">자동 역할 배분</option><option value="ai">선택한 에이전트</option>
               <option value="review">독립 코드 검수</option>
             </select></label>
-            <label>에이전트<select value={agent} onChange={e => setAgent(e.target.value)} disabled={kind === 'review'}>
+            {kind === 'ai' && <label>에이전트<select value={agent} onChange={e => { setAgent(e.target.value); setSession(''); }}>
               {agents.data?.map(a => <option key={a.name} value={a.name}>{agentLabel(a.name)}</option>)
                 || <option value="">실제 역할 조회 중</option>}
-            </select></label>
-            <label>대화 세션<select value={session} onChange={e => setSession(e.target.value)}>
+            </select></label>}
+            {kind === 'ai' && <label>대화 세션<select value={selectedSession} disabled={!sessions.length} onChange={e => setSession(e.target.value)}>
               <option value="">새 세션</option>{sessions.map(job => <option key={job.session_id} value={job.session_id}>
                 {date(job.created_at)} · {agentLabel(job.agent, '에이전트')} 이어서
               </option>)}
-            </select></label>
+            </select></label>}
             <button className="button primary" disabled={!canSubmit || !prompt.trim()}>
               <Play size={15} />{submission.submitting ? '요청 중…' : '작업 실행'}
             </button>
           </div>
         </form>
+        {automatic && <p className="form-note">요청 한 건을 기획, 개발, 테스트, 독립 검수 순서로 진행합니다.</p>}
         <p className="form-note">모델·추론·라우팅은 기존 설정을 상속합니다. 브라우저를 닫아도 작업과 기록은 백엔드에 유지됩니다.</p>
         {error && <div className="notice danger" role="alert">{publicRequestError(error)}
           <details><summary>상세 오류 보기</summary><pre className="json-view">{error.message}</pre></details>
         </div>}
         <Success message={mutation.success} />
         {!app.settings?.permissions?.ai && <div className="notice">AI 실행 권한이 비활성 상태입니다. <Link href={`/apps/${app.id}/settings`}>Settings에서 권한을 확인하세요 →</Link></div>}
+        {needsTestSettings && <div className="notice">자동 역할 배분에는 명령 실행 권한과 테스트 명령이 필요합니다. <Link href={`/apps/${app.id}/settings`}>설정 확인 →</Link></div>}
       </section>
       <JobDetail app={app} jobId={currentJob} onChanged={jobsState.refresh} eventVersion={eventVersion} />
+      {currentRecord && <JobRecovery key={currentRecord.id} appId={app.id} job={currentRecord}
+        history={jobs} readOnly={Boolean(app.archived) || !app.settings?.permissions?.ai}
+        onChanged={jobsState.refresh} onSelect={selectJob} />}
     </div><aside className="panel job-queue">
       <div className="panel-heading"><h3>작업 큐 <span className="count">{jobs.length}</span></h3>
         <button className="icon-button" aria-label="작업 목록 새로고침" onClick={jobsState.refresh}><RefreshCw size={15} /></button>
@@ -148,7 +173,10 @@ export function Develop({ app }: { app: Application }) {
         ? <Empty title="아직 작업이 없습니다" description="개발 지시를 입력해 첫 작업을 시작하세요." />
         : <div className="job-list">{jobs.slice(0, visibleJobs).map(job => <button className={`job-item ${job.id === currentJob ? 'selected' : ''}`}
           key={job.id} aria-pressed={job.id === currentJob} onClick={() => selectJob(job.id)}>
-          <div><Badge value={job.status} /><time>{date(job.created_at)}</time></div>
+          <div>{job.recovery ? <>
+            <span className="badge good"><i />성공</span>
+            <small title="후속 완료 기록과 연결된 작업">복구됨</small>
+          </> : <Badge value={job.status} />}<time>{date(job.created_at)}</time></div>
           <strong>{job.prompt || '프로젝트 작업'}</strong><small>{agentLabel(job.agent, '설정된 작업')}</small>
         </button>)}{visibleJobs < jobs.length && <button className="button" type="button" onClick={() => setVisibleJobs(count => count + 50)}>이전 작업 더 보기</button>}</div>}
     </aside></div>
@@ -168,17 +196,24 @@ export function Agents({ app }: { app: Application }) {
   const [selected, setSelected] = useState<Data | null>(null); const [prompt, setPrompt] = useState('');
   const mutation = useMutation(jobsState.refresh);
   const submission = usePromptSubmission(prompt, setPrompt);
-  const canSubmit = !!selected && !guard.reason && !mutation.busy && !submission.submitting;
+  const attachments = useJobAttachments(app.id);
+  const canSubmit = !!selected && !guard.reason && !mutation.busy && !submission.submitting && !attachments.checking;
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!selected || !canSubmit) return;
-    await submission.submit(draft => mutation.run(() => post(`/api/apps/${app.id}/jobs`, {
-      kind: selected.name === 'qa_reviewer' ? 'review' : 'ai', agent: selected.name, prompt: draft,
-    }), '역할별 작업이 백엔드 큐에 등록되었습니다.'));
+    await submission.submit(async draft => {
+      const accepted = await mutation.run(async () => post(`/api/apps/${app.id}/jobs`, {
+        kind: selected.name === 'qa_reviewer' ? 'review' : 'ai', agent: selected.name, prompt: draft,
+        ...(await attachments.payload()),
+      }), '역할별 작업이 백엔드 큐에 등록되었습니다.');
+      if (accepted) attachments.clear();
+      return accepted;
+    });
   }
   return <><SectionHead eyebrow="ORCHESTRATION" title="Agents" description="현재 저장소에 정의된 실제 에이전트 역할과 상속 설정입니다."><Link className="button primary" href={`/apps/${app.id}/develop`}>오케스트레이션 실행<ArrowUpRight size={15} /></Link></SectionHead><HierarchyRoles app={app} /><ExecutionGuard reason={guard.reason} /><div className="notice">역할 TOML과 기존 모델 라우팅을 그대로 읽습니다. 미지정 모델·추론·Fallback은 ‘상속’으로 표시하며, 전역 설정은 유지하며 프로젝트별 명시 override는 Settings에서 변경할 수 있습니다. Fallback은 자동으로 사용하지 않습니다.</div><ErrorBox error={agentsState.error} retry={agentsState.refresh} />{agentsState.loading ? <Loading /> : <div className="agent-grid">{agentsState.data?.map(agent => { const history = (jobsState.data || []).filter(j => j.agent === agent.name || j.phases?.some((phase: Data) => phase.role === agent.name || phase.agent === agent.name)); const current = history.find(j => active(j) && (j.kind === 'orchestrate' ? (j.phases?.at(-1)?.role || j.phases?.at(-1)?.agent) === agent.name && j.phases?.at(-1)?.exit_code == null : j.agent === agent.name)); return <button className={`agent-card ${selected?.name === agent.name ? 'selected' : ''}`} key={agent.name} onClick={() => setSelected(agent)}><div className="agent-heading"><span className="agent-icon"><Bot size={20} /></span>{current ? <Badge value="running" /> : <span className="muted">{history.length}회 실행</span>}</div><h3>{agent.name}</h3><p>{agent.description}</p><dl><dt>Model source</dt><dd>{agent.model_source || agent.source || 'inherited'}</dd><dt>Model</dt><dd>{agent.model || '기존 설정 상속'}</dd><dt>Reasoning</dt><dd>{agent.reasoning || '상속'}</dd><dt>Fallback</dt><dd>{agent.fallback || '미설정 · 자동 전환 없음'}</dd></dl><span className="agent-action">역할 상세 및 작업 요청<ArrowUpRight size={14} /></span></button>; })}</div>}{selected && <section className="panel"><SectionHead title={selected.name} description={selected.description}><Link className="button" href={`/apps/${app.id}/settings#agent-settings`}>프로젝트 모델 설정<ArrowUpRight size={14} /></Link></SectionHead><div className="notice">유효 모델 {selected.model || 'CLI 상속'} · 추론 {selected.reasoning || '상속'} · 설정 출처 {selected.model_source || selected.source || 'inherited'} · Fallback {selected.fallback || '미설정'} (명시 재시도 전용)</div><AgentRuns key={selected.name} app={app} role={selected.name} jobs={jobsState.data || []} onChanged={jobsState.refresh} /><details><summary>역할 지시 원문 · {text(selected.source)}</summary><JsonView value={selected.instructions} /></details><form onSubmit={submit} className="form-grid"><label>이 에이전트에 요청할 작업<PromptComposer value={prompt} onChange={setPrompt} required canSubmit={canSubmit}
   aria-describedby="agent-prompt-keys" placeholder="역할에 맞는 구체적인 작업을 입력하세요." /></label>
   <p id="agent-prompt-keys" className="composer-keys">{promptKeysHelp}</p>
+  <JobAttachmentPicker draft={attachments} disabled={mutation.busy || submission.submitting} />
   {mutation.error && <div className="notice danger" role="alert">{publicRequestError(mutation.error)}
     <details><summary>상세 오류 보기</summary><pre className="json-view">{mutation.error.message}</pre></details>
   </div>}<Success message={mutation.success} /><div className="actions"><button className="button primary" disabled={!canSubmit || !prompt.trim()}><Play size={14} />{submission.submitting ? '요청 중…' : '작업 요청'}</button><Link href={`/apps/${app.id}/develop`}>실행 이력 보기 →</Link></div></form></section>}</>;

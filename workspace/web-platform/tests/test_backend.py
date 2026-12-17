@@ -51,6 +51,13 @@ def wait_job(client, app_id, job_id, timeout=8):
     pytest.fail('Job did not finish')
 
 
+def assert_protected_codex(argv, readonly):
+    profile = 'studio-protected-read' if readonly else 'studio-protected-write'
+    assert f'default_permissions="{profile}"' in argv
+    assert f'permissions.{profile}.network.enabled=false' in argv
+    assert 'approval_policy="never"' in argv
+
+
 def test_auth_origin_host_and_logout(tmp_path):
     app = create_app(tmp_path / 'data', testing=True)
     with TestClient(app) as client:
@@ -107,13 +114,14 @@ def test_files_traversal_links_private_paths_and_etag(fixture, tmp_path):
 def test_permission_confirmation_and_environment_redaction(fixture):
     client, app, item, root = fixture
     prefix = f'/api/apps/{item["id"]}'
-    assert client.patch(prefix, json={'settings': {'permissions': {'execute': True}}}).status_code == 403
+    assert client.patch(prefix, json={'settings': {'permissions': {'execute': True}}}).status_code == 200
     assert client.patch(prefix, json={'settings': {'isolation': 'trusted'}}).status_code == 403
-    result = client.patch(prefix, json={'environment': {'SERVICE_TOKEN': 'not-allowed-in-response'}})
+    assert client.patch(prefix, json={'environment': {'SERVICE_TOKEN': 'not-allowed-in-response'}}).status_code == 403
+    result = client.patch(prefix, json={'environment': {'SERVICE_TOKEN': 'not-allowed-in-response'}, 'confirm_environment': True})
     assert result.status_code == 200
     assert 'not-allowed-in-response' not in result.text
     assert result.json()['environment_keys'] == ['SERVICE_TOKEN']
-    assert client.patch(prefix, json={'environment': {'LD_PRELOAD': '/tmp/evil.so'}}).status_code == 422
+    assert client.patch(prefix, json={'environment': {'LD_PRELOAD': '/tmp/evil.so'}, 'confirm_environment': True}).status_code == 422
     assert client.patch(prefix, json={'settings': {'test_command': 'echo shell'}}).status_code == 422
     assert client.patch(prefix, json={'path': '/tmp'}).status_code == 422
 
@@ -122,15 +130,20 @@ def test_real_test_job_exit_code_secret_masking_and_persistence(fixture):
     client, app, item, root = fixture
     prefix = f'/api/apps/{item["id"]}'
     script = "import os; print('actual integration command'); print(os.environ['SERVICE_TOKEN']); raise SystemExit(7)"
-    configure(client, item, permissions={'execute': True}, isolation='trusted', test_command=[sys.executable, '-c', script])
-    client.patch(prefix, json={'environment': {'SERVICE_TOKEN': 'sensitive-test-token'}})
-    response = client.post(prefix + '/jobs', json={'kind': 'test'})
+    configure(client, item, permissions={'execute': True}, isolation='sandbox', test_command=[sys.executable, '-c', script])
+    assert client.patch(prefix, json={'environment': {'SERVICE_TOKEN': 'sensitive-test-token'}, 'confirm_environment': True}).status_code == 200
+    request = client.post(prefix + '/approvals', json={'action': 'job:environment', 'reason': 'Synthetic credential masking test',
+                                                      'parameters': {'profile': 'default', 'keys': ['SERVICE_TOKEN']}})
+    assert request.status_code == 201
+    approval_id = request.json()['id']
+    assert client.post(prefix + f'/approvals/{approval_id}/approve', json={'confirmed': True}).status_code == 200
+    response = client.post(prefix + '/jobs', json={'kind': 'test', 'approval_id': approval_id, 'environment_keys': ['SERVICE_TOKEN']})
     assert response.status_code == 202
     job = wait_job(client, item['id'], response.json()['id'])
     assert job['status'] == 'failed' and job['exit_code'] == 7
-    assert 'actual integration command' in job['output']
+    assert '원본 출력은 보관하지 않습니다' in job['output']
+    assert 'actual integration command' not in job['output']
     assert 'sensitive-test-token' not in job['output']
-    assert '[REDACTED]' in job['output']
     logs = client.get(prefix + '/logs').text
     assert 'sensitive-test-token' not in logs and 'job.finished' in logs
     usage = client.get(prefix + '/usage').json()
@@ -193,7 +206,7 @@ def test_preview_health_port_conflict_stop_restart(fixture):
 def test_approval_one_use_and_git_preserves_work(fixture):
     client, app, item, root = fixture
     prefix = f'/api/apps/{item["id"]}'
-    configure(client, item, permissions={'git_write': True})
+    configure(client, item, permissions={'git_write': True}, approval_policy='operation_approval')
     assert client.post(prefix + '/git', json={'action': 'branch', 'branch': 'feature'}).status_code == 403
     pending = client.post(prefix + '/approvals', json={'action': 'git:branch', 'reason': 'Create local branch feature', 'parameters': {'branch': 'feature'}}).json()
     assert client.post(prefix + f'/approvals/{pending["id"]}/approve', json={'confirmed': True}).status_code == 200
@@ -272,7 +285,7 @@ def test_codex_adapter_inherits_models_and_builds_project_bound_resume(fixture):
     job = {'prompt': 'Read source and report', 'session_id': 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'}
     argv, prompt = runner.ai_argv(item, job, 'qa_reviewer', readonly=True, resume=True)
     assert argv[1] == 'exec' and '--json' in argv
-    assert argv[argv.index('--sandbox') + 1] == 'read-only'
+    assert_protected_codex(argv, readonly=True)
     assert argv[argv.index('--cd') + 1] == str(root)
     assert argv[-3:] == ['resume', job['session_id'], '-']
     assert '--model' not in argv and '--full-auto' not in argv
@@ -398,10 +411,138 @@ def test_unverifiable_tree_blocks_jobs_and_approvals_without_stalling_health(fix
     response = client.post(prefix + '/jobs', json={'kind': 'test'})
     finished = wait_job(client, item['id'], response.json()['id'])
     assert finished['status'] == 'blocked' and 'must not execute' not in finished['output']
+    assert finished['source_error'] == {'reason': 'tree_unsafe_file', 'checkpoint': 'before'}
+    assert '특수 파일' in finished['user_response']['error_summary']
+    assert 'build.pipe' not in finished['user_response']['error_summary']
+    assert 'build.pipe' in finished['error']
     assert client.get('/health').status_code == 200
     response = client.post(prefix + '/approvals', json={'action': 'deploy:local', 'reason': 'No unverifiable approval'})
     assert response.status_code == 422 and 'BLOCKED' in response.text
     assert client.get('/health').status_code == 200
+
+
+def test_ignored_cache_with_real_job_paths_and_first_commit(fixture, tmp_path, monkeypatch):
+    client, app, existing, existing_root = fixture
+    response = client.post('/api/apps/new', json={'name': 'New backend', 'slug': 'new-backend'})
+    assert response.status_code == 201
+    item = response.json()
+    root = Path(item['path'])
+    prefix = f'/api/apps/{item["id"]}'
+    assert not client.get(prefix + '/git').json()['log']
+    assert not client.get(prefix + '/git').json()['diff']
+    assert client.post(prefix + '/jobs', json={'kind': 'ai', 'prompt': 'Create a file'}).status_code == 403
+    (root / '.gitignore').write_text('/.tmp/\n')
+    (root / '.tmp').mkdir()
+    with (root / '.tmp/cache.bin').open('wb') as cache:
+        cache.truncate(21 * 1024 * 1024)
+
+    cli = tmp_path / 'codex'
+    cli.write_text(f'#!{sys.executable}\n' + '''
+import json
+import sys
+from pathlib import Path
+
+args = sys.argv
+if 'mcp' in args and 'list' in args:
+    print('[]')
+    raise SystemExit(0)
+root = Path(args[args.index('--cd') + 1])
+assert root == Path.cwd()
+prompt = sys.stdin.read()
+session = args[args.index('resume') + 1] if 'resume' in args else 'new-backend-test-session'
+if 'default_permissions="studio-protected-write"' in args:
+    value = 2 if 'resume' in args else 1
+    Path('service.py').write_text(f'value = {value}\\n')
+    with Path('.tmp/cache.bin').open('ab') as cache:
+        cache.write(b'x')
+print(json.dumps({'type': 'thread.started', 'thread_id': session}))
+print(json.dumps({'type': 'item.completed', 'item': {'id': 'item_1', 'type': 'agent_message', 'text': '작업을 확인했습니다.'}}))
+print(json.dumps({'type': 'turn.completed', 'usage': {'input_tokens': 4, 'output_tokens': 1}}))
+''')
+    cli.chmod(0o700)
+    monkeypatch.setenv('PATH', f'{tmp_path}{os.pathsep}{os.environ["PATH"]}')
+    item = configure(client, item, permissions={'ai': True, 'edit': True, 'execute': True, 'git_write': True},
+                     isolation='trusted', test_command=[sys.executable, '-c', 'import service'],
+                     approval_policy='operation_approval')
+    configure(client, existing, permissions={'ai': True})
+
+    def job(kind='ai', **kwargs):
+        submitted = client.post(prefix + '/jobs', json={'kind': kind, 'prompt': 'Update project fixture', **kwargs})
+        assert submitted.status_code == 202, submitted.text
+        result = wait_job(client, item['id'], submitted.json()['id'])
+        assert result['status'] == 'succeeded', result.get('error') or result.get('output')
+        assert result['workspace_root'] == str(root)
+        return result
+
+    first = job(agent='backend_developer')
+    assert first['changed_files'] == ['service.py']
+    assert first['usage']['input_tokens'] == 4
+    assert first['user_response']['messages'][0]['text'] == '작업을 확인했습니다.'
+    session = first['session_id']
+    assert session and first['requested_session_id'] is None
+    resumed = job(agent='backend_developer', session_id=session)
+    assert resumed['session_id'] == resumed['requested_session_id'] == session
+    assert (root / 'service.py').read_text() == 'value = 2\n'
+    request = {'kind': 'ai', 'agent': 'backend_developer', 'prompt': 'Resume', 'session_id': session}
+    assert client.post(f'/api/apps/{existing["id"]}/jobs', json=request).status_code == 403
+    assert client.post(prefix + '/jobs', json={**request, 'agent': 'product_planner'}).status_code == 403
+    assert client.get(prefix + '/file', params={'path': str(existing_root / 'main.py')}).status_code == 403
+    orchestrated = job('orchestrate')
+    assert [phase['name'] for phase in orchestrated['phases']] == ['design', 'implement', 'test', 'review']
+    assert orchestrated['user_response']['test_status'] == 'PASS'
+    assert orchestrated['verification_status'] == 'NEEDS_REVIEW'
+
+    subprocess.run(['git', '-C', str(root), 'config', 'user.name', 'Test Operator'], check=True)
+    subprocess.run(['git', '-C', str(root), 'config', 'user.email', 'test@example.invalid'], check=True)
+    subprocess.run(['git', '-C', str(root), 'add', 'service.py'], check=True)
+    assert 'new file mode' in client.get(prefix + '/git').json()['diff']
+    action = {'action': 'commit', 'message': 'Initial workspace fixture'}
+    assert client.post(prefix + '/git', json=action).status_code == 403
+    request = client.post(prefix + '/approvals', json={'action': 'git:commit', 'reason': 'Confirm fixture commit',
+                                                       'parameters': {'message': action['message']}})
+    assert request.status_code == 201, request.text
+    approval = request.json()['id']
+    assert client.post(f'{prefix}/approvals/{approval}/approve', json={'confirmed': True}).status_code == 200
+    result = client.post(prefix + '/git', json={**action, 'approval_id': approval})
+    assert result.status_code == 200 and result.json()['exit_code'] == 0, result.text
+
+
+@pytest.mark.parametrize('tracked', ['unignored', 'indexed', 'staged-removal'])
+def test_large_temporary_sources_still_block_when_not_ignored_or_tracked(fixture, tracked):
+    from backend.projects import source_snapshot
+    from backend.security import TreeVerificationError
+
+    _, _, item, root = fixture
+    tmp = root / '.tmp'
+    tmp.mkdir()
+    path = tmp / 'source.bin'
+    path.touch()
+    if tracked != 'unignored':
+        (root / '.gitignore').write_text('/.tmp/\n')
+        subprocess.run(['git', '-C', str(root), 'add', '-f', '.tmp/source.bin'], check=True)
+    if tracked == 'staged-removal':
+        subprocess.run(['git', '-C', str(root), 'commit', '-qm', 'track temporary source'], check=True)
+        subprocess.run(['git', '-C', str(root), 'rm', '--cached', '.tmp/source.bin'], check=True)
+    with path.open('wb') as file:
+        file.truncate(21 * 1024 * 1024)
+    with pytest.raises(TreeVerificationError) as caught:
+        source_snapshot(item)
+    assert caught.value.reason == 'tree_size_limit'
+    assert caught.value.path == '.tmp/source.bin'
+
+
+def test_post_execution_source_block_preserves_process_result(fixture):
+    client, _, item, _ = fixture
+    configure(client, item, permissions={'execute': True}, isolation='trusted', test_command=[
+        sys.executable, '-c', "with open('oversized.bin', 'wb') as file: file.truncate(21*1024*1024)",
+    ])
+    submitted = client.post(f'/api/apps/{item["id"]}/jobs', json={'kind': 'test'})
+    result = wait_job(client, item['id'], submitted.json()['id'])
+    assert result['status'] == 'blocked' and result['exit_code'] == 0
+    assert result['source_error'] == {'reason': 'tree_size_limit', 'checkpoint': 'after'}
+    assert result['changed_files'] == [] and result['change_snapshot_truncated']
+    assert '명령 실행 후' in result['user_response']['error_summary']
+    assert 'oversized.bin' in result['error'] and 'oversized.bin' not in result['user_response']['error_summary']
 
 
 def test_all_reviewer_requests_force_readonly_and_project_roles_display(fixture):
@@ -414,7 +555,7 @@ def test_all_reviewer_requests_force_readonly_and_project_roles_display(fixture)
     role = next(r for r in result.json() if r['name'] == 'qa_reviewer')
     assert role['source'] == 'project' and role['description'] == 'Project review override'
     argv, prompt = app.state.runner.ai_argv(item, {'prompt': 'review', 'session_id': None}, 'qa_reviewer', readonly=False)
-    assert argv[argv.index('--sandbox') + 1] == 'read-only'
+    assert_protected_codex(argv, readonly=True)
     assert 'Do not edit implementation' in prompt
 
 
@@ -448,7 +589,7 @@ def test_orchestration_attestation_binds_review_phase_after_expected_implementat
         if 'Role: backend_developer' in input_text:
             (root / 'main.py').write_text('value = 9\n')
         if 'Role: qa_reviewer' in input_text:
-            assert argv[argv.index('--sandbox') + 1] == 'read-only'
+            assert_protected_codex(argv, readonly=True)
         return 0
     monkeypatch.setattr(app.state.runner, 'execute', execute)
     created = client.post(prefix + '/jobs', json={'kind': 'orchestrate', 'prompt': 'Implement, test, independently review a change'}).json()

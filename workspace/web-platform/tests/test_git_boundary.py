@@ -92,7 +92,7 @@ def test_git_environment_redirects_cannot_change_owned_repository(fixture,tmp_pa
     assert 'owned-only' in raw_git(root,'branch','--list',env=clean)
     assert 'owned-only' not in raw_git(other,'branch','--list',env=clean)
     assert not (other/'injected-index').exists()
-    assert client.patch(prefix,json={'environment':{'GIT_DIR':str(other/'.git')}}).status_code==422
+    assert client.patch(prefix,json={'environment':{'GIT_DIR':str(other/'.git')},'confirm_environment':True}).status_code==422
     app.state.store.execute('INSERT INTO environments VALUES(?,?)',(item['id'],json.dumps({'GIT_DIR':str(other/'.git')})))
     assert 'GIT_DIR' not in app.state.runner.environment(item['id'])
     ai_env=app.state.runner.environment(item['id'],ai=True)
